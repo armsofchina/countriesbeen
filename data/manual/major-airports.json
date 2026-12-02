@@ -1,0 +1,450 @@
+{
+  "_comment": "Curated major passenger airports per destination (IATA), most useful first. The first three are preselected for city comparison; the rest are offered as suggestions. Destinations not listed use the automatic rule (large airports, then medium, capital city first). Codes are validated against the airport directory.",
+  "usa": [
+    "JFK",
+    "LAX",
+    "ORD",
+    "MIA",
+    "SFO",
+    "ATL",
+    "LAS",
+    "MCO",
+    "SEA",
+    "BOS",
+    "IAD",
+    "DFW",
+    "HNL"
+  ],
+  "can": [
+    "YYZ",
+    "YVR",
+    "YUL",
+    "YYC"
+  ],
+  "mex": [
+    "MEX",
+    "CUN",
+    "GDL",
+    "SJD"
+  ],
+  "bra": [
+    "GRU",
+    "GIG",
+    "BSB",
+    "SSA"
+  ],
+  "arg": [
+    "EZE",
+    "AEP",
+    "MDZ",
+    "IGR"
+  ],
+  "chl": [
+    "SCL",
+    "PUQ"
+  ],
+  "col": [
+    "BOG",
+    "MDE",
+    "CTG"
+  ],
+  "per": [
+    "LIM",
+    "CUZ"
+  ],
+  "gbr": [
+    "LHR",
+    "LGW",
+    "MAN",
+    "EDI",
+    "STN"
+  ],
+  "fra": [
+    "CDG",
+    "ORY",
+    "NCE",
+    "LYS",
+    "MRS"
+  ],
+  "deu": [
+    "FRA",
+    "MUC",
+    "BER",
+    "HAM"
+  ],
+  "ita": [
+    "FCO",
+    "MXP",
+    "VCE",
+    "NAP",
+    "FLR"
+  ],
+  "esp": [
+    "MAD",
+    "BCN",
+    "AGP",
+    "PMI"
+  ],
+  "prt": [
+    "LIS",
+    "OPO",
+    "FAO"
+  ],
+  "nld": [
+    "AMS"
+  ],
+  "che": [
+    "ZRH",
+    "GVA"
+  ],
+  "aut": [
+    "VIE",
+    "SZG",
+    "INN"
+  ],
+  "grc": [
+    "ATH",
+    "HER",
+    "JTR"
+  ],
+  "tur": [
+    "IST",
+    "SAW",
+    "AYT"
+  ],
+  "rus": [
+    "SVO",
+    "DME",
+    "LED"
+  ],
+  "chn": [
+    "PEK",
+    "PVG",
+    "CAN",
+    "PKX"
+  ],
+  "jpn": [
+    "HND",
+    "NRT",
+    "KIX"
+  ],
+  "kor": [
+    "ICN",
+    "PUS",
+    "CJU"
+  ],
+  "ind": [
+    "DEL",
+    "BOM",
+    "BLR",
+    "GOI"
+  ],
+  "idn": [
+    "CGK",
+    "DPS"
+  ],
+  "tha": [
+    "BKK",
+    "HKT",
+    "CNX",
+    "DMK"
+  ],
+  "vnm": [
+    "SGN",
+    "HAN",
+    "DAD"
+  ],
+  "phl": [
+    "MNL",
+    "CEB"
+  ],
+  "mys": [
+    "KUL",
+    "BKI",
+    "PEN"
+  ],
+  "aus": [
+    "SYD",
+    "MEL",
+    "BNE",
+    "PER"
+  ],
+  "nzl": [
+    "AKL",
+    "CHC",
+    "ZQN"
+  ],
+  "zaf": [
+    "JNB",
+    "CPT",
+    "DUR"
+  ],
+  "egy": [
+    "CAI",
+    "HRG",
+    "SSH"
+  ],
+  "mar": [
+    "CMN",
+    "RAK"
+  ],
+  "ken": [
+    "NBO",
+    "MBA"
+  ],
+  "tza": [
+    "DAR",
+    "JRO",
+    "ZNZ"
+  ],
+  "are": [
+    "DXB",
+    "AUH"
+  ],
+  "sau": [
+    "RUH",
+    "JED"
+  ],
+  "isr": [
+    "TLV"
+  ],
+  "pak": [
+    "ISB",
+    "KHI",
+    "LHE"
+  ],
+  "nga": [
+    "LOS",
+    "ABV"
+  ],
+  "eth": [
+    "ADD"
+  ],
+  "irl": [
+    "DUB",
+    "SNN"
+  ],
+  "isl": [
+    "KEF"
+  ],
+  "nor": [
+    "OSL",
+    "BGO",
+    "TOS"
+  ],
+  "swe": [
+    "ARN",
+    "GOT"
+  ],
+  "fin": [
+    "HEL",
+    "RVN"
+  ],
+  "dnk": [
+    "CPH"
+  ],
+  "pol": [
+    "WAW",
+    "KRK"
+  ],
+  "cze": [
+    "PRG"
+  ],
+  "hun": [
+    "BUD"
+  ],
+  "hrv": [
+    "ZAG",
+    "SPU",
+    "DBV"
+  ],
+  "cub": [
+    "HAV",
+    "VRA"
+  ],
+  "dom": [
+    "PUJ",
+    "SDQ"
+  ],
+  "jam": [
+    "MBJ",
+    "KIN"
+  ],
+  "twn": [
+    "TPE",
+    "KHH"
+  ],
+  "xkx": [
+    "PRN"
+  ],
+  "bel": [
+    "BRU",
+    "CRL"
+  ],
+  "lux": [
+    "LUX"
+  ],
+  "mlt": [
+    "MLA"
+  ],
+  "cyp": [
+    "LCA",
+    "PFO"
+  ],
+  "geo": [
+    "TBS",
+    "KUT",
+    "BUS"
+  ],
+  "arm": [
+    "EVN"
+  ],
+  "aze": [
+    "GYD"
+  ],
+  "kaz": [
+    "ALA",
+    "NQZ"
+  ],
+  "uzb": [
+    "TAS",
+    "SKD"
+  ],
+  "npl": [
+    "KTM"
+  ],
+  "lka": [
+    "CMB"
+  ],
+  "mdv": [
+    "MLE"
+  ],
+  "khm": [
+    "KTI",
+    "SAI"
+  ],
+  "lao": [
+    "VTE",
+    "LPQ"
+  ],
+  "mmr": [
+    "RGN",
+    "MDL"
+  ],
+  "bgd": [
+    "DAC"
+  ],
+  "jor": [
+    "AMM",
+    "AQJ"
+  ],
+  "lbn": [
+    "BEY"
+  ],
+  "omn": [
+    "MCT"
+  ],
+  "qat": [
+    "DOH"
+  ],
+  "kwt": [
+    "KWI"
+  ],
+  "bhr": [
+    "BAH"
+  ],
+  "irn": [
+    "IKA",
+    "MHD",
+    "SYZ"
+  ],
+  "irq": [
+    "BGW",
+    "EBL"
+  ],
+  "tun": [
+    "TUN",
+    "DJE"
+  ],
+  "dza": [
+    "ALG"
+  ],
+  "gha": [
+    "ACC"
+  ],
+  "sen": [
+    "DSS"
+  ],
+  "rwa": [
+    "KGL"
+  ],
+  "uga": [
+    "EBB"
+  ],
+  "zwe": [
+    "HRE",
+    "VFA"
+  ],
+  "zmb": [
+    "LUN",
+    "LVI"
+  ],
+  "nam": [
+    "WDH"
+  ],
+  "bwa": [
+    "GBE",
+    "MUB"
+  ],
+  "mus": [
+    "MRU"
+  ],
+  "syc": [
+    "SEZ"
+  ],
+  "mdg": [
+    "TNR",
+    "NOS"
+  ],
+  "fji": [
+    "NAN",
+    "SUV"
+  ],
+  "pan": [
+    "PTY"
+  ],
+  "cri": [
+    "SJO",
+    "LIR"
+  ],
+  "ecu": [
+    "UIO",
+    "GYE",
+    "GPS"
+  ],
+  "bol": [
+    "VVI",
+    "LPB"
+  ],
+  "ury": [
+    "MVD"
+  ],
+  "pry": [
+    "ASU"
+  ],
+  "ven": [
+    "CCS"
+  ],
+  "gtm": [
+    "GUA"
+  ],
+  "bhs": [
+    "NAS"
+  ],
+  "brb": [
+    "BGI"
+  ],
+  "tto": [
+    "POS"
+  ]
+}

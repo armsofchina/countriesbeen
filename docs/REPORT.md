@@ -1,0 +1,146 @@
+# Delivery report: missing data, external dependencies and testing
+
+Snapshot dates: reference data retrieved **2026-12-02**. The attraction popularity
+window is the 60 days before that date. The Freedom House edition is fixed at
+**2025**.
+
+## 1. External configuration you need to provide
+
+| Item | Status | What to do |
+| --- | --- | --- |
+| Flight provider key | **Not configured** (none supplied) | Add `SEARCHAPI_API_KEY` (or `FLIGHT_PROVIDER=serpapi` + `SERPAPI_API_KEY`) in Vercel. Until then the Flights tab shows Google Flights links and a copyable summary. No fares are shown. |
+| Live provider verification | **Not run against a real key** | Request mapping, error handling and normalisation are tested against the providers' documented parameters and response shapes (fixtures in `tests/fixtures/`). Run one search after adding a key to confirm the account works. |
+| Freedom House redistribution permission | **Needs your decision** | Freedom House data is "free for personal, academic, governmental, nonprofit, and other limited uses". Commercial use or redistribution needs written permission ([data-request](https://freedomhouse.org/data-request)). The 2025 scores are bundled with attribution and links. For a public or commercial deployment, request permission, or remove the Freedom House block by emptying `freedomHouse` in `data/manual/mappings.json` and rerunning `npm run data:stats`. |
+| Provider terms for saved results | Your account's terms apply | Snapshots are user-controlled. They are kept 14 days by default (3–30 configurable), can be deleted from Settings, and are excluded from backups unless opted in. Check your SearchApi/SerpApi plan's retention terms; SearchApi's `zero_retention` is enterprise-only. |
+| Custom domain | Optional | Records are per origin. Choose the production domain before users start recording, or ask them to back up and restore. |
+
+## 2. Source gaps (shown honestly in the app)
+
+These are **source gaps** (the source publishes no value). They are not import
+errors: the pipeline validates every mapping and fails on import errors. The
+app's About screen lists them live, computed from `src/data/generated/sources.json`.
+
+| Field | Destinations | Reason |
+| --- | --- | --- |
+| Religious composition | Andorra, Antigua and Barbuda, Dominica, Liechtenstein, Marshall Islands, Monaco, Nauru, Palau, Saint Kitts and Nevis, San Marino, Tuvalu, Vatican City (12) | Pew's 2020 estimates cover only places with ≥100,000 people. No verified official-census fallback is bundled yet. **To fill:** add entries with source URL and observation year to `data/manual/religion-fallbacks.json` (mechanism implemented and displayed), then rerun `npm run data:stats`. Census figures were not added from memory, to avoid unverified numbers. |
+| GDP per capita | North Korea, Vatican City | Neither the World Bank nor the IMF WEO publishes a value. |
+| GDP per capita (older years) | Eritrea 2011, South Sudan 2015, Yemen 2018, Cuba 2020, Syria 2022 | The World Bank's latest reported year is shown with the value. The IMF is used only when the World Bank has nothing (Taiwan). |
+| Freedom House 2025 | Vatican City | Not assessed by Freedom House. |
+| Attractions (fewer than 5 qualifying) | Andorra 4, Cabo Verde 2, Comoros 1, Dominica 3, Equatorial Guinea 3, Eswatini 3, Fiji 4, Gabon 4, Grenada 4, Guinea 4, Guinea-Bissau 1, Kiribati 1, Liberia 4, Marshall Islands 1, Micronesia 2, Nauru 4, Palau 3, Saint Kitts and Nevis 3, Saint Vincent 3, São Tomé and Príncipe 2, Sierra Leone 2, Solomon Islands 4, Togo 1 | Too little openly licensed evidence above the 300-view threshold. Fewer entries are shown, with a note. |
+| Attractions (none) | Tuvalu | An explicit data-gap message is shown. |
+| Traveller ratings / review counts | All | No openly licensed source permits offline redistribution. Ranks are labelled "App-calculated popularity (online interest)". To add ratings, a licensed source (e.g. a Tripadvisor Content API agreement) would be needed. |
+| UNESCO list | n/a | whc.unesco.org refused automated requests from the build environment (HTTP 403). Badges therefore rely on the World Heritage ID recorded in Wikidata (P757), linked to the UNESCO list entry. |
+
+### Points to review editorially
+
+- **Attraction rankings** use 60 days of page views, so they reflect recent online
+  interest. That includes news spikes (for example, the Rock and Roll Hall of Fame
+  around its ceremony) and seasonal effects. A few non-visitable items were
+  excluded by hand, with reasons, in `data/manual/attraction-exclusions.json`.
+  Order is never edited by hand.
+- **Wikidata's country property** places some sites in more than one destination
+  (Niagara Falls, Mount Everest, the East Jerusalem holy sites listed under
+  Palestine and Israel). This reflects the source's multi-country tagging.
+- **Natural Earth 5.1.2** predates some changes. Artsakh's dissolution (2024) is
+  handled by excluding it. The Donetsk and Luhansk outlines keep Natural Earth's
+  labels.
+- **Curated major airports and gateways** (`data/manual/major-airports.json`,
+  `gateways.json`) are editorial. Ukraine and Palestine have no scheduled civil
+  airports, so they list documented neighbouring gateways with overland notes.
+
+## 3. Unresolved / deferred items
+
+- **iPhone Safari and real Android hardware** were not available. See section 5.
+- **Dependency audit:** `npm audit` reports advisories only in build-time tooling
+  (`workbox-build`'s glob/minimatch, `mapshaper`'s dependencies). There are none in
+  runtime dependencies shipped to browsers or in the serverless function.
+  `@vercel/node` was removed; the function uses the Web-standard `Request`/`Response`
+  signature.
+- **Bundle size:** the 3D globe chunk is about 500 KB gzipped (three.js + globe.gl),
+  loaded lazily and precached once. `h3-js` (unused hex layers) is stubbed out at
+  build time.
+- **Google Flights link:** only route, dates and trip type are encoded. The app
+  lists the passengers, cabin, alliance, stops and duration filters to finish on
+  Google Flights.
+
+## 4. Tests completed
+
+**Unit (Vitest): 108 passing.** `npm test`
+
+- Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
+  Kosovo selectable; every destination mapped to geometry, focus, statistics and
+  airports or a gateway; unique per-source mappings; boundary modifications applied.
+- Statistics: population rank 1..197 from bundled values; World Bank vs IMF
+  fallback; Palestine has separate West Bank and Gaza Strip records; Vatican "Not
+  assessed"; negative scores preserved; the Freedom House parser ignores the
+  current-edition sidebar widget and rejects non-2025 pages; the "Majority
+  religion" threshold.
+- Search and list: aliases (USA, UK, Turkey/Türkiye, Czech Republic, Burma, …),
+  accent/case-insensitivity, ISO codes; population sort with missing values last;
+  filters.
+- Persistence (fake IndexedDB): flags persist across reopen, undo, home airport
+  persistence and clearing, merge vs replace imports.
+- Backup and CSV: round trip, schema and unknown-ID validation, restore preview,
+  RFC 4180 escaping, dated file names, copy formats.
+- Airports: unique IATA codes, valid IANA zones, closed airports excluded,
+  Kosovo/Taiwan mapping, gateways with country flags, metro grouping and dedup.
+- Flights: validation; SearchApi/SerpApi parameter mapping; **the alliance changes
+  the provider request**; header auth; missing credentials (no provider call);
+  quota; timeout; partial coverage with bounded concurrency; "no results" stays
+  empty (no fabricated fares); cache keyed on all parameters; normalisation of
+  nonstop and multi-stop itineraries, layovers, totals, overnight, airport change,
+  self-transfer, separate tickets, operating carrier, provisional round-trip
+  price; tz-aware duration calculation including DST and date-line crossings;
+  Google Flights link and filters-to-finish.
+- Deployment: SPA rewrite excludes `/api` and assets; cache headers; env example
+  has no `VITE_` secrets; the API entry point returns JSON (never HTML) and does
+  not leak keys.
+
+**End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
+1366×860 desktop): 27 passing.** `npm run build && npm run test:e2e`
+
+1. The default view is a real WebGL globe; the camera is unchanged while idle.
+2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
+   It stays put after closing the panel and after returning from another screen.
+3. The zoom buttons and reset settle immediately; a mouse drag rotates and stops on release.
+4. Tapping a visible country selects it; tapping a microstate marker (Malta) selects it.
+5. Reduced motion gives immediate transitions; with WebGL disabled the 2D map
+   fallback works and is selectable.
+6. Vatican City, Monaco, San Marino, Liechtenstein, Andorra, Nauru, Tuvalu, Palau,
+   Taiwan and Kosovo are selectable.
+7. After "Ready for offline use", the app reloads offline, including a direct route
+   (`/countries`). Bhutan (never opened before) shows its statistics and both
+   attraction lists. Flags changed offline persist after reload. Filter and sort
+   work offline.
+8. Copy (clipboard contents checked), CSV download (contents checked), backup
+   download and restore (merge) all work offline.
+9. Clearing all caches leaves travel records intact.
+10. The origin is chosen inside Flights and saved as home airport with no
+    `/api/flights` POST. It persists after reload. Searching from LHR keeps JFK as
+    home, and the active origin is labelled.
+11. A search works without a saved home airport. Layover durations and totals are
+    shown; Paris CDG + ORY are grouped into one comparison row.
+12. Round trip: a provisional "from" price, return selection, then booking options.
+13. Missing credentials show the Google Flights fallback with a correct `q=` link
+    and a copyable summary, and no prices.
+14. Saved results offline are labelled "Saved results · checked …" and are not
+    presented as current.
+15. Desktop shows a side panel with no horizontal overflow.
+
+## 5. Device-testing limitations
+
+- No physical **Android** or **iPhone** devices, and no WebKit/Safari engine, were
+  available. All browser tests ran in headless Chromium with mobile emulation and
+  software WebGL (SwiftShader). Real-device frame rates, pinch-zoom feel, Safari's
+  Add-to-Home-Screen flow, iOS storage eviction and safe-area rendering on notched
+  phones still need hands-on checks.
+- **Pinch-to-zoom** is provided by three.js OrbitControls (two-pointer dolly).
+  Wheel zoom and button zoom were tested; pinch was not tested with real touch
+  hardware.
+- **Install prompts:** the `beforeinstallprompt` capture and the iOS instructions
+  are implemented, but a real install could not be tested headlessly.
+- The **service-worker update flow** (waiting worker → *Update now* → reload) is
+  implemented with Workbox but was not exercised end to end across two deployed
+  versions.
+- **Live flight provider responses** were not exercised (no key). A smoke test
+  with a real key is recommended after deployment.

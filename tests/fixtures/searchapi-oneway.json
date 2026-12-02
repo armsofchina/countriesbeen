@@ -1,0 +1,29 @@
+{
+  "search_metadata": { "id": "fixture", "status": "Success" },
+  "best_flights": [
+    {
+      "flights": [
+        { "departure_airport": { "name": "John F. Kennedy International Airport", "id": "JFK", "date": "2027-03-09", "time": "22:00" },
+          "arrival_airport": { "name": "Humberto Delgado Airport", "id": "LIS", "date": "2027-03-10", "time": "09:55" },
+          "duration": 415, "airplane": "Airbus A330-900neo", "airline": "TAP Air Portugal", "travel_class": "Economy", "flight_number": "TP 210", "is_overnight": true },
+        { "departure_airport": { "name": "Humberto Delgado Airport", "id": "LIS", "date": "2027-03-10", "time": "11:50" },
+          "arrival_airport": { "name": "Adolfo Suárez Madrid–Barajas Airport", "id": "MAD", "date": "2027-03-10", "time": "14:05" },
+          "duration": 75, "airline": "TAP Air Portugal", "travel_class": "Economy", "flight_number": "TP 1014", "is_often_delayed": true }
+      ],
+      "layovers": [{ "duration": 115, "name": "Humberto Delgado Airport", "id": "LIS" }],
+      "total_duration": 605, "price": 290, "type": "One way",
+      "extensions": ["Carry-on bag included"], "baggage": { "carry_on_bag": "included", "carry_on_bags_included": 1 },
+      "booking_token": "BOOK1"
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        { "departure_airport": { "name": "John F. Kennedy International Airport", "id": "JFK", "date": "2027-03-09", "time": "19:30" },
+          "arrival_airport": { "name": "Adolfo Suárez Madrid–Barajas Airport", "id": "MAD", "date": "2027-03-10", "time": "08:45" },
+          "duration": 435, "airline": "Iberia", "flight_number": "IB 6252", "ticket_also_sold_by": ["American"] }
+      ],
+      "total_duration": 435, "price": 410, "type": "One way", "booking_token": "BOOK2"
+    }
+  ]
+}

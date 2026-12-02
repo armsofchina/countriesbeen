@@ -1,0 +1,25 @@
+{
+  "search_metadata": { "status": "Success", "google_flights_url": "https://www.google.com/travel/flights?hl=en&tfs=CBwQAhoeEgoyMDI3LTAzLTA5agcIARIDUEVL" },
+  "other_flights": [
+    {
+      "flights": [
+        { "departure_airport": { "name": "Beijing Capital International Airport", "id": "PEK", "time": "2027-03-09 18:30" },
+          "arrival_airport": { "name": "Incheon International Airport", "id": "ICN", "time": "2027-03-09 21:40" },
+          "duration": 130, "airline": "Korean Air", "flight_number": "KE 860" },
+        { "departure_airport": { "name": "Incheon International Airport", "id": "ICN", "time": "2027-03-10 09:20" },
+          "arrival_airport": { "name": "Dallas/Fort Worth International Airport", "id": "DFW", "time": "2027-03-10 08:00" },
+          "duration": 760, "airline": "Korean Air", "flight_number": "KE 31", "overnight": true },
+        { "departure_airport": { "name": "Dallas Love Field", "id": "DAL", "time": "2027-03-10 12:35" },
+          "arrival_airport": { "name": "Austin-Bergstrom International Airport", "id": "AUS", "time": "2027-03-10 13:40" },
+          "duration": 65, "airline": "American", "flight_number": "AA 3489", "plane_and_crew_by": "Envoy Air as American Eagle" }
+      ],
+      "layovers": [
+        { "duration": 700, "name": "Incheon International Airport", "id": "ICN", "overnight": true },
+        { "duration": 275, "name": "Dallas Love Field", "id": "DAL" }
+      ],
+      "total_duration": 1930, "price": 3521, "type": "Round trip",
+      "extensions": ["Self transfer", "Separate tickets booked together"],
+      "departure_token": "DEP1"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+async function freshStore() {
+  vi.resetModules();
+  const store = await import('../../src/state/store');
+  await store.initStore();
+  return store;
+}
+
+describe('IndexedDB persistence', () => {
+  beforeEach(async () => {
+    vi.resetModules();
+    const { openTrackerDb } = await import('../../src/lib/db');
+    const db = await openTrackerDb();
+    await db.clear('travel');
+    await db.clear('prefs');
+    db.close();
+  });
+
+  it('saves travel flags immediately and restores them after reopening', async () => {
+    const s1 = await freshStore();
+    s1.setFlags('jpn', { visited: true });
+    s1.setFlags('jpn', { wantToVisit: true });
+    s1.setFlags('per', { wantToVisit: true });
+    await new Promise((r) => setTimeout(r, 50));
+    const s2 = await freshStore();
+    expect(s2.getRecord('jpn')).toMatchObject({ visited: true, wantToVisit: true });
+    expect(s2.getRecord('per')).toMatchObject({ visited: false, wantToVisit: true });
+    expect(s2.summarize(s2.getState().travel)).toMatchObject({ visited: 1, want: 2, both: 1, total: 197 });
+  });
+
+  it('supports undo of the latest change', async () => {
+    const s = await freshStore();
+    s.setFlags('fra', { visited: true });
+    expect(s.getRecord('fra').visited).toBe(true);
+    const u = s.undoLast();
+    expect(u?.label).toMatch(/France/);
+    expect(s.getRecord('fra').visited).toBe(false);
+  });
+
+  it('persists the home airport separately from search origin choices', async () => {
+    const s1 = await freshStore();
+    s1.setPref('homeAirport', { iata: 'JFK', ident: 'KJFK', name: 'John F Kennedy International Airport', city: 'New York', country: 'US', savedAt: '2026-01-01T00:00:00Z' });
+    await new Promise((r) => setTimeout(r, 50));
+    const s2 = await freshStore();
+    expect(s2.getState().prefs.homeAirport?.iata).toBe('JFK');
+    s2.setPref('homeAirport', null);
+    await new Promise((r) => setTimeout(r, 50));
+    const s3 = await freshStore();
+    expect(s3.getState().prefs.homeAirport).toBeNull();
+  });
+
+  it('merges imports with newer-change-wins and replaces on request', async () => {
+    const s = await freshStore();
+    s.setFlags('ita', { visited: true });
+    const cur = s.getRecord('ita');
+    await s.applyTravelImport([
+      { id: 'ita', visited: false, wantToVisit: false, updatedAt: '2000-01-01T00:00:00Z' },
+      { id: 'esp', visited: true, wantToVisit: false, updatedAt: '2001-01-01T00:00:00Z' },
+    ], 'merge');
+    expect(s.getRecord('ita')).toMatchObject({ visited: true, updatedAt: cur.updatedAt });
+    expect(s.getRecord('esp').visited).toBe(true);
+    await s.applyTravelImport([{ id: 'deu', visited: true, wantToVisit: false, updatedAt: '2002-01-01T00:00:00Z' }], 'replace');
+    expect(Object.keys(s.getState().travel)).toEqual(['deu']);
+    const s2 = await freshStore();
+    expect(Object.keys(s2.getState().travel)).toEqual(['deu']);
+  });
+});

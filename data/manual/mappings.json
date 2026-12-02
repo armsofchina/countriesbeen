@@ -1,0 +1,160 @@
+{
+  "_comment": "Explicit per-source identifiers that differ from defaults. Defaults: Natural Earth ADM0_A3 = iso3, WPP by ISO3_code, World Bank = iso3, IMF = iso3, OurAirports = iso2, Freedom House slug derived from name. null means 'no record in this source'. Every mapping is validated against the source by scripts/data/build-registry.ts.",
+  "naturalEarth": {
+    "ssd": [
+      "SDS"
+    ],
+    "pse": [
+      "PSX"
+    ],
+    "xkx": [
+      "KOS"
+    ],
+    "cyp": [
+      "CYP",
+      "CYN"
+    ],
+    "som": [
+      "SOM",
+      "SOL"
+    ]
+  },
+  "worldBank": {
+    "twn": null,
+    "vat": null,
+    "xkx": "XKX",
+    "pse": "PSE"
+  },
+  "imf": {
+    "xkx": "UVK",
+    "pse": "WBG",
+    "vat": null
+  },
+  "freedomHouse": {
+    "usa": [
+      "united-states"
+    ],
+    "gbr": [
+      "united-kingdom"
+    ],
+    "civ": [
+      "cote-divoire"
+    ],
+    "cod": [
+      "democratic-republic-congo"
+    ],
+    "cog": [
+      "republic-congo"
+    ],
+    "prk": [
+      "north-korea"
+    ],
+    "kor": [
+      "south-korea"
+    ],
+    "tur": [
+      "turkey"
+    ],
+    "kna": [
+      "st-kitts-and-nevis"
+    ],
+    "lca": [
+      "st-lucia"
+    ],
+    "vct": [
+      "st-vincent-and-grenadines"
+    ],
+    "stp": [
+      "sao-tome-and-principe"
+    ],
+    "pse": [
+      "west-bank",
+      "gaza-strip"
+    ],
+    "vat": []
+  },
+  "freedomHouseRelated": {
+    "cyp": [
+      "northern-cyprus"
+    ],
+    "som": [
+      "somaliland"
+    ],
+    "geo": [
+      "abkhazia",
+      "south-ossetia"
+    ],
+    "mda": [
+      "transnistria"
+    ],
+    "ind": [
+      "indian-kashmir"
+    ],
+    "pak": [
+      "pakistani-kashmir"
+    ],
+    "chn": [
+      "tibet",
+      "hong-kong"
+    ],
+    "ukr": [
+      "russian-occupied-territories-ukraine"
+    ]
+  },
+  "pew": {
+    "civ": "Ivory Coast",
+    "cod": "Congo, Democratic Republic",
+    "cog": "Congo, Republic",
+    "cpv": "Cape Verde",
+    "cze": "Czech Republic",
+    "tls": "East Timor",
+    "fsm": "Micronesia, Federated States",
+    "pse": "Palestinian territories",
+    "stp": "Sao Tome and Principe",
+    "lca": "St. Lucia",
+    "vct": "St. Vincent and the Grenadines",
+    "tur": "Turkey",
+    "and": null,
+    "atg": null,
+    "dma": null,
+    "lie": null,
+    "mhl": null,
+    "mco": null,
+    "nru": null,
+    "plw": null,
+    "kna": null,
+    "smr": null,
+    "tuv": null,
+    "vat": null
+  },
+  "wikidata": {
+    "xkx": "Q1246",
+    "pse": "Q219060",
+    "vat": "Q237",
+    "twn": "Q865",
+    "nld": "Q55"
+  },
+  "capitalOverride": {
+    "bol": "Sucre (constitutional), La Paz (seat of government)",
+    "zaf": "Pretoria, Cape Town, Bloemfontein",
+    "nld": "Amsterdam (seat of government: The Hague)",
+    "civ": "Yamoussoukro (economic capital: Abidjan)",
+    "pse": "Jerusalem (proclaimed); administrative centre Ramallah",
+    "isr": "Jerusalem (status disputed internationally)",
+    "mys": "Kuala Lumpur (administrative centre: Putrajaya)",
+    "lka": "Sri Jayawardenepura Kotte (commercial capital: Colombo)",
+    "ben": "Porto-Novo (seat of government: Cotonou)",
+    "che": "Bern (federal city)",
+    "nru": "No official capital (government offices in Yaren)",
+    "vat": "Vatican City",
+    "mco": "Monaco",
+    "sgp": "Singapore",
+    "kir": "South Tarawa",
+    "tuv": "Funafuti",
+    "plw": "Ngerulmud",
+    "fsm": "Palikir",
+    "mhl": "Majuro",
+    "twn": "Taipei",
+    "nor": "Oslo"
+  }
+}

@@ -1,0 +1,205 @@
+# Country Tracker core destination list (hand-maintained source of truth).
+# Columns: id	iso2	iso3	name	status
+# status: un-member | un-observer | other
+# id is the app's stable internal identifier. It equals the lowercase ISO 3166-1
+# alpha-3 code where one exists. Kosovo has no officially assigned ISO code; the
+# app uses the widely used user-assigned XK/XKX codes as identifiers only.
+# Adding rows here adds destinations to the CORE count. Put optional/extra
+# destinations in data/manual/destinations-extra.tsv instead (core=false).
+afg	AF	AFG	Afghanistan	un-member
+alb	AL	ALB	Albania	un-member
+dza	DZ	DZA	Algeria	un-member
+and	AD	AND	Andorra	un-member
+ago	AO	AGO	Angola	un-member
+atg	AG	ATG	Antigua and Barbuda	un-member
+arg	AR	ARG	Argentina	un-member
+arm	AM	ARM	Armenia	un-member
+aus	AU	AUS	Australia	un-member
+aut	AT	AUT	Austria	un-member
+aze	AZ	AZE	Azerbaijan	un-member
+bhs	BS	BHS	Bahamas	un-member
+bhr	BH	BHR	Bahrain	un-member
+bgd	BD	BGD	Bangladesh	un-member
+brb	BB	BRB	Barbados	un-member
+blr	BY	BLR	Belarus	un-member
+bel	BE	BEL	Belgium	un-member
+blz	BZ	BLZ	Belize	un-member
+ben	BJ	BEN	Benin	un-member
+btn	BT	BTN	Bhutan	un-member
+bol	BO	BOL	Bolivia	un-member
+bih	BA	BIH	Bosnia and Herzegovina	un-member
+bwa	BW	BWA	Botswana	un-member
+bra	BR	BRA	Brazil	un-member
+brn	BN	BRN	Brunei	un-member
+bgr	BG	BGR	Bulgaria	un-member
+bfa	BF	BFA	Burkina Faso	un-member
+bdi	BI	BDI	Burundi	un-member
+cpv	CV	CPV	Cabo Verde	un-member
+khm	KH	KHM	Cambodia	un-member
+cmr	CM	CMR	Cameroon	un-member
+can	CA	CAN	Canada	un-member
+caf	CF	CAF	Central African Republic	un-member
+tcd	TD	TCD	Chad	un-member
+chl	CL	CHL	Chile	un-member
+chn	CN	CHN	China	un-member
+col	CO	COL	Colombia	un-member
+com	KM	COM	Comoros	un-member
+cog	CG	COG	Congo	un-member
+cri	CR	CRI	Costa Rica	un-member
+civ	CI	CIV	Côte d'Ivoire	un-member
+hrv	HR	HRV	Croatia	un-member
+cub	CU	CUB	Cuba	un-member
+cyp	CY	CYP	Cyprus	un-member
+cze	CZ	CZE	Czechia	un-member
+prk	KP	PRK	North Korea	un-member
+cod	CD	COD	DR Congo	un-member
+dnk	DK	DNK	Denmark	un-member
+dji	DJ	DJI	Djibouti	un-member
+dma	DM	DMA	Dominica	un-member
+dom	DO	DOM	Dominican Republic	un-member
+ecu	EC	ECU	Ecuador	un-member
+egy	EG	EGY	Egypt	un-member
+slv	SV	SLV	El Salvador	un-member
+gnq	GQ	GNQ	Equatorial Guinea	un-member
+eri	ER	ERI	Eritrea	un-member
+est	EE	EST	Estonia	un-member
+swz	SZ	SWZ	Eswatini	un-member
+eth	ET	ETH	Ethiopia	un-member
+fji	FJ	FJI	Fiji	un-member
+fin	FI	FIN	Finland	un-member
+fra	FR	FRA	France	un-member
+gab	GA	GAB	Gabon	un-member
+gmb	GM	GMB	Gambia	un-member
+geo	GE	GEO	Georgia	un-member
+deu	DE	DEU	Germany	un-member
+gha	GH	GHA	Ghana	un-member
+grc	GR	GRC	Greece	un-member
+grd	GD	GRD	Grenada	un-member
+gtm	GT	GTM	Guatemala	un-member
+gin	GN	GIN	Guinea	un-member
+gnb	GW	GNB	Guinea-Bissau	un-member
+guy	GY	GUY	Guyana	un-member
+hti	HT	HTI	Haiti	un-member
+hnd	HN	HND	Honduras	un-member
+hun	HU	HUN	Hungary	un-member
+isl	IS	ISL	Iceland	un-member
+ind	IN	IND	India	un-member
+idn	ID	IDN	Indonesia	un-member
+irn	IR	IRN	Iran	un-member
+irq	IQ	IRQ	Iraq	un-member
+irl	IE	IRL	Ireland	un-member
+isr	IL	ISR	Israel	un-member
+ita	IT	ITA	Italy	un-member
+jam	JM	JAM	Jamaica	un-member
+jpn	JP	JPN	Japan	un-member
+jor	JO	JOR	Jordan	un-member
+kaz	KZ	KAZ	Kazakhstan	un-member
+ken	KE	KEN	Kenya	un-member
+kir	KI	KIR	Kiribati	un-member
+kwt	KW	KWT	Kuwait	un-member
+kgz	KG	KGZ	Kyrgyzstan	un-member
+lao	LA	LAO	Laos	un-member
+lva	LV	LVA	Latvia	un-member
+lbn	LB	LBN	Lebanon	un-member
+lso	LS	LSO	Lesotho	un-member
+lbr	LR	LBR	Liberia	un-member
+lby	LY	LBY	Libya	un-member
+lie	LI	LIE	Liechtenstein	un-member
+ltu	LT	LTU	Lithuania	un-member
+lux	LU	LUX	Luxembourg	un-member
+mdg	MG	MDG	Madagascar	un-member
+mwi	MW	MWI	Malawi	un-member
+mys	MY	MYS	Malaysia	un-member
+mdv	MV	MDV	Maldives	un-member
+mli	ML	MLI	Mali	un-member
+mlt	MT	MLT	Malta	un-member
+mhl	MH	MHL	Marshall Islands	un-member
+mrt	MR	MRT	Mauritania	un-member
+mus	MU	MUS	Mauritius	un-member
+mex	MX	MEX	Mexico	un-member
+fsm	FM	FSM	Micronesia	un-member
+mco	MC	MCO	Monaco	un-member
+mng	MN	MNG	Mongolia	un-member
+mne	ME	MNE	Montenegro	un-member
+mar	MA	MAR	Morocco	un-member
+moz	MZ	MOZ	Mozambique	un-member
+mmr	MM	MMR	Myanmar	un-member
+nam	NA	NAM	Namibia	un-member
+nru	NR	NRU	Nauru	un-member
+npl	NP	NPL	Nepal	un-member
+nld	NL	NLD	Netherlands	un-member
+nzl	NZ	NZL	New Zealand	un-member
+nic	NI	NIC	Nicaragua	un-member
+ner	NE	NER	Niger	un-member
+nga	NG	NGA	Nigeria	un-member
+mkd	MK	MKD	North Macedonia	un-member
+nor	NO	NOR	Norway	un-member
+omn	OM	OMN	Oman	un-member
+pak	PK	PAK	Pakistan	un-member
+plw	PW	PLW	Palau	un-member
+pan	PA	PAN	Panama	un-member
+png	PG	PNG	Papua New Guinea	un-member
+pry	PY	PRY	Paraguay	un-member
+per	PE	PER	Peru	un-member
+phl	PH	PHL	Philippines	un-member
+pol	PL	POL	Poland	un-member
+prt	PT	PRT	Portugal	un-member
+qat	QA	QAT	Qatar	un-member
+kor	KR	KOR	South Korea	un-member
+mda	MD	MDA	Moldova	un-member
+rou	RO	ROU	Romania	un-member
+rus	RU	RUS	Russia	un-member
+rwa	RW	RWA	Rwanda	un-member
+kna	KN	KNA	Saint Kitts and Nevis	un-member
+lca	LC	LCA	Saint Lucia	un-member
+vct	VC	VCT	Saint Vincent and the Grenadines	un-member
+wsm	WS	WSM	Samoa	un-member
+smr	SM	SMR	San Marino	un-member
+stp	ST	STP	São Tomé and Príncipe	un-member
+sau	SA	SAU	Saudi Arabia	un-member
+sen	SN	SEN	Senegal	un-member
+srb	RS	SRB	Serbia	un-member
+syc	SC	SYC	Seychelles	un-member
+sle	SL	SLE	Sierra Leone	un-member
+sgp	SG	SGP	Singapore	un-member
+svk	SK	SVK	Slovakia	un-member
+svn	SI	SVN	Slovenia	un-member
+slb	SB	SLB	Solomon Islands	un-member
+som	SO	SOM	Somalia	un-member
+zaf	ZA	ZAF	South Africa	un-member
+ssd	SS	SSD	South Sudan	un-member
+esp	ES	ESP	Spain	un-member
+lka	LK	LKA	Sri Lanka	un-member
+sdn	SD	SDN	Sudan	un-member
+sur	SR	SUR	Suriname	un-member
+swe	SE	SWE	Sweden	un-member
+che	CH	CHE	Switzerland	un-member
+syr	SY	SYR	Syria	un-member
+tjk	TJ	TJK	Tajikistan	un-member
+tha	TH	THA	Thailand	un-member
+tls	TL	TLS	Timor-Leste	un-member
+tgo	TG	TGO	Togo	un-member
+ton	TO	TON	Tonga	un-member
+tto	TT	TTO	Trinidad and Tobago	un-member
+tun	TN	TUN	Tunisia	un-member
+tur	TR	TUR	Türkiye	un-member
+tkm	TM	TKM	Turkmenistan	un-member
+tuv	TV	TUV	Tuvalu	un-member
+uga	UG	UGA	Uganda	un-member
+ukr	UA	UKR	Ukraine	un-member
+are	AE	ARE	United Arab Emirates	un-member
+gbr	GB	GBR	United Kingdom	un-member
+tza	TZ	TZA	Tanzania	un-member
+usa	US	USA	United States	un-member
+ury	UY	URY	Uruguay	un-member
+uzb	UZ	UZB	Uzbekistan	un-member
+vut	VU	VUT	Vanuatu	un-member
+ven	VE	VEN	Venezuela	un-member
+vnm	VN	VNM	Vietnam	un-member
+yem	YE	YEM	Yemen	un-member
+zmb	ZM	ZMB	Zambia	un-member
+zwe	ZW	ZWE	Zimbabwe	un-member
+pse	PS	PSE	Palestine	un-observer
+vat	VA	VAT	Vatican City	un-observer
+twn	TW	TWN	Taiwan	other
+xkx	XK	XKX	Kosovo	other

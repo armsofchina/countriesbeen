@@ -1,2 +1,357 @@
-# countriesbeen
-Countries Been PWA
+# Country Tracker
+
+An offline-first, mobile-optimised progressive web app for keeping track of the
+countries you have visited and want to visit. It has a manually controlled 3D globe,
+statistics and attraction lists for every country, and a live Google Flights
+comparison when a flight provider key is configured.
+
+- **React 19 + TypeScript + Vite 8**. The 3D globe is WebGL via **three.js / react-globe.gl**.
+- **PWA**: `vite-plugin-pwa` + Workbox precaching. Travel records live in **IndexedDB**.
+- **Vercel**: static hosting, plus one serverless function, `/api/flights`, for live fares.
+
+After the first online visit finishes downloading, everything except new fare
+searches works offline. That covers the globe, tracking, statistics, attractions,
+search, sorting, the airport directory, copying, CSV export and backup/restore.
+
+---
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [Deploying to Vercel](#deploying-to-vercel)
+3. [Flight search configuration](#flight-search-configuration)
+4. [How offline works](#how-offline-works)
+5. [Your data, backup and restore](#your-data-backup-and-restore)
+6. [Country list and counting convention](#country-list-and-counting-convention)
+7. [Map and boundary conventions](#map-and-boundary-conventions)
+8. [Statistics sources](#statistics-sources)
+9. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
+10. [Reference-data pipeline](#reference-data-pipeline)
+11. [Testing](#testing)
+12. [Project layout](#project-layout)
+13. [Installing on phones](#installing-on-phones)
+
+See [`docs/REPORT.md`](docs/REPORT.md) for missing data, external dependencies,
+the test summary and device-testing limitations.
+
+---
+
+## Quick start
+
+Requires Node 20.19+ (tested with Node 22).
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+The dev server runs without the service worker. To try offline behaviour, use the production build:
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+`npm run build` type-checks, builds, and then runs `scripts/verify-build.mjs`.
+That script fails the build if any reference dataset is missing from the
+service-worker precache, if `/api/` is not excluded from the app-shell fallback,
+or if an asset exceeds the precache size limit.
+
+The bundled reference data is committed in `src/data/generated/`, so you do not
+need to run the data pipeline to build the app.
+
+## Deploying to Vercel
+
+1. Import the repository in Vercel. `vercel.json` already sets the framework (Vite),
+   the build command, the output directory (`dist`) and the function settings.
+2. Optional: add the flight-provider environment variables (below) under
+   **Project → Settings → Environment Variables**. The app deploys and works fully
+   without them; live fares are simply replaced by "Open in Google Flights" links.
+3. Deploy.
+
+What `vercel.json` configures:
+
+| Path | Behaviour |
+| --- | --- |
+| `/`, `/index.html` | `Cache-Control: no-cache, must-revalidate` |
+| `/sw.js` | `no-cache, no-store, must-revalidate` so updates are always detected |
+| `/manifest.webmanifest` | revalidated; correct MIME type |
+| `/assets/*`, `/workbox-*.js` | `public, max-age=31536000, immutable` (content-hashed) |
+| `/api/*` | `no-store`; never rewritten to the SPA |
+| everything else | rewritten to `/index.html` so direct routes such as `/countries` and `/settings` work on refresh |
+
+> **Records belong to one origin.** Browser storage is tied to the exact site
+> address (scheme + host). If you move the app to a new domain, or switch between
+> a `*.vercel.app` preview and a custom domain, records do not follow. Download a
+> backup on the old address and restore it on the new one.
+
+## Flight search configuration
+
+Live results come from **Google Flights via a third-party provider**, called only
+from the server-side function `api/flights.ts`. Keys never reach the browser.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `FLIGHT_PROVIDER` | no | `searchapi` (default) or `serpapi` |
+| `SEARCHAPI_API_KEY` | for SearchApi | [SearchApi](https://www.searchapi.io/docs/google-flights-api) key, sent as `Authorization: Bearer` |
+| `SERPAPI_API_KEY` | for SerpApi | [SerpApi](https://serpapi.com/google-flights-api) key (query parameter, server-side only) |
+| `FLIGHT_MAX_BATCH` | no | max destination cities per request (default 6, hard cap 8) |
+| `FLIGHT_CONCURRENCY` | no | parallel provider calls (default 3, hard cap 4) |
+| `FLIGHT_TIMEOUT_MS` | no | per-call timeout (default 25000) |
+| `FLIGHT_CACHE_SECONDS` | no | short in-memory cache per instance (default 300; 0 disables) |
+| `FLIGHT_GL`, `FLIGHT_HL` | no | Google localisation (default `us`, `en`) |
+
+Copy `.env.example` to `.env.local` for `vercel dev`. Never prefix these variables
+with `VITE_`: anything with that prefix is bundled into the public client.
+
+**How it behaves**
+
+- A search starts **only** when you press **Find cheapest flights**. Selecting a
+  country, moving the globe, typing, or saving a home airport never calls the
+  provider. (`GET /api/flights` only reports whether a key is configured.)
+- One provider request is made per destination city. Airports in the same metro
+  area, such as Paris CDG + ORY, are searched together. Requests run with bounded
+  concurrency, and responses to a superseded search are ignored.
+- Provider parameters (verified against each provider's documentation):
+  - **SearchApi**: `show_cheapest_flights=true`, `sort_by=price`, `stops`,
+    `travel_class`, `included_airlines=STAR_ALLIANCE|ONEWORLD|SKYTEAM`,
+    `max_flight_duration`, `layover_duration_min/max`, `departure_token`,
+    `booking_token`.
+  - **SerpApi**: `sort_by=2`, `stops=0–3`, `travel_class=1–4`,
+    `include_airlines=…`, `max_duration`, `layover_duration=min,max`, and the same
+    tokens.
+- The alliance selector changes the provider request. "Any airline" sends no
+  filter, so non-alliance airlines are included. Alliance results can include
+  codeshares, so each segment shows its operating carrier when the provider
+  reports one. The app never claims that every segment is flown by alliance members.
+- Errors are mapped to `CREDENTIALS_MISSING`, `CREDENTIALS_INVALID`, `QUOTA`,
+  `TIMEOUT`, `PROVIDER_ERROR` and `NO_RESULTS`. Partial failures are shown as
+  partial coverage. **Fares are never fabricated.**
+- **Fallback:** if the key is missing or the provider fails, the app shows
+  *Open in Google Flights* links, a copyable search summary, and the list of filters
+  you must finish on Google Flights. The link uses the `q=` query, which was tested
+  to carry the route (including several airports), the dates, and one-way vs round
+  trip. No undocumented URL parameters are used. When the provider returns its own
+  Google Flights URL, that URL is preferred.
+- **Round trips:** outbound options show a provisional "Round-trip total, from"
+  price. *Choose return flight* calls the provider with the `departure_token`, and
+  return options show round-trip totals (never added to the outbound price).
+  Selecting a return fetches booking options with the `booking_token`.
+- Durations come from the provider. When a duration is missing, it is calculated
+  with the airports' IANA time zones (bundled directory), never by subtracting
+  local clock times. Date-line crossings, next-day arrivals and DST changes are
+  handled and covered by tests.
+- **Saved results:** successful searches are kept on the device as snapshots
+  (default 14 days, configurable, deletable). They are labelled
+  *"Saved results · checked [date and time]"* and are never presented as current
+  fares. Snapshots go into backups only when you opt in.
+
+## How offline works
+
+- The Workbox service worker precaches the app shell, JS/CSS, icons, the manifest
+  and every reference dataset. These are emitted as content-hashed JSON assets,
+  and JSON is explicitly listed in `globPatterns`.
+- The status pill shows **"Downloading offline data… (n/N)"** until the worker is
+  active, controls the page, and every critical asset is in Cache Storage. Only
+  then does it show **"Ready for offline use"**.
+- An interrupted download shows an error with **Retry**. Your records are unaffected.
+- `navigateFallback` serves `index.html` for direct routes offline.
+  `navigateFallbackDenylist: [/^\/api\//]` plus a `NetworkOnly` rule make sure API
+  requests never receive cached HTML or stale fares.
+- **Updates:** a new version waits until you tap **Update now**. If an update fails
+  to install, the previous version keeps working. Cache cleanup only touches
+  Workbox caches; travel records, home airport and preferences live in IndexedDB
+  and are never deleted by updates or cache cleanup (covered by an end-to-end test).
+
+## Your data, backup and restore
+
+- Records are stored **on this device, in this browser, for this site address**
+  (IndexedDB database `country-tracker`, schema version 1). Settings explains this,
+  shows storage usage, and offers **Request persistent storage**. Denial is handled
+  gracefully, with a reminder to keep backups.
+- **Copy visited countries:** alphabetical, one per line or comma-separated. If
+  clipboard access fails, the text appears in a selectable box.
+- **CSV export:** UTF-8 (with BOM for spreadsheet apps), RFC 4180 escaping, columns
+  `country_id,country_name,visited,want_to_visit`, and dated file names such as
+  `country-tracker-visited-2026-12-02.csv`. Scopes are visited, want to visit, and
+  all 197. Mobile devices use the share sheet where supported.
+- **Backup (JSON):** travel flags, home airport, flight preferences, interface
+  preferences, destination-airport selections, saved forms, schema version, and
+  optionally saved flight results.
+- **Restore:** the file is validated (app id, schema version, known destination
+  IDs), then you see a preview of new, changed and identical records. You choose
+  **Merge** (the newer change wins per country) or **Replace** (asks for confirmation).
+
+All of the above works offline.
+
+## Country list and counting convention
+
+The default list has **197 destinations**:
+
+- the **193 UN member states**,
+- **Palestine** and the **Holy See** (UN observer states; the Holy See is
+  represented as the travel destination **Vatican City**),
+- **Taiwan** and **Kosovo**.
+
+Dependent territories (Greenland, Hong Kong, Puerto Rico…), Western Sahara and
+Antarctica are drawn on the globe, but they are not counted and cannot be marked.
+Tapping one explains its status and links to the associated state.
+
+The registry (`data/manual/destinations-base.tsv` → `data/registry/destinations.json`)
+uses stable internal IDs: the lowercase ISO alpha-3 code, or `xkx` for Kosovo,
+whose XK/XKX codes are user-assigned rather than official ISO. Every source has an
+**explicit, validated mapping**: Natural Earth, UN WPP, World Bank, IMF, Freedom
+House slugs, Pew, OurAirports and Wikidata. Datasets are never joined by display
+name at runtime. Optional destinations can be added in
+`data/manual/destinations-extra.tsv` with `core=false`, so the core count cannot
+change silently.
+
+## Map and boundary conventions
+
+Geometry: **Natural Earth 1:50m Admin 0 – Countries, v5.1.2** (public domain).
+Natural Earth's default view is *de facto*. The pipeline applies documented
+modifications (`data/manual/geometry-modifications.json`) for a convention
+*informed by* UN cartography:
+
+- Crimea is shown as part of Ukraine (UNGA res. 68/262).
+- The Golan Heights are shown as part of Syria (UNSC res. 497).
+- Western Sahara is one non-self-governing territory (not a destination).
+- Northern Cyprus is merged into Cyprus, and Somaliland into Somalia.
+- Taiwan and Kosovo are separately selectable destinations.
+- Disputed and breakaway areas (Kashmir, Aksai Chin, Arunachal Pradesh, Abyei,
+  Kuril Islands, Abkhazia, South Ossetia, Transnistria, Crimea, Golan…) are drawn
+  as **dashed outlines** in a dedicated colour, with tooltips. Artsakh is excluded
+  because it dissolved in January 2024, after Natural Earth 5.1.2 was published.
+
+Geometry is simplified to about 20k vertices (TopoJSON, about 66 KB gzipped).
+Thirty microstates and small island states get enlarged, zoom-scaled markers.
+Overlapping markers open a chooser. Camera focus points and zoom extents are
+computed per country, with documented overrides for dispersed or
+antimeridian-crossing states (`data/manual/focus-overrides.json`).
+
+**This is a modified third-party map. It is not endorsed by the United Nations.**
+
+## Statistics sources
+
+| Statistic | Source | Notes |
+| --- | --- | --- |
+| Population | UN World Population Prospects 2024, 2025 medium-variant projection | One release, one year. Ranks are computed from the bundled values across all 197 (not affected by list filters). |
+| GDP per capita | World Bank `NY.GDP.PCAP.CD` (latest reported year) | IMF WEO `NGDPDPC` fallback only where the World Bank has no value (Taiwan), labelled as a possible estimate. Nominal current US$ only. |
+| Freedom House | *Freedom in the World 2025* ("2025 edition · assesses 2024") | Parsed only from each 2025 report's own `scorecard fiw 2025` block, never from the current-edition sidebar widget on the same page. Negative component scores are preserved. Palestine shows West Bank and Gaza Strip separately. Vatican City: "Not assessed". |
+| Religion | Pew Research Center, 2020 estimates | "Majority religion" only above 50%; otherwise "Largest religious groups · no religious majority". The 12 destinations under 100,000 people that Pew does not cover show "Not available" (see report). |
+
+## Attractions: sources and ranking method
+
+Every destination has two lists, bundled offline: **Top tourist attractions** and
+**Top historical & religious sites**. The second has All / Historical / Religious
+filters, and a site can be both. Each list shows up to 10 entries (five at first,
+then **Show all**), with one canonical record per place.
+
+- **Candidates:** Wikidata (CC0) places located in the destination, with
+  coordinates and a tourism, nature, heritage or religious type, plus every item
+  with a UNESCO World Heritage ID. Hotels, restaurants, businesses, schools,
+  hospitals, airports and stations are excluded. Inhabited places, rivers and
+  regions are excluded unless they are museums, national parks, archaeological or
+  religious sites. Demolished items and museum collection objects are excluded, as
+  are a few documented non-visitable items (`data/manual/attraction-exclusions.json`).
+- **Ranking signal:** English Wikipedia page views over the 60 days before the
+  check date (Wikimedia PageViewInfo, CC0). Ranks are computed per destination
+  across all its candidates, so a city-level rank never becomes a national claim.
+  The label is **"App-calculated popularity (online interest)"**. Page views are
+  reader interest, used as a documented proxy for popularity.
+- **Traveller ratings and review counts are not shown.** No openly licensed
+  traveller-rating source permits offline redistribution, and the app never
+  invents them.
+- **UNESCO badge:** shown only when the place has a World Heritage ID (Wikidata
+  P757). It links to the UNESCO list entry and does **not** affect order.
+- **Descriptions** are generated from Wikidata facts plus category text. They are
+  not copied from guidebooks.
+- Places under 300 views in the window are omitted, so countries with little
+  evidence show fewer entries or an explicit data gap.
+
+Refresh with `npm run data:attractions`. The pipeline resumes from caches in
+`data/raw/attractions/`; use `REFRESH=1` to re-query. It never touches user records.
+
+## Reference-data pipeline
+
+All scripts are in `scripts/data/` (TypeScript, run with `tsx`). Raw downloads are
+cached in `data/raw/`, which is git-ignored.
+
+| Command | Output |
+| --- | --- |
+| `npm run data:registry` | `data/registry/destinations.json` (validated explicit mappings) |
+| `npm run data:geometry` | `src/data/generated/geometry.topo.json`, `geo-meta.json` |
+| `npm run data:stats` | `src/data/generated/stats.json` |
+| `npm run data:airports` | `src/data/generated/airports.json` (OurAirports, scheduled passenger airports with IATA codes, IANA time zones, metro areas, curated major airports, documented gateways) |
+| `npm run data:attractions` | `src/data/generated/attractions.json` |
+| `npm run data:bundle` | `destinations.json`, `sources.json` (source manifest, licences, computed data-gap report) |
+| `npm run data:all` | all of the above, in order |
+
+Every step validates its joins and fails loudly. Examples: a curated airport that
+closed (Phnom Penh PNH → KTI), an airport whose IATA code changed (Chișinău KIV →
+RMO), or a destination with neither an airport nor a documented gateway. Wikidata
+queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
+`query.wikidata.org`.
+
+## Testing
+
+```bash
+npm test
+```
+
+That runs **108 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore, airport mapping, search, provider requests, itinerary normalisation, time
+zones, deployment config and the API entry point.
+
+```bash
+npm run build
+```
+
+```bash
+npm run test:e2e
+```
+
+That runs **27 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
+reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
+the home-airport flow, flights results, the fallback and saved fares. If your
+Playwright browser differs from the pinned `@playwright/test` version, set
+`PW_CHROMIUM_PATH`.
+
+## Project layout
+
+```
+api/flights.ts            Vercel function (GET status, POST search)
+server/flights/           provider adapters (SearchApi, SerpApi) and handler
+src/shared/               request contract, validation, normalisation, time zones (client + server)
+src/components/           globe, 2D fallback, panel, tabs, flights UI
+src/screens/              Countries, Settings, About
+src/state/, src/lib/      store (IndexedDB), search, CSV, backup, share helpers
+src/pwa/                  offline status, update and install prompts
+src/data/generated/       bundled reference datasets (committed)
+data/manual/              hand-maintained inputs (registry, aliases, mappings, gateways…)
+scripts/data/             reproducible pipeline
+tests/unit, tests/e2e     Vitest and Playwright suites
+```
+
+## Installing on phones
+
+- **Android (Chrome):** Settings → *Install the app*, or the browser's ⋮ menu →
+  *Install app*. A native install prompt appears where the browser supports it.
+- **iPhone/iPad (Safari):** Share → *Add to Home Screen* → *Add*.
+
+The manifest uses standalone display, a stable start URL (`/?source=pwa`), theme
+colours, 192/512 px icons, a maskable icon and an Apple touch icon.
+
+## Licences and attribution
+
+App code: MIT (see `LICENSE`). Data: Natural Earth (public domain), UN WPP 2024
+(CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
+(attribution), Wikidata and Wikimedia page views (CC0), OurAirports (public domain),
+and Freedom House (see the redistribution note in `docs/REPORT.md`).

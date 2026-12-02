@@ -1,0 +1,67 @@
+/** Country search combobox: offline, accent/case-insensitive, aliases, all destinations. */
+import { useId, useMemo, useState } from 'react';
+import { DESTINATIONS } from '../data/reference';
+import { buildSearchIndex, searchDestinations } from '../lib/search';
+
+const INDEX = buildSearchIndex(DESTINATIONS);
+
+export function SearchBox({ onPick, placeholder = 'Search countries' }: { onPick: (id: string) => void; placeholder?: string }) {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listId = useId();
+  const hits = useMemo(() => searchDestinations(INDEX, q, 8), [q]);
+
+  const pick = (id: string) => {
+    onPick(id);
+    setQ('');
+    setOpen(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+
+  return (
+    <div className="searchbox">
+      <label className="sr-only" htmlFor={`${listId}-input`}>Search countries</label>
+      <input
+        id={`${listId}-input`}
+        type="search"
+        role="combobox"
+        aria-expanded={open && hits.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && hits[active] ? `${listId}-${hits[active].id}` : undefined}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={q}
+        onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(0); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+          else if (e.key === 'Enter' && hits[active]) { e.preventDefault(); pick(hits[active].id); }
+          else if (e.key === 'Escape') { setOpen(false); }
+        }}
+      />
+      {open && q && (
+        <ul id={listId} role="listbox" className="search-results">
+          {hits.length === 0 && <li className="empty" role="option" aria-selected={false} aria-disabled="true">No matching country</li>}
+          {hits.map((h, i) => (
+            <li
+              key={h.id}
+              id={`${listId}-${h.id}`}
+              role="option"
+              aria-selected={i === active}
+              className={i === active ? 'active' : ''}
+              onMouseDown={(e) => { e.preventDefault(); pick(h.id); }}
+            >
+              <span>{h.name}</span>
+              {h.matched && <small>matches “{h.matched}”</small>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

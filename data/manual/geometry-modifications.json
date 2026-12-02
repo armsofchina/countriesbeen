@@ -1,0 +1,59 @@
+{
+  "_comment": "Documented modifications applied to Natural Earth 1:50m Admin-0 (v5.1.2, default 'de facto' point of view) to follow an international-boundary convention informed by UN cartography. This is a modified third-party map; it is NOT endorsed by the United Nations.",
+  "reassignAreas": [
+    {
+      "neBrkA3": "B89",
+      "name": "Crimea",
+      "to": "ukr",
+      "basis": "Shown as part of Ukraine, consistent with UN General Assembly resolution 68/262 (2014). Also drawn as a disputed area."
+    },
+    {
+      "neBrkA3": "B16",
+      "name": "Golan Heights",
+      "to": "syr",
+      "basis": "Shown as part of Syria, consistent with UN Security Council resolution 497 (1981). Also drawn as a disputed area."
+    },
+    {
+      "neBrkA3": "B19",
+      "name": "Western Sahara (Moroccan-administered part)",
+      "to": "t:SAH",
+      "basis": "Western Sahara is shown as one non-self-governing territory, as on the UN list of Non-Self-Governing Territories. It is not one of the 197 destinations."
+    }
+  ],
+  "mergeFeatures": [
+    {
+      "neAdm0A3": "CYN",
+      "into": "cyp",
+      "basis": "Northern Cyprus is shown as part of Cyprus (UN member state); drawn as a disputed area."
+    },
+    {
+      "neAdm0A3": "SOL",
+      "into": "som",
+      "basis": "Somaliland is shown as part of Somalia (UN member state); drawn as a disputed area."
+    }
+  ],
+  "separateDestinations": [
+    {
+      "neAdm0A3": "TWN",
+      "id": "twn",
+      "basis": "Taiwan is separately selectable as a travel destination, as required by the app's counting convention."
+    },
+    {
+      "neAdm0A3": "KOS",
+      "id": "xkx",
+      "basis": "Kosovo is separately selectable as a travel destination, as required by the app's counting convention."
+    }
+  ],
+  "disputedOverlay": {
+    "source": "ne_50m_admin_0_breakaway_disputed_areas",
+    "exclude": [
+      "C04",
+      "B38"
+    ],
+    "rendering": "Outlines drawn as dashed lines in a dedicated colour. Fill and selection follow the administering or UN-recognised state listed above; areas such as Kashmir, Aksai Chin, Arunachal Pradesh, Abyei, the Kuril Islands and Abkhazia keep Natural Earth's de facto fill and are marked as disputed.",
+    "excludeReasons": {
+      "C04": "Natural Earth \"North Borneo\" breakaway feature has no active administration or claim note.",
+      "B38": "Artsakh (Nagorno-Karabakh) dissolved on 1 January 2024; Natural Earth 5.1.2 predates this."
+    }
+  }
+}

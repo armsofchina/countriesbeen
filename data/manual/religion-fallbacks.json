@@ -1,0 +1,4 @@
+{
+  "_comment": "Documented official-statistics fallbacks for destinations not covered by Pew's 2020 estimates (population < 100,000). Add an entry ONLY with a verifiable official source (census or national statistics office), its observation year (not publication year), and the published percentages. Entries are shown in-app with their source and year. No entries are bundled until verified.",
+  "entries": []
+}

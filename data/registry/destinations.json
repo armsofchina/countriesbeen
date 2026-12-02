@@ -1,0 +1,5841 @@
+{
+  "version": "2026-12-02",
+  "generated": "2026-12-02T17:14:29.456Z",
+  "coreCount": 197,
+  "destinations": [
+    {
+      "id": "afg",
+      "iso2": "AF",
+      "iso3": "AFG",
+      "name": "Afghanistan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kabul",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "AFG"
+        ],
+        "wpp": 4,
+        "worldBank": "AFG",
+        "imf": "AFG",
+        "freedomHouse": [
+          "afghanistan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Afghanistan",
+        "ourAirports": "AF",
+        "wikidata": "Q889"
+      }
+    },
+    {
+      "id": "alb",
+      "iso2": "AL",
+      "iso3": "ALB",
+      "name": "Albania",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tirana",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Shqipëria",
+        "Shqiperia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ALB"
+        ],
+        "wpp": 8,
+        "worldBank": "ALB",
+        "imf": "ALB",
+        "freedomHouse": [
+          "albania"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Albania",
+        "ourAirports": "AL",
+        "wikidata": "Q222"
+      }
+    },
+    {
+      "id": "dza",
+      "iso2": "DZ",
+      "iso3": "DZA",
+      "name": "Algeria",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Algiers",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "DZA"
+        ],
+        "wpp": 12,
+        "worldBank": "DZA",
+        "imf": "DZA",
+        "freedomHouse": [
+          "algeria"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Algeria",
+        "ourAirports": "DZ",
+        "wikidata": "Q262"
+      }
+    },
+    {
+      "id": "and",
+      "iso2": "AD",
+      "iso3": "AND",
+      "name": "Andorra",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Andorra la Vella",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Principality of Andorra"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "AND"
+        ],
+        "wpp": 20,
+        "worldBank": "AND",
+        "imf": "AND",
+        "freedomHouse": [
+          "andorra"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "AD",
+        "wikidata": "Q228"
+      }
+    },
+    {
+      "id": "ago",
+      "iso2": "AO",
+      "iso3": "AGO",
+      "name": "Angola",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Luanda",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "AGO"
+        ],
+        "wpp": 24,
+        "worldBank": "AGO",
+        "imf": "AGO",
+        "freedomHouse": [
+          "angola"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Angola",
+        "ourAirports": "AO",
+        "wikidata": "Q916"
+      }
+    },
+    {
+      "id": "atg",
+      "iso2": "AG",
+      "iso3": "ATG",
+      "name": "Antigua and Barbuda",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "St. John's",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "Antigua",
+        "Barbuda"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ATG"
+        ],
+        "wpp": 28,
+        "worldBank": "ATG",
+        "imf": "ATG",
+        "freedomHouse": [
+          "antigua-and-barbuda"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "AG",
+        "wikidata": "Q781"
+      }
+    },
+    {
+      "id": "arg",
+      "iso2": "AR",
+      "iso3": "ARG",
+      "name": "Argentina",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Buenos Aires",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ARG"
+        ],
+        "wpp": 32,
+        "worldBank": "ARG",
+        "imf": "ARG",
+        "freedomHouse": [
+          "argentina"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Argentina",
+        "ourAirports": "AR",
+        "wikidata": "Q414"
+      }
+    },
+    {
+      "id": "arm",
+      "iso2": "AM",
+      "iso3": "ARM",
+      "name": "Armenia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Yerevan",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "Hayastan"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ARM"
+        ],
+        "wpp": 51,
+        "worldBank": "ARM",
+        "imf": "ARM",
+        "freedomHouse": [
+          "armenia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Armenia",
+        "ourAirports": "AM",
+        "wikidata": "Q399"
+      }
+    },
+    {
+      "id": "aus",
+      "iso2": "AU",
+      "iso3": "AUS",
+      "name": "Australia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Canberra",
+      "region": "Oceania",
+      "subregion": "Australia and New Zealand",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "AUS"
+        ],
+        "wpp": 36,
+        "worldBank": "AUS",
+        "imf": "AUS",
+        "freedomHouse": [
+          "australia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Australia",
+        "ourAirports": "AU",
+        "wikidata": "Q408"
+      }
+    },
+    {
+      "id": "aut",
+      "iso2": "AT",
+      "iso3": "AUT",
+      "name": "Austria",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Vienna",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Österreich",
+        "Osterreich"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "AUT"
+        ],
+        "wpp": 40,
+        "worldBank": "AUT",
+        "imf": "AUT",
+        "freedomHouse": [
+          "austria"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Austria",
+        "ourAirports": "AT",
+        "wikidata": "Q40"
+      }
+    },
+    {
+      "id": "aze",
+      "iso2": "AZ",
+      "iso3": "AZE",
+      "name": "Azerbaijan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Baku",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "AZE"
+        ],
+        "wpp": 31,
+        "worldBank": "AZE",
+        "imf": "AZE",
+        "freedomHouse": [
+          "azerbaijan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Azerbaijan",
+        "ourAirports": "AZ",
+        "wikidata": "Q227"
+      }
+    },
+    {
+      "id": "bhs",
+      "iso2": "BS",
+      "iso3": "BHS",
+      "name": "Bahamas",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Nassau",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "The Bahamas"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BHS"
+        ],
+        "wpp": 44,
+        "worldBank": "BHS",
+        "imf": "BHS",
+        "freedomHouse": [
+          "bahamas"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bahamas",
+        "ourAirports": "BS",
+        "wikidata": "Q778"
+      }
+    },
+    {
+      "id": "bhr",
+      "iso2": "BH",
+      "iso3": "BHR",
+      "name": "Bahrain",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Manama",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BHR"
+        ],
+        "wpp": 48,
+        "worldBank": "BHR",
+        "imf": "BHR",
+        "freedomHouse": [
+          "bahrain"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bahrain",
+        "ourAirports": "BH",
+        "wikidata": "Q398"
+      }
+    },
+    {
+      "id": "bgd",
+      "iso2": "BD",
+      "iso3": "BGD",
+      "name": "Bangladesh",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dhaka",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BGD"
+        ],
+        "wpp": 50,
+        "worldBank": "BGD",
+        "imf": "BGD",
+        "freedomHouse": [
+          "bangladesh"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bangladesh",
+        "ourAirports": "BD",
+        "wikidata": "Q902"
+      }
+    },
+    {
+      "id": "brb",
+      "iso2": "BB",
+      "iso3": "BRB",
+      "name": "Barbados",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bridgetown",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BRB"
+        ],
+        "wpp": 52,
+        "worldBank": "BRB",
+        "imf": "BRB",
+        "freedomHouse": [
+          "barbados"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Barbados",
+        "ourAirports": "BB",
+        "wikidata": "Q244"
+      }
+    },
+    {
+      "id": "blr",
+      "iso2": "BY",
+      "iso3": "BLR",
+      "name": "Belarus",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Minsk",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BLR"
+        ],
+        "wpp": 112,
+        "worldBank": "BLR",
+        "imf": "BLR",
+        "freedomHouse": [
+          "belarus"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Belarus",
+        "ourAirports": "BY",
+        "wikidata": "Q184"
+      }
+    },
+    {
+      "id": "bel",
+      "iso2": "BE",
+      "iso3": "BEL",
+      "name": "Belgium",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Brussels",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BEL"
+        ],
+        "wpp": 56,
+        "worldBank": "BEL",
+        "imf": "BEL",
+        "freedomHouse": [
+          "belgium"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Belgium",
+        "ourAirports": "BE",
+        "wikidata": "Q31"
+      }
+    },
+    {
+      "id": "blz",
+      "iso2": "BZ",
+      "iso3": "BLZ",
+      "name": "Belize",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Belmopan",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BLZ"
+        ],
+        "wpp": 84,
+        "worldBank": "BLZ",
+        "imf": "BLZ",
+        "freedomHouse": [
+          "belize"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Belize",
+        "ourAirports": "BZ",
+        "wikidata": "Q242"
+      }
+    },
+    {
+      "id": "ben",
+      "iso2": "BJ",
+      "iso3": "BEN",
+      "name": "Benin",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Porto-Novo (seat of government: Cotonou)",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Dahomey"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BEN"
+        ],
+        "wpp": 204,
+        "worldBank": "BEN",
+        "imf": "BEN",
+        "freedomHouse": [
+          "benin"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Benin",
+        "ourAirports": "BJ",
+        "wikidata": "Q962"
+      }
+    },
+    {
+      "id": "btn",
+      "iso2": "BT",
+      "iso3": "BTN",
+      "name": "Bhutan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Thimphu",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BTN"
+        ],
+        "wpp": 64,
+        "worldBank": "BTN",
+        "imf": "BTN",
+        "freedomHouse": [
+          "bhutan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bhutan",
+        "ourAirports": "BT",
+        "wikidata": "Q917"
+      }
+    },
+    {
+      "id": "bol",
+      "iso2": "BO",
+      "iso3": "BOL",
+      "name": "Bolivia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Sucre (constitutional), La Paz (seat of government)",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [
+        "Plurinational State of Bolivia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BOL"
+        ],
+        "wpp": 68,
+        "worldBank": "BOL",
+        "imf": "BOL",
+        "freedomHouse": [
+          "bolivia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bolivia",
+        "ourAirports": "BO",
+        "wikidata": "Q750"
+      }
+    },
+    {
+      "id": "bih",
+      "iso2": "BA",
+      "iso3": "BIH",
+      "name": "Bosnia and Herzegovina",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Sarajevo",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Bosnia",
+        "Herzegovina",
+        "Bosnia-Herzegovina",
+        "BiH"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BIH"
+        ],
+        "wpp": 70,
+        "worldBank": "BIH",
+        "imf": "BIH",
+        "freedomHouse": [
+          "bosnia-and-herzegovina"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bosnia and Herzegovina",
+        "ourAirports": "BA",
+        "wikidata": "Q225"
+      }
+    },
+    {
+      "id": "bwa",
+      "iso2": "BW",
+      "iso3": "BWA",
+      "name": "Botswana",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Gaborone",
+      "region": "Africa",
+      "subregion": "Southern Africa",
+      "aliases": [
+        "Bechuanaland"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BWA"
+        ],
+        "wpp": 72,
+        "worldBank": "BWA",
+        "imf": "BWA",
+        "freedomHouse": [
+          "botswana"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Botswana",
+        "ourAirports": "BW",
+        "wikidata": "Q963"
+      }
+    },
+    {
+      "id": "bra",
+      "iso2": "BR",
+      "iso3": "BRA",
+      "name": "Brazil",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Brasília",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [
+        "Brasil"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BRA"
+        ],
+        "wpp": 76,
+        "worldBank": "BRA",
+        "imf": "BRA",
+        "freedomHouse": [
+          "brazil"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Brazil",
+        "ourAirports": "BR",
+        "wikidata": "Q155"
+      }
+    },
+    {
+      "id": "brn",
+      "iso2": "BN",
+      "iso3": "BRN",
+      "name": "Brunei",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bandar Seri Begawan",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Brunei Darussalam"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BRN"
+        ],
+        "wpp": 96,
+        "worldBank": "BRN",
+        "imf": "BRN",
+        "freedomHouse": [
+          "brunei"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Brunei",
+        "ourAirports": "BN",
+        "wikidata": "Q921"
+      }
+    },
+    {
+      "id": "bgr",
+      "iso2": "BG",
+      "iso3": "BGR",
+      "name": "Bulgaria",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Sofia",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BGR"
+        ],
+        "wpp": 100,
+        "worldBank": "BGR",
+        "imf": "BGR",
+        "freedomHouse": [
+          "bulgaria"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Bulgaria",
+        "ourAirports": "BG",
+        "wikidata": "Q219"
+      }
+    },
+    {
+      "id": "bfa",
+      "iso2": "BF",
+      "iso3": "BFA",
+      "name": "Burkina Faso",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ouagadougou",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Upper Volta"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "BFA"
+        ],
+        "wpp": 854,
+        "worldBank": "BFA",
+        "imf": "BFA",
+        "freedomHouse": [
+          "burkina-faso"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Burkina Faso",
+        "ourAirports": "BF",
+        "wikidata": "Q965"
+      }
+    },
+    {
+      "id": "bdi",
+      "iso2": "BI",
+      "iso3": "BDI",
+      "name": "Burundi",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Gitega",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "BDI"
+        ],
+        "wpp": 108,
+        "worldBank": "BDI",
+        "imf": "BDI",
+        "freedomHouse": [
+          "burundi"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Burundi",
+        "ourAirports": "BI",
+        "wikidata": "Q967"
+      }
+    },
+    {
+      "id": "cpv",
+      "iso2": "CV",
+      "iso3": "CPV",
+      "name": "Cabo Verde",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Praia",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Cape Verde"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CPV"
+        ],
+        "wpp": 132,
+        "worldBank": "CPV",
+        "imf": "CPV",
+        "freedomHouse": [
+          "cabo-verde"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Cape Verde",
+        "ourAirports": "CV",
+        "wikidata": "Q1011"
+      }
+    },
+    {
+      "id": "khm",
+      "iso2": "KH",
+      "iso3": "KHM",
+      "name": "Cambodia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Phnom Penh",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Kampuchea"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "KHM"
+        ],
+        "wpp": 116,
+        "worldBank": "KHM",
+        "imf": "KHM",
+        "freedomHouse": [
+          "cambodia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Cambodia",
+        "ourAirports": "KH",
+        "wikidata": "Q424"
+      }
+    },
+    {
+      "id": "cmr",
+      "iso2": "CM",
+      "iso3": "CMR",
+      "name": "Cameroon",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Yaoundé",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CMR"
+        ],
+        "wpp": 120,
+        "worldBank": "CMR",
+        "imf": "CMR",
+        "freedomHouse": [
+          "cameroon"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Cameroon",
+        "ourAirports": "CM",
+        "wikidata": "Q1009"
+      }
+    },
+    {
+      "id": "can",
+      "iso2": "CA",
+      "iso3": "CAN",
+      "name": "Canada",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ottawa",
+      "region": "Americas",
+      "subregion": "Northern America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CAN"
+        ],
+        "wpp": 124,
+        "worldBank": "CAN",
+        "imf": "CAN",
+        "freedomHouse": [
+          "canada"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Canada",
+        "ourAirports": "CA",
+        "wikidata": "Q16"
+      }
+    },
+    {
+      "id": "caf",
+      "iso2": "CF",
+      "iso3": "CAF",
+      "name": "Central African Republic",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bangui",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [
+        "CAR"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CAF"
+        ],
+        "wpp": 140,
+        "worldBank": "CAF",
+        "imf": "CAF",
+        "freedomHouse": [
+          "central-african-republic"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Central African Republic",
+        "ourAirports": "CF",
+        "wikidata": "Q929"
+      }
+    },
+    {
+      "id": "tcd",
+      "iso2": "TD",
+      "iso3": "TCD",
+      "name": "Chad",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "N'Djamena",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "TCD"
+        ],
+        "wpp": 148,
+        "worldBank": "TCD",
+        "imf": "TCD",
+        "freedomHouse": [
+          "chad"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Chad",
+        "ourAirports": "TD",
+        "wikidata": "Q657"
+      }
+    },
+    {
+      "id": "chl",
+      "iso2": "CL",
+      "iso3": "CHL",
+      "name": "Chile",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Santiago",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CHL"
+        ],
+        "wpp": 152,
+        "worldBank": "CHL",
+        "imf": "CHL",
+        "freedomHouse": [
+          "chile"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Chile",
+        "ourAirports": "CL",
+        "wikidata": "Q298"
+      }
+    },
+    {
+      "id": "chn",
+      "iso2": "CN",
+      "iso3": "CHN",
+      "name": "China",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Beijing",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [
+        "People's Republic of China",
+        "PRC",
+        "Zhongguo",
+        "Mainland China"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CHN"
+        ],
+        "wpp": 156,
+        "worldBank": "CHN",
+        "imf": "CHN",
+        "freedomHouse": [
+          "china"
+        ],
+        "freedomHouseRelated": [
+          "tibet",
+          "hong-kong"
+        ],
+        "pew": "China",
+        "ourAirports": "CN",
+        "wikidata": "Q148"
+      }
+    },
+    {
+      "id": "col",
+      "iso2": "CO",
+      "iso3": "COL",
+      "name": "Colombia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bogotá",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "COL"
+        ],
+        "wpp": 170,
+        "worldBank": "COL",
+        "imf": "COL",
+        "freedomHouse": [
+          "colombia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Colombia",
+        "ourAirports": "CO",
+        "wikidata": "Q739"
+      }
+    },
+    {
+      "id": "com",
+      "iso2": "KM",
+      "iso3": "COM",
+      "name": "Comoros",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Moroni",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "COM"
+        ],
+        "wpp": 174,
+        "worldBank": "COM",
+        "imf": "COM",
+        "freedomHouse": [
+          "comoros"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Comoros",
+        "ourAirports": "KM",
+        "wikidata": "Q970"
+      }
+    },
+    {
+      "id": "cog",
+      "iso2": "CG",
+      "iso3": "COG",
+      "name": "Congo",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Brazzaville",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [
+        "Republic of the Congo",
+        "Congo-Brazzaville",
+        "Congo Brazzaville",
+        "Congo Republic",
+        "Brazzaville"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "COG"
+        ],
+        "wpp": 178,
+        "worldBank": "COG",
+        "imf": "COG",
+        "freedomHouse": [
+          "republic-congo"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Congo, Republic",
+        "ourAirports": "CG",
+        "wikidata": "Q971"
+      }
+    },
+    {
+      "id": "cri",
+      "iso2": "CR",
+      "iso3": "CRI",
+      "name": "Costa Rica",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "San José",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CRI"
+        ],
+        "wpp": 188,
+        "worldBank": "CRI",
+        "imf": "CRI",
+        "freedomHouse": [
+          "costa-rica"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Costa Rica",
+        "ourAirports": "CR",
+        "wikidata": "Q800"
+      }
+    },
+    {
+      "id": "civ",
+      "iso2": "CI",
+      "iso3": "CIV",
+      "name": "Côte d'Ivoire",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Yamoussoukro (economic capital: Abidjan)",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Ivory Coast",
+        "Cote d'Ivoire",
+        "Cote dIvoire"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CIV"
+        ],
+        "wpp": 384,
+        "worldBank": "CIV",
+        "imf": "CIV",
+        "freedomHouse": [
+          "cote-divoire"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Ivory Coast",
+        "ourAirports": "CI",
+        "wikidata": "Q1008"
+      }
+    },
+    {
+      "id": "hrv",
+      "iso2": "HR",
+      "iso3": "HRV",
+      "name": "Croatia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Zagreb",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Hrvatska"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "HRV"
+        ],
+        "wpp": 191,
+        "worldBank": "HRV",
+        "imf": "HRV",
+        "freedomHouse": [
+          "croatia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Croatia",
+        "ourAirports": "HR",
+        "wikidata": "Q224"
+      }
+    },
+    {
+      "id": "cub",
+      "iso2": "CU",
+      "iso3": "CUB",
+      "name": "Cuba",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Havana",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CUB"
+        ],
+        "wpp": 192,
+        "worldBank": "CUB",
+        "imf": "CUB",
+        "freedomHouse": [
+          "cuba"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Cuba",
+        "ourAirports": "CU",
+        "wikidata": "Q241"
+      }
+    },
+    {
+      "id": "cyp",
+      "iso2": "CY",
+      "iso3": "CYP",
+      "name": "Cyprus",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Nicosia",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "CYP",
+          "CYN"
+        ],
+        "wpp": 196,
+        "worldBank": "CYP",
+        "imf": "CYP",
+        "freedomHouse": [
+          "cyprus"
+        ],
+        "freedomHouseRelated": [
+          "northern-cyprus"
+        ],
+        "pew": "Cyprus",
+        "ourAirports": "CY",
+        "wikidata": "Q229"
+      }
+    },
+    {
+      "id": "cze",
+      "iso2": "CZ",
+      "iso3": "CZE",
+      "name": "Czechia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Prague",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [
+        "Czech Republic",
+        "Czech",
+        "Česko",
+        "Cesko",
+        "Bohemia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CZE"
+        ],
+        "wpp": 203,
+        "worldBank": "CZE",
+        "imf": "CZE",
+        "freedomHouse": [
+          "czechia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Czech Republic",
+        "ourAirports": "CZ",
+        "wikidata": "Q213"
+      }
+    },
+    {
+      "id": "prk",
+      "iso2": "KP",
+      "iso3": "PRK",
+      "name": "North Korea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Pyongyang",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [
+        "DPRK",
+        "Democratic People's Republic of Korea",
+        "Korea, North",
+        "North Korea"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "PRK"
+        ],
+        "wpp": 408,
+        "worldBank": "PRK",
+        "imf": "PRK",
+        "freedomHouse": [
+          "north-korea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "North Korea",
+        "ourAirports": "KP",
+        "wikidata": "Q423"
+      }
+    },
+    {
+      "id": "cod",
+      "iso2": "CD",
+      "iso3": "COD",
+      "name": "DR Congo",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kinshasa",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [
+        "Democratic Republic of the Congo",
+        "DRC",
+        "D.R. Congo",
+        "Congo-Kinshasa",
+        "Congo Kinshasa",
+        "Zaire",
+        "Kinshasa"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "COD"
+        ],
+        "wpp": 180,
+        "worldBank": "COD",
+        "imf": "COD",
+        "freedomHouse": [
+          "democratic-republic-congo"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Congo, Democratic Republic",
+        "ourAirports": "CD",
+        "wikidata": "Q974"
+      }
+    },
+    {
+      "id": "dnk",
+      "iso2": "DK",
+      "iso3": "DNK",
+      "name": "Denmark",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Copenhagen",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "Danmark"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "DNK"
+        ],
+        "wpp": 208,
+        "worldBank": "DNK",
+        "imf": "DNK",
+        "freedomHouse": [
+          "denmark"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Denmark",
+        "ourAirports": "DK",
+        "wikidata": "Q35"
+      }
+    },
+    {
+      "id": "dji",
+      "iso2": "DJ",
+      "iso3": "DJI",
+      "name": "Djibouti",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Djibouti",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "DJI"
+        ],
+        "wpp": 262,
+        "worldBank": "DJI",
+        "imf": "DJI",
+        "freedomHouse": [
+          "djibouti"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Djibouti",
+        "ourAirports": "DJ",
+        "wikidata": "Q977"
+      }
+    },
+    {
+      "id": "dma",
+      "iso2": "DM",
+      "iso3": "DMA",
+      "name": "Dominica",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Roseau",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "DMA"
+        ],
+        "wpp": 212,
+        "worldBank": "DMA",
+        "imf": "DMA",
+        "freedomHouse": [
+          "dominica"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "DM",
+        "wikidata": "Q784"
+      }
+    },
+    {
+      "id": "dom",
+      "iso2": "DO",
+      "iso3": "DOM",
+      "name": "Dominican Republic",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Santo Domingo",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "Dominican Rep."
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "DOM"
+        ],
+        "wpp": 214,
+        "worldBank": "DOM",
+        "imf": "DOM",
+        "freedomHouse": [
+          "dominican-republic"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Dominican Republic",
+        "ourAirports": "DO",
+        "wikidata": "Q786"
+      }
+    },
+    {
+      "id": "ecu",
+      "iso2": "EC",
+      "iso3": "ECU",
+      "name": "Ecuador",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Quito",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ECU"
+        ],
+        "wpp": 218,
+        "worldBank": "ECU",
+        "imf": "ECU",
+        "freedomHouse": [
+          "ecuador"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Ecuador",
+        "ourAirports": "EC",
+        "wikidata": "Q736"
+      }
+    },
+    {
+      "id": "egy",
+      "iso2": "EG",
+      "iso3": "EGY",
+      "name": "Egypt",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Cairo",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [
+        "Misr"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "EGY"
+        ],
+        "wpp": 818,
+        "worldBank": "EGY",
+        "imf": "EGY",
+        "freedomHouse": [
+          "egypt"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Egypt",
+        "ourAirports": "EG",
+        "wikidata": "Q79"
+      }
+    },
+    {
+      "id": "slv",
+      "iso2": "SV",
+      "iso3": "SLV",
+      "name": "El Salvador",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "San Salvador",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [
+        "Salvador"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SLV"
+        ],
+        "wpp": 222,
+        "worldBank": "SLV",
+        "imf": "SLV",
+        "freedomHouse": [
+          "el-salvador"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "El Salvador",
+        "ourAirports": "SV",
+        "wikidata": "Q792"
+      }
+    },
+    {
+      "id": "gnq",
+      "iso2": "GQ",
+      "iso3": "GNQ",
+      "name": "Equatorial Guinea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ciudad de la Paz",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [
+        "Equatorial Guinea"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GNQ"
+        ],
+        "wpp": 226,
+        "worldBank": "GNQ",
+        "imf": "GNQ",
+        "freedomHouse": [
+          "equatorial-guinea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Equatorial Guinea",
+        "ourAirports": "GQ",
+        "wikidata": "Q983"
+      }
+    },
+    {
+      "id": "eri",
+      "iso2": "ER",
+      "iso3": "ERI",
+      "name": "Eritrea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Asmara",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ERI"
+        ],
+        "wpp": 232,
+        "worldBank": "ERI",
+        "imf": "ERI",
+        "freedomHouse": [
+          "eritrea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Eritrea",
+        "ourAirports": "ER",
+        "wikidata": "Q986"
+      }
+    },
+    {
+      "id": "est",
+      "iso2": "EE",
+      "iso3": "EST",
+      "name": "Estonia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tallinn",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "EST"
+        ],
+        "wpp": 233,
+        "worldBank": "EST",
+        "imf": "EST",
+        "freedomHouse": [
+          "estonia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Estonia",
+        "ourAirports": "EE",
+        "wikidata": "Q191"
+      }
+    },
+    {
+      "id": "swz",
+      "iso2": "SZ",
+      "iso3": "SWZ",
+      "name": "Eswatini",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lobamba, Mbabane",
+      "region": "Africa",
+      "subregion": "Southern Africa",
+      "aliases": [
+        "Swaziland",
+        "Kingdom of Eswatini"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SWZ"
+        ],
+        "wpp": 748,
+        "worldBank": "SWZ",
+        "imf": "SWZ",
+        "freedomHouse": [
+          "eswatini"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Eswatini",
+        "ourAirports": "SZ",
+        "wikidata": "Q1050"
+      }
+    },
+    {
+      "id": "eth",
+      "iso2": "ET",
+      "iso3": "ETH",
+      "name": "Ethiopia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Addis Ababa",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ETH"
+        ],
+        "wpp": 231,
+        "worldBank": "ETH",
+        "imf": "ETH",
+        "freedomHouse": [
+          "ethiopia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Ethiopia",
+        "ourAirports": "ET",
+        "wikidata": "Q115"
+      }
+    },
+    {
+      "id": "fji",
+      "iso2": "FJ",
+      "iso3": "FJI",
+      "name": "Fiji",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Suva",
+      "region": "Oceania",
+      "subregion": "Melanesia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "FJI"
+        ],
+        "wpp": 242,
+        "worldBank": "FJI",
+        "imf": "FJI",
+        "freedomHouse": [
+          "fiji"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Fiji",
+        "ourAirports": "FJ",
+        "wikidata": "Q712"
+      }
+    },
+    {
+      "id": "fin",
+      "iso2": "FI",
+      "iso3": "FIN",
+      "name": "Finland",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Helsinki",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "Suomi"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "FIN"
+        ],
+        "wpp": 246,
+        "worldBank": "FIN",
+        "imf": "FIN",
+        "freedomHouse": [
+          "finland"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Finland",
+        "ourAirports": "FI",
+        "wikidata": "Q33"
+      }
+    },
+    {
+      "id": "fra",
+      "iso2": "FR",
+      "iso3": "FRA",
+      "name": "France",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Paris",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "FRA"
+        ],
+        "wpp": 250,
+        "worldBank": "FRA",
+        "imf": "FRA",
+        "freedomHouse": [
+          "france"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "France",
+        "ourAirports": "FR",
+        "wikidata": "Q142"
+      }
+    },
+    {
+      "id": "gab",
+      "iso2": "GA",
+      "iso3": "GAB",
+      "name": "Gabon",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Libreville",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "GAB"
+        ],
+        "wpp": 266,
+        "worldBank": "GAB",
+        "imf": "GAB",
+        "freedomHouse": [
+          "gabon"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Gabon",
+        "ourAirports": "GA",
+        "wikidata": "Q1000"
+      }
+    },
+    {
+      "id": "gmb",
+      "iso2": "GM",
+      "iso3": "GMB",
+      "name": "Gambia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Banjul",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "The Gambia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GMB"
+        ],
+        "wpp": 270,
+        "worldBank": "GMB",
+        "imf": "GMB",
+        "freedomHouse": [
+          "gambia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Gambia",
+        "ourAirports": "GM",
+        "wikidata": "Q1005"
+      }
+    },
+    {
+      "id": "geo",
+      "iso2": "GE",
+      "iso3": "GEO",
+      "name": "Georgia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tbilisi",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "Sakartvelo"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GEO"
+        ],
+        "wpp": 268,
+        "worldBank": "GEO",
+        "imf": "GEO",
+        "freedomHouse": [
+          "georgia"
+        ],
+        "freedomHouseRelated": [
+          "abkhazia",
+          "south-ossetia"
+        ],
+        "pew": "Georgia",
+        "ourAirports": "GE",
+        "wikidata": "Q230"
+      }
+    },
+    {
+      "id": "deu",
+      "iso2": "DE",
+      "iso3": "DEU",
+      "name": "Germany",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Berlin",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Deutschland",
+        "German"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "DEU"
+        ],
+        "wpp": 276,
+        "worldBank": "DEU",
+        "imf": "DEU",
+        "freedomHouse": [
+          "germany"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Germany",
+        "ourAirports": "DE",
+        "wikidata": "Q183"
+      }
+    },
+    {
+      "id": "gha",
+      "iso2": "GH",
+      "iso3": "GHA",
+      "name": "Ghana",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Accra",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Gold Coast"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GHA"
+        ],
+        "wpp": 288,
+        "worldBank": "GHA",
+        "imf": "GHA",
+        "freedomHouse": [
+          "ghana"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Ghana",
+        "ourAirports": "GH",
+        "wikidata": "Q117"
+      }
+    },
+    {
+      "id": "grc",
+      "iso2": "GR",
+      "iso3": "GRC",
+      "name": "Greece",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Athens",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Hellas",
+        "Ellada"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GRC"
+        ],
+        "wpp": 300,
+        "worldBank": "GRC",
+        "imf": "GRC",
+        "freedomHouse": [
+          "greece"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Greece",
+        "ourAirports": "GR",
+        "wikidata": "Q41"
+      }
+    },
+    {
+      "id": "grd",
+      "iso2": "GD",
+      "iso3": "GRD",
+      "name": "Grenada",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "St. George's",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "GRD"
+        ],
+        "wpp": 308,
+        "worldBank": "GRD",
+        "imf": "GRD",
+        "freedomHouse": [
+          "grenada"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Grenada",
+        "ourAirports": "GD",
+        "wikidata": "Q769"
+      }
+    },
+    {
+      "id": "gtm",
+      "iso2": "GT",
+      "iso3": "GTM",
+      "name": "Guatemala",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Guatemala City",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "GTM"
+        ],
+        "wpp": 320,
+        "worldBank": "GTM",
+        "imf": "GTM",
+        "freedomHouse": [
+          "guatemala"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Guatemala",
+        "ourAirports": "GT",
+        "wikidata": "Q774"
+      }
+    },
+    {
+      "id": "gin",
+      "iso2": "GN",
+      "iso3": "GIN",
+      "name": "Guinea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Conakry",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "GIN"
+        ],
+        "wpp": 324,
+        "worldBank": "GIN",
+        "imf": "GIN",
+        "freedomHouse": [
+          "guinea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Guinea",
+        "ourAirports": "GN",
+        "wikidata": "Q1006"
+      }
+    },
+    {
+      "id": "gnb",
+      "iso2": "GW",
+      "iso3": "GNB",
+      "name": "Guinea-Bissau",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bissau",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Guinea Bissau"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GNB"
+        ],
+        "wpp": 624,
+        "worldBank": "GNB",
+        "imf": "GNB",
+        "freedomHouse": [
+          "guinea-bissau"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Guinea-Bissau",
+        "ourAirports": "GW",
+        "wikidata": "Q1007"
+      }
+    },
+    {
+      "id": "guy",
+      "iso2": "GY",
+      "iso3": "GUY",
+      "name": "Guyana",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Georgetown",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "GUY"
+        ],
+        "wpp": 328,
+        "worldBank": "GUY",
+        "imf": "GUY",
+        "freedomHouse": [
+          "guyana"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Guyana",
+        "ourAirports": "GY",
+        "wikidata": "Q734"
+      }
+    },
+    {
+      "id": "hti",
+      "iso2": "HT",
+      "iso3": "HTI",
+      "name": "Haiti",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Port-au-Prince",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "HTI"
+        ],
+        "wpp": 332,
+        "worldBank": "HTI",
+        "imf": "HTI",
+        "freedomHouse": [
+          "haiti"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Haiti",
+        "ourAirports": "HT",
+        "wikidata": "Q790"
+      }
+    },
+    {
+      "id": "hnd",
+      "iso2": "HN",
+      "iso3": "HND",
+      "name": "Honduras",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tegucigalpa",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "HND"
+        ],
+        "wpp": 340,
+        "worldBank": "HND",
+        "imf": "HND",
+        "freedomHouse": [
+          "honduras"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Honduras",
+        "ourAirports": "HN",
+        "wikidata": "Q783"
+      }
+    },
+    {
+      "id": "hun",
+      "iso2": "HU",
+      "iso3": "HUN",
+      "name": "Hungary",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Budapest",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [
+        "Magyarország",
+        "Magyarorszag"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "HUN"
+        ],
+        "wpp": 348,
+        "worldBank": "HUN",
+        "imf": "HUN",
+        "freedomHouse": [
+          "hungary"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Hungary",
+        "ourAirports": "HU",
+        "wikidata": "Q28"
+      }
+    },
+    {
+      "id": "isl",
+      "iso2": "IS",
+      "iso3": "ISL",
+      "name": "Iceland",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Reykjavík",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ISL"
+        ],
+        "wpp": 352,
+        "worldBank": "ISL",
+        "imf": "ISL",
+        "freedomHouse": [
+          "iceland"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Iceland",
+        "ourAirports": "IS",
+        "wikidata": "Q189"
+      }
+    },
+    {
+      "id": "ind",
+      "iso2": "IN",
+      "iso3": "IND",
+      "name": "India",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "New Delhi",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [
+        "Bharat"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "IND"
+        ],
+        "wpp": 356,
+        "worldBank": "IND",
+        "imf": "IND",
+        "freedomHouse": [
+          "india"
+        ],
+        "freedomHouseRelated": [
+          "indian-kashmir"
+        ],
+        "pew": "India",
+        "ourAirports": "IN",
+        "wikidata": "Q668"
+      }
+    },
+    {
+      "id": "idn",
+      "iso2": "ID",
+      "iso3": "IDN",
+      "name": "Indonesia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Jakarta",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "IDN"
+        ],
+        "wpp": 360,
+        "worldBank": "IDN",
+        "imf": "IDN",
+        "freedomHouse": [
+          "indonesia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Indonesia",
+        "ourAirports": "ID",
+        "wikidata": "Q252"
+      }
+    },
+    {
+      "id": "irn",
+      "iso2": "IR",
+      "iso3": "IRN",
+      "name": "Iran",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tehran",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [
+        "Persia",
+        "Islamic Republic of Iran"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "IRN"
+        ],
+        "wpp": 364,
+        "worldBank": "IRN",
+        "imf": "IRN",
+        "freedomHouse": [
+          "iran"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Iran",
+        "ourAirports": "IR",
+        "wikidata": "Q794"
+      }
+    },
+    {
+      "id": "irq",
+      "iso2": "IQ",
+      "iso3": "IRQ",
+      "name": "Iraq",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Baghdad",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "IRQ"
+        ],
+        "wpp": 368,
+        "worldBank": "IRQ",
+        "imf": "IRQ",
+        "freedomHouse": [
+          "iraq"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Iraq",
+        "ourAirports": "IQ",
+        "wikidata": "Q796"
+      }
+    },
+    {
+      "id": "irl",
+      "iso2": "IE",
+      "iso3": "IRL",
+      "name": "Ireland",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dublin",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "Éire",
+        "Eire",
+        "Republic of Ireland"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "IRL"
+        ],
+        "wpp": 372,
+        "worldBank": "IRL",
+        "imf": "IRL",
+        "freedomHouse": [
+          "ireland"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Ireland",
+        "ourAirports": "IE",
+        "wikidata": "Q27"
+      }
+    },
+    {
+      "id": "isr",
+      "iso2": "IL",
+      "iso3": "ISR",
+      "name": "Israel",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Jerusalem (status disputed internationally)",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ISR"
+        ],
+        "wpp": 376,
+        "worldBank": "ISR",
+        "imf": "ISR",
+        "freedomHouse": [
+          "israel"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Israel",
+        "ourAirports": "IL",
+        "wikidata": "Q801"
+      }
+    },
+    {
+      "id": "ita",
+      "iso2": "IT",
+      "iso3": "ITA",
+      "name": "Italy",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Rome",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Italia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ITA"
+        ],
+        "wpp": 380,
+        "worldBank": "ITA",
+        "imf": "ITA",
+        "freedomHouse": [
+          "italy"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Italy",
+        "ourAirports": "IT",
+        "wikidata": "Q38"
+      }
+    },
+    {
+      "id": "jam",
+      "iso2": "JM",
+      "iso3": "JAM",
+      "name": "Jamaica",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kingston",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "JAM"
+        ],
+        "wpp": 388,
+        "worldBank": "JAM",
+        "imf": "JAM",
+        "freedomHouse": [
+          "jamaica"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Jamaica",
+        "ourAirports": "JM",
+        "wikidata": "Q766"
+      }
+    },
+    {
+      "id": "jpn",
+      "iso2": "JP",
+      "iso3": "JPN",
+      "name": "Japan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tokyo",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [
+        "Nippon",
+        "Nihon"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "JPN"
+        ],
+        "wpp": 392,
+        "worldBank": "JPN",
+        "imf": "JPN",
+        "freedomHouse": [
+          "japan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Japan",
+        "ourAirports": "JP",
+        "wikidata": "Q17"
+      }
+    },
+    {
+      "id": "jor",
+      "iso2": "JO",
+      "iso3": "JOR",
+      "name": "Jordan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Amman",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "JOR"
+        ],
+        "wpp": 400,
+        "worldBank": "JOR",
+        "imf": "JOR",
+        "freedomHouse": [
+          "jordan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Jordan",
+        "ourAirports": "JO",
+        "wikidata": "Q810"
+      }
+    },
+    {
+      "id": "kaz",
+      "iso2": "KZ",
+      "iso3": "KAZ",
+      "name": "Kazakhstan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Astana",
+      "region": "Asia",
+      "subregion": "Central Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "KAZ"
+        ],
+        "wpp": 398,
+        "worldBank": "KAZ",
+        "imf": "KAZ",
+        "freedomHouse": [
+          "kazakhstan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kazakhstan",
+        "ourAirports": "KZ",
+        "wikidata": "Q232"
+      }
+    },
+    {
+      "id": "ken",
+      "iso2": "KE",
+      "iso3": "KEN",
+      "name": "Kenya",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Nairobi",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "KEN"
+        ],
+        "wpp": 404,
+        "worldBank": "KEN",
+        "imf": "KEN",
+        "freedomHouse": [
+          "kenya"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kenya",
+        "ourAirports": "KE",
+        "wikidata": "Q114"
+      }
+    },
+    {
+      "id": "kir",
+      "iso2": "KI",
+      "iso3": "KIR",
+      "name": "Kiribati",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "South Tarawa",
+      "region": "Oceania",
+      "subregion": "Micronesia",
+      "aliases": [
+        "Gilbert Islands"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "KIR"
+        ],
+        "wpp": 296,
+        "worldBank": "KIR",
+        "imf": "KIR",
+        "freedomHouse": [
+          "kiribati"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kiribati",
+        "ourAirports": "KI",
+        "wikidata": "Q710"
+      }
+    },
+    {
+      "id": "kwt",
+      "iso2": "KW",
+      "iso3": "KWT",
+      "name": "Kuwait",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kuwait City",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "KWT"
+        ],
+        "wpp": 414,
+        "worldBank": "KWT",
+        "imf": "KWT",
+        "freedomHouse": [
+          "kuwait"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kuwait",
+        "ourAirports": "KW",
+        "wikidata": "Q817"
+      }
+    },
+    {
+      "id": "kgz",
+      "iso2": "KG",
+      "iso3": "KGZ",
+      "name": "Kyrgyzstan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bishkek",
+      "region": "Asia",
+      "subregion": "Central Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "KGZ"
+        ],
+        "wpp": 417,
+        "worldBank": "KGZ",
+        "imf": "KGZ",
+        "freedomHouse": [
+          "kyrgyzstan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kyrgyzstan",
+        "ourAirports": "KG",
+        "wikidata": "Q813"
+      }
+    },
+    {
+      "id": "lao",
+      "iso2": "LA",
+      "iso3": "LAO",
+      "name": "Laos",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Vientiane",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Lao PDR",
+        "Lao People's Democratic Republic",
+        "Lao"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LAO"
+        ],
+        "wpp": 418,
+        "worldBank": "LAO",
+        "imf": "LAO",
+        "freedomHouse": [
+          "laos"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Laos",
+        "ourAirports": "LA",
+        "wikidata": "Q819"
+      }
+    },
+    {
+      "id": "lva",
+      "iso2": "LV",
+      "iso3": "LVA",
+      "name": "Latvia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Riga",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "LVA"
+        ],
+        "wpp": 428,
+        "worldBank": "LVA",
+        "imf": "LVA",
+        "freedomHouse": [
+          "latvia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Latvia",
+        "ourAirports": "LV",
+        "wikidata": "Q211"
+      }
+    },
+    {
+      "id": "lbn",
+      "iso2": "LB",
+      "iso3": "LBN",
+      "name": "Lebanon",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Beirut",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "LBN"
+        ],
+        "wpp": 422,
+        "worldBank": "LBN",
+        "imf": "LBN",
+        "freedomHouse": [
+          "lebanon"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Lebanon",
+        "ourAirports": "LB",
+        "wikidata": "Q822"
+      }
+    },
+    {
+      "id": "lso",
+      "iso2": "LS",
+      "iso3": "LSO",
+      "name": "Lesotho",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Maseru",
+      "region": "Africa",
+      "subregion": "Southern Africa",
+      "aliases": [
+        "Basutoland"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LSO"
+        ],
+        "wpp": 426,
+        "worldBank": "LSO",
+        "imf": "LSO",
+        "freedomHouse": [
+          "lesotho"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Lesotho",
+        "ourAirports": "LS",
+        "wikidata": "Q1013"
+      }
+    },
+    {
+      "id": "lbr",
+      "iso2": "LR",
+      "iso3": "LBR",
+      "name": "Liberia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Monrovia",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "LBR"
+        ],
+        "wpp": 430,
+        "worldBank": "LBR",
+        "imf": "LBR",
+        "freedomHouse": [
+          "liberia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Liberia",
+        "ourAirports": "LR",
+        "wikidata": "Q1014"
+      }
+    },
+    {
+      "id": "lby",
+      "iso2": "LY",
+      "iso3": "LBY",
+      "name": "Libya",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tripoli",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "LBY"
+        ],
+        "wpp": 434,
+        "worldBank": "LBY",
+        "imf": "LBY",
+        "freedomHouse": [
+          "libya"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Libya",
+        "ourAirports": "LY",
+        "wikidata": "Q1016"
+      }
+    },
+    {
+      "id": "lie",
+      "iso2": "LI",
+      "iso3": "LIE",
+      "name": "Liechtenstein",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Vaduz",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Principality of Liechtenstein"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LIE"
+        ],
+        "wpp": 438,
+        "worldBank": "LIE",
+        "imf": "LIE",
+        "freedomHouse": [
+          "liechtenstein"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "LI",
+        "wikidata": "Q347"
+      }
+    },
+    {
+      "id": "ltu",
+      "iso2": "LT",
+      "iso3": "LTU",
+      "name": "Lithuania",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Vilnius",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "LTU"
+        ],
+        "wpp": 440,
+        "worldBank": "LTU",
+        "imf": "LTU",
+        "freedomHouse": [
+          "lithuania"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Lithuania",
+        "ourAirports": "LT",
+        "wikidata": "Q37"
+      }
+    },
+    {
+      "id": "lux",
+      "iso2": "LU",
+      "iso3": "LUX",
+      "name": "Luxembourg",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Luxembourg",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Lëtzebuerg"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LUX"
+        ],
+        "wpp": 442,
+        "worldBank": "LUX",
+        "imf": "LUX",
+        "freedomHouse": [
+          "luxembourg"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Luxembourg",
+        "ourAirports": "LU",
+        "wikidata": "Q32"
+      }
+    },
+    {
+      "id": "mdg",
+      "iso2": "MG",
+      "iso3": "MDG",
+      "name": "Madagascar",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Antananarivo",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MDG"
+        ],
+        "wpp": 450,
+        "worldBank": "MDG",
+        "imf": "MDG",
+        "freedomHouse": [
+          "madagascar"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Madagascar",
+        "ourAirports": "MG",
+        "wikidata": "Q1019"
+      }
+    },
+    {
+      "id": "mwi",
+      "iso2": "MW",
+      "iso3": "MWI",
+      "name": "Malawi",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lilongwe",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [
+        "Nyasaland"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MWI"
+        ],
+        "wpp": 454,
+        "worldBank": "MWI",
+        "imf": "MWI",
+        "freedomHouse": [
+          "malawi"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Malawi",
+        "ourAirports": "MW",
+        "wikidata": "Q1020"
+      }
+    },
+    {
+      "id": "mys",
+      "iso2": "MY",
+      "iso3": "MYS",
+      "name": "Malaysia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kuala Lumpur (administrative centre: Putrajaya)",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MYS"
+        ],
+        "wpp": 458,
+        "worldBank": "MYS",
+        "imf": "MYS",
+        "freedomHouse": [
+          "malaysia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Malaysia",
+        "ourAirports": "MY",
+        "wikidata": "Q833"
+      }
+    },
+    {
+      "id": "mdv",
+      "iso2": "MV",
+      "iso3": "MDV",
+      "name": "Maldives",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Malé",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [
+        "Maldive Islands"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MDV"
+        ],
+        "wpp": 462,
+        "worldBank": "MDV",
+        "imf": "MDV",
+        "freedomHouse": [
+          "maldives"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Maldives",
+        "ourAirports": "MV",
+        "wikidata": "Q826"
+      }
+    },
+    {
+      "id": "mli",
+      "iso2": "ML",
+      "iso3": "MLI",
+      "name": "Mali",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bamako",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MLI"
+        ],
+        "wpp": 466,
+        "worldBank": "MLI",
+        "imf": "MLI",
+        "freedomHouse": [
+          "mali"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mali",
+        "ourAirports": "ML",
+        "wikidata": "Q912"
+      }
+    },
+    {
+      "id": "mlt",
+      "iso2": "MT",
+      "iso3": "MLT",
+      "name": "Malta",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Valletta",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MLT"
+        ],
+        "wpp": 470,
+        "worldBank": "MLT",
+        "imf": "MLT",
+        "freedomHouse": [
+          "malta"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Malta",
+        "ourAirports": "MT",
+        "wikidata": "Q233"
+      }
+    },
+    {
+      "id": "mhl",
+      "iso2": "MH",
+      "iso3": "MHL",
+      "name": "Marshall Islands",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Majuro",
+      "region": "Oceania",
+      "subregion": "Micronesia",
+      "aliases": [
+        "Marshalls"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MHL"
+        ],
+        "wpp": 584,
+        "worldBank": "MHL",
+        "imf": "MHL",
+        "freedomHouse": [
+          "marshall-islands"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "MH",
+        "wikidata": "Q709"
+      }
+    },
+    {
+      "id": "mrt",
+      "iso2": "MR",
+      "iso3": "MRT",
+      "name": "Mauritania",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Nouakchott",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MRT"
+        ],
+        "wpp": 478,
+        "worldBank": "MRT",
+        "imf": "MRT",
+        "freedomHouse": [
+          "mauritania"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mauritania",
+        "ourAirports": "MR",
+        "wikidata": "Q1025"
+      }
+    },
+    {
+      "id": "mus",
+      "iso2": "MU",
+      "iso3": "MUS",
+      "name": "Mauritius",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Port Louis",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [
+        "Maurice"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MUS"
+        ],
+        "wpp": 480,
+        "worldBank": "MUS",
+        "imf": "MUS",
+        "freedomHouse": [
+          "mauritius"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mauritius",
+        "ourAirports": "MU",
+        "wikidata": "Q1027"
+      }
+    },
+    {
+      "id": "mex",
+      "iso2": "MX",
+      "iso3": "MEX",
+      "name": "Mexico",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Mexico City",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [
+        "México",
+        "United Mexican States"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MEX"
+        ],
+        "wpp": 484,
+        "worldBank": "MEX",
+        "imf": "MEX",
+        "freedomHouse": [
+          "mexico"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mexico",
+        "ourAirports": "MX",
+        "wikidata": "Q96"
+      }
+    },
+    {
+      "id": "fsm",
+      "iso2": "FM",
+      "iso3": "FSM",
+      "name": "Micronesia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Palikir",
+      "region": "Oceania",
+      "subregion": "Micronesia",
+      "aliases": [
+        "Federated States of Micronesia",
+        "FSM"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "FSM"
+        ],
+        "wpp": 583,
+        "worldBank": "FSM",
+        "imf": "FSM",
+        "freedomHouse": [
+          "micronesia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Micronesia, Federated States",
+        "ourAirports": "FM",
+        "wikidata": "Q702"
+      }
+    },
+    {
+      "id": "mco",
+      "iso2": "MC",
+      "iso3": "MCO",
+      "name": "Monaco",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Monaco",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Monte Carlo"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MCO"
+        ],
+        "wpp": 492,
+        "worldBank": "MCO",
+        "imf": "MCO",
+        "freedomHouse": [
+          "monaco"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "MC",
+        "wikidata": "Q235"
+      }
+    },
+    {
+      "id": "mng",
+      "iso2": "MN",
+      "iso3": "MNG",
+      "name": "Mongolia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ulaanbaatar",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MNG"
+        ],
+        "wpp": 496,
+        "worldBank": "MNG",
+        "imf": "MNG",
+        "freedomHouse": [
+          "mongolia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mongolia",
+        "ourAirports": "MN",
+        "wikidata": "Q711"
+      }
+    },
+    {
+      "id": "mne",
+      "iso2": "ME",
+      "iso3": "MNE",
+      "name": "Montenegro",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Podgorica",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Crna Gora"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MNE"
+        ],
+        "wpp": 499,
+        "worldBank": "MNE",
+        "imf": "MNE",
+        "freedomHouse": [
+          "montenegro"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Montenegro",
+        "ourAirports": "ME",
+        "wikidata": "Q236"
+      }
+    },
+    {
+      "id": "mar",
+      "iso2": "MA",
+      "iso3": "MAR",
+      "name": "Morocco",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Rabat",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MAR"
+        ],
+        "wpp": 504,
+        "worldBank": "MAR",
+        "imf": "MAR",
+        "freedomHouse": [
+          "morocco"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Morocco",
+        "ourAirports": "MA",
+        "wikidata": "Q1028"
+      }
+    },
+    {
+      "id": "moz",
+      "iso2": "MZ",
+      "iso3": "MOZ",
+      "name": "Mozambique",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Maputo",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "MOZ"
+        ],
+        "wpp": 508,
+        "worldBank": "MOZ",
+        "imf": "MOZ",
+        "freedomHouse": [
+          "mozambique"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Mozambique",
+        "ourAirports": "MZ",
+        "wikidata": "Q1029"
+      }
+    },
+    {
+      "id": "mmr",
+      "iso2": "MM",
+      "iso3": "MMR",
+      "name": "Myanmar",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Naypyidaw",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Burma",
+        "Republic of the Union of Myanmar"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MMR"
+        ],
+        "wpp": 104,
+        "worldBank": "MMR",
+        "imf": "MMR",
+        "freedomHouse": [
+          "myanmar"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Myanmar",
+        "ourAirports": "MM",
+        "wikidata": "Q836"
+      }
+    },
+    {
+      "id": "nam",
+      "iso2": "NA",
+      "iso3": "NAM",
+      "name": "Namibia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Windhoek",
+      "region": "Africa",
+      "subregion": "Southern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "NAM"
+        ],
+        "wpp": 516,
+        "worldBank": "NAM",
+        "imf": "NAM",
+        "freedomHouse": [
+          "namibia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Namibia",
+        "ourAirports": "NA",
+        "wikidata": "Q1030"
+      }
+    },
+    {
+      "id": "nru",
+      "iso2": "NR",
+      "iso3": "NRU",
+      "name": "Nauru",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "No official capital (government offices in Yaren)",
+      "region": "Oceania",
+      "subregion": "Micronesia",
+      "aliases": [
+        "Republic of Nauru"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "NRU"
+        ],
+        "wpp": 520,
+        "worldBank": "NRU",
+        "imf": "NRU",
+        "freedomHouse": [
+          "nauru"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "NR",
+        "wikidata": "Q697"
+      }
+    },
+    {
+      "id": "npl",
+      "iso2": "NP",
+      "iso3": "NPL",
+      "name": "Nepal",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kathmandu",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "NPL"
+        ],
+        "wpp": 524,
+        "worldBank": "NPL",
+        "imf": "NPL",
+        "freedomHouse": [
+          "nepal"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Nepal",
+        "ourAirports": "NP",
+        "wikidata": "Q837"
+      }
+    },
+    {
+      "id": "nld",
+      "iso2": "NL",
+      "iso3": "NLD",
+      "name": "Netherlands",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Amsterdam (seat of government: The Hague)",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Holland",
+        "The Netherlands",
+        "Nederland"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "NLD"
+        ],
+        "wpp": 528,
+        "worldBank": "NLD",
+        "imf": "NLD",
+        "freedomHouse": [
+          "netherlands"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Netherlands",
+        "ourAirports": "NL",
+        "wikidata": "Q55"
+      }
+    },
+    {
+      "id": "nzl",
+      "iso2": "NZ",
+      "iso3": "NZL",
+      "name": "New Zealand",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Wellington",
+      "region": "Oceania",
+      "subregion": "Australia and New Zealand",
+      "aliases": [
+        "Aotearoa"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "NZL"
+        ],
+        "wpp": 554,
+        "worldBank": "NZL",
+        "imf": "NZL",
+        "freedomHouse": [
+          "new-zealand"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "New Zealand",
+        "ourAirports": "NZ",
+        "wikidata": "Q664"
+      }
+    },
+    {
+      "id": "nic",
+      "iso2": "NI",
+      "iso3": "NIC",
+      "name": "Nicaragua",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Managua",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "NIC"
+        ],
+        "wpp": 558,
+        "worldBank": "NIC",
+        "imf": "NIC",
+        "freedomHouse": [
+          "nicaragua"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Nicaragua",
+        "ourAirports": "NI",
+        "wikidata": "Q811"
+      }
+    },
+    {
+      "id": "ner",
+      "iso2": "NE",
+      "iso3": "NER",
+      "name": "Niger",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Niamey",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "NER"
+        ],
+        "wpp": 562,
+        "worldBank": "NER",
+        "imf": "NER",
+        "freedomHouse": [
+          "niger"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Niger",
+        "ourAirports": "NE",
+        "wikidata": "Q1032"
+      }
+    },
+    {
+      "id": "nga",
+      "iso2": "NG",
+      "iso3": "NGA",
+      "name": "Nigeria",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Abuja",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "NGA"
+        ],
+        "wpp": 566,
+        "worldBank": "NGA",
+        "imf": "NGA",
+        "freedomHouse": [
+          "nigeria"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Nigeria",
+        "ourAirports": "NG",
+        "wikidata": "Q1033"
+      }
+    },
+    {
+      "id": "mkd",
+      "iso2": "MK",
+      "iso3": "MKD",
+      "name": "North Macedonia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Skopje",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Macedonia",
+        "FYROM",
+        "Republic of North Macedonia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MKD"
+        ],
+        "wpp": 807,
+        "worldBank": "MKD",
+        "imf": "MKD",
+        "freedomHouse": [
+          "north-macedonia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "North Macedonia",
+        "ourAirports": "MK",
+        "wikidata": "Q221"
+      }
+    },
+    {
+      "id": "nor",
+      "iso2": "NO",
+      "iso3": "NOR",
+      "name": "Norway",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Oslo",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "Norge"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "NOR"
+        ],
+        "wpp": 578,
+        "worldBank": "NOR",
+        "imf": "NOR",
+        "freedomHouse": [
+          "norway"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Norway",
+        "ourAirports": "NO",
+        "wikidata": "Q20"
+      }
+    },
+    {
+      "id": "omn",
+      "iso2": "OM",
+      "iso3": "OMN",
+      "name": "Oman",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Muscat",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "OMN"
+        ],
+        "wpp": 512,
+        "worldBank": "OMN",
+        "imf": "OMN",
+        "freedomHouse": [
+          "oman"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Oman",
+        "ourAirports": "OM",
+        "wikidata": "Q842"
+      }
+    },
+    {
+      "id": "pak",
+      "iso2": "PK",
+      "iso3": "PAK",
+      "name": "Pakistan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Islamabad",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PAK"
+        ],
+        "wpp": 586,
+        "worldBank": "PAK",
+        "imf": "PAK",
+        "freedomHouse": [
+          "pakistan"
+        ],
+        "freedomHouseRelated": [
+          "pakistani-kashmir"
+        ],
+        "pew": "Pakistan",
+        "ourAirports": "PK",
+        "wikidata": "Q843"
+      }
+    },
+    {
+      "id": "plw",
+      "iso2": "PW",
+      "iso3": "PLW",
+      "name": "Palau",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ngerulmud",
+      "region": "Oceania",
+      "subregion": "Micronesia",
+      "aliases": [
+        "Belau"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "PLW"
+        ],
+        "wpp": 585,
+        "worldBank": "PLW",
+        "imf": "PLW",
+        "freedomHouse": [
+          "palau"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "PW",
+        "wikidata": "Q695"
+      }
+    },
+    {
+      "id": "pan",
+      "iso2": "PA",
+      "iso3": "PAN",
+      "name": "Panama",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Panama City",
+      "region": "Americas",
+      "subregion": "Central America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PAN"
+        ],
+        "wpp": 591,
+        "worldBank": "PAN",
+        "imf": "PAN",
+        "freedomHouse": [
+          "panama"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Panama",
+        "ourAirports": "PA",
+        "wikidata": "Q804"
+      }
+    },
+    {
+      "id": "png",
+      "iso2": "PG",
+      "iso3": "PNG",
+      "name": "Papua New Guinea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Port Moresby",
+      "region": "Oceania",
+      "subregion": "Melanesia",
+      "aliases": [
+        "PNG"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "PNG"
+        ],
+        "wpp": 598,
+        "worldBank": "PNG",
+        "imf": "PNG",
+        "freedomHouse": [
+          "papua-new-guinea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Papua New Guinea",
+        "ourAirports": "PG",
+        "wikidata": "Q691"
+      }
+    },
+    {
+      "id": "pry",
+      "iso2": "PY",
+      "iso3": "PRY",
+      "name": "Paraguay",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Asunción",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PRY"
+        ],
+        "wpp": 600,
+        "worldBank": "PRY",
+        "imf": "PRY",
+        "freedomHouse": [
+          "paraguay"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Paraguay",
+        "ourAirports": "PY",
+        "wikidata": "Q733"
+      }
+    },
+    {
+      "id": "per",
+      "iso2": "PE",
+      "iso3": "PER",
+      "name": "Peru",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lima",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PER"
+        ],
+        "wpp": 604,
+        "worldBank": "PER",
+        "imf": "PER",
+        "freedomHouse": [
+          "peru"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Peru",
+        "ourAirports": "PE",
+        "wikidata": "Q419"
+      }
+    },
+    {
+      "id": "phl",
+      "iso2": "PH",
+      "iso3": "PHL",
+      "name": "Philippines",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Manila",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PHL"
+        ],
+        "wpp": 608,
+        "worldBank": "PHL",
+        "imf": "PHL",
+        "freedomHouse": [
+          "philippines"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Philippines",
+        "ourAirports": "PH",
+        "wikidata": "Q928"
+      }
+    },
+    {
+      "id": "pol",
+      "iso2": "PL",
+      "iso3": "POL",
+      "name": "Poland",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Warsaw",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [
+        "Polska"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "POL"
+        ],
+        "wpp": 616,
+        "worldBank": "POL",
+        "imf": "POL",
+        "freedomHouse": [
+          "poland"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Poland",
+        "ourAirports": "PL",
+        "wikidata": "Q36"
+      }
+    },
+    {
+      "id": "prt",
+      "iso2": "PT",
+      "iso3": "PRT",
+      "name": "Portugal",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lisbon",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "PRT"
+        ],
+        "wpp": 620,
+        "worldBank": "PRT",
+        "imf": "PRT",
+        "freedomHouse": [
+          "portugal"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Portugal",
+        "ourAirports": "PT",
+        "wikidata": "Q45"
+      }
+    },
+    {
+      "id": "qat",
+      "iso2": "QA",
+      "iso3": "QAT",
+      "name": "Qatar",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Doha",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "QAT"
+        ],
+        "wpp": 634,
+        "worldBank": "QAT",
+        "imf": "QAT",
+        "freedomHouse": [
+          "qatar"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Qatar",
+        "ourAirports": "QA",
+        "wikidata": "Q846"
+      }
+    },
+    {
+      "id": "kor",
+      "iso2": "KR",
+      "iso3": "KOR",
+      "name": "South Korea",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Seoul",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [
+        "Korea",
+        "Republic of Korea",
+        "ROK",
+        "Korea, South",
+        "South Korea"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "KOR"
+        ],
+        "wpp": 410,
+        "worldBank": "KOR",
+        "imf": "KOR",
+        "freedomHouse": [
+          "south-korea"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "South Korea",
+        "ourAirports": "KR",
+        "wikidata": "Q884"
+      }
+    },
+    {
+      "id": "mda",
+      "iso2": "MD",
+      "iso3": "MDA",
+      "name": "Moldova",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Chișinău",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [
+        "Republic of Moldova",
+        "Moldavia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "MDA"
+        ],
+        "wpp": 498,
+        "worldBank": "MDA",
+        "imf": "MDA",
+        "freedomHouse": [
+          "moldova"
+        ],
+        "freedomHouseRelated": [
+          "transnistria"
+        ],
+        "pew": "Moldova",
+        "ourAirports": "MD",
+        "wikidata": "Q217"
+      }
+    },
+    {
+      "id": "rou",
+      "iso2": "RO",
+      "iso3": "ROU",
+      "name": "Romania",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bucharest",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ROU"
+        ],
+        "wpp": 642,
+        "worldBank": "ROU",
+        "imf": "ROU",
+        "freedomHouse": [
+          "romania"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Romania",
+        "ourAirports": "RO",
+        "wikidata": "Q218"
+      }
+    },
+    {
+      "id": "rus",
+      "iso2": "RU",
+      "iso3": "RUS",
+      "name": "Russia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Moscow",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [
+        "Russian Federation",
+        "Rossiya",
+        "Россия"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "RUS"
+        ],
+        "wpp": 643,
+        "worldBank": "RUS",
+        "imf": "RUS",
+        "freedomHouse": [
+          "russia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Russia",
+        "ourAirports": "RU",
+        "wikidata": "Q159"
+      }
+    },
+    {
+      "id": "rwa",
+      "iso2": "RW",
+      "iso3": "RWA",
+      "name": "Rwanda",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kigali",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "RWA"
+        ],
+        "wpp": 646,
+        "worldBank": "RWA",
+        "imf": "RWA",
+        "freedomHouse": [
+          "rwanda"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Rwanda",
+        "ourAirports": "RW",
+        "wikidata": "Q1037"
+      }
+    },
+    {
+      "id": "kna",
+      "iso2": "KN",
+      "iso3": "KNA",
+      "name": "Saint Kitts and Nevis",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Basseterre",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "St Kitts and Nevis",
+        "St. Kitts and Nevis",
+        "Saint Kitts",
+        "St Kitts",
+        "Nevis"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "KNA"
+        ],
+        "wpp": 659,
+        "worldBank": "KNA",
+        "imf": "KNA",
+        "freedomHouse": [
+          "st-kitts-and-nevis"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "KN",
+        "wikidata": "Q763"
+      }
+    },
+    {
+      "id": "lca",
+      "iso2": "LC",
+      "iso3": "LCA",
+      "name": "Saint Lucia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Castries",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "St Lucia",
+        "St. Lucia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LCA"
+        ],
+        "wpp": 662,
+        "worldBank": "LCA",
+        "imf": "LCA",
+        "freedomHouse": [
+          "st-lucia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "St. Lucia",
+        "ourAirports": "LC",
+        "wikidata": "Q760"
+      }
+    },
+    {
+      "id": "vct",
+      "iso2": "VC",
+      "iso3": "VCT",
+      "name": "Saint Vincent and the Grenadines",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kingstown",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "St Vincent",
+        "St. Vincent",
+        "Saint Vincent",
+        "St Vincent and the Grenadines",
+        "Grenadines"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "VCT"
+        ],
+        "wpp": 670,
+        "worldBank": "VCT",
+        "imf": "VCT",
+        "freedomHouse": [
+          "st-vincent-and-grenadines"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "St. Vincent and the Grenadines",
+        "ourAirports": "VC",
+        "wikidata": "Q757"
+      }
+    },
+    {
+      "id": "wsm",
+      "iso2": "WS",
+      "iso3": "WSM",
+      "name": "Samoa",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Apia",
+      "region": "Oceania",
+      "subregion": "Polynesia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "WSM"
+        ],
+        "wpp": 882,
+        "worldBank": "WSM",
+        "imf": "WSM",
+        "freedomHouse": [
+          "samoa"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Samoa",
+        "ourAirports": "WS",
+        "wikidata": "Q683"
+      }
+    },
+    {
+      "id": "smr",
+      "iso2": "SM",
+      "iso3": "SMR",
+      "name": "San Marino",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "San Marino",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Republic of San Marino"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SMR"
+        ],
+        "wpp": 674,
+        "worldBank": "SMR",
+        "imf": "SMR",
+        "freedomHouse": [
+          "san-marino"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "SM",
+        "wikidata": "Q238"
+      }
+    },
+    {
+      "id": "stp",
+      "iso2": "ST",
+      "iso3": "STP",
+      "name": "São Tomé and Príncipe",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "São Tomé",
+      "region": "Africa",
+      "subregion": "Middle Africa",
+      "aliases": [
+        "Sao Tome and Principe",
+        "Sao Tome",
+        "São Tomé"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "STP"
+        ],
+        "wpp": 678,
+        "worldBank": "STP",
+        "imf": "STP",
+        "freedomHouse": [
+          "sao-tome-and-principe"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Sao Tome and Principe",
+        "ourAirports": "ST",
+        "wikidata": "Q1039"
+      }
+    },
+    {
+      "id": "sau",
+      "iso2": "SA",
+      "iso3": "SAU",
+      "name": "Saudi Arabia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Riyadh",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "KSA"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SAU"
+        ],
+        "wpp": 682,
+        "worldBank": "SAU",
+        "imf": "SAU",
+        "freedomHouse": [
+          "saudi-arabia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Saudi Arabia",
+        "ourAirports": "SA",
+        "wikidata": "Q851"
+      }
+    },
+    {
+      "id": "sen",
+      "iso2": "SN",
+      "iso3": "SEN",
+      "name": "Senegal",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dakar",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SEN"
+        ],
+        "wpp": 686,
+        "worldBank": "SEN",
+        "imf": "SEN",
+        "freedomHouse": [
+          "senegal"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Senegal",
+        "ourAirports": "SN",
+        "wikidata": "Q1041"
+      }
+    },
+    {
+      "id": "srb",
+      "iso2": "RS",
+      "iso3": "SRB",
+      "name": "Serbia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Belgrade",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Srbija"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SRB"
+        ],
+        "wpp": 688,
+        "worldBank": "SRB",
+        "imf": "SRB",
+        "freedomHouse": [
+          "serbia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Serbia",
+        "ourAirports": "RS",
+        "wikidata": "Q403"
+      }
+    },
+    {
+      "id": "syc",
+      "iso2": "SC",
+      "iso3": "SYC",
+      "name": "Seychelles",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Victoria",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SYC"
+        ],
+        "wpp": 690,
+        "worldBank": "SYC",
+        "imf": "SYC",
+        "freedomHouse": [
+          "seychelles"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Seychelles",
+        "ourAirports": "SC",
+        "wikidata": "Q1042"
+      }
+    },
+    {
+      "id": "sle",
+      "iso2": "SL",
+      "iso3": "SLE",
+      "name": "Sierra Leone",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Freetown",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SLE"
+        ],
+        "wpp": 694,
+        "worldBank": "SLE",
+        "imf": "SLE",
+        "freedomHouse": [
+          "sierra-leone"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Sierra Leone",
+        "ourAirports": "SL",
+        "wikidata": "Q1044"
+      }
+    },
+    {
+      "id": "sgp",
+      "iso2": "SG",
+      "iso3": "SGP",
+      "name": "Singapore",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Singapore",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SGP"
+        ],
+        "wpp": 702,
+        "worldBank": "SGP",
+        "imf": "SGP",
+        "freedomHouse": [
+          "singapore"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Singapore",
+        "ourAirports": "SG",
+        "wikidata": "Q334"
+      }
+    },
+    {
+      "id": "svk",
+      "iso2": "SK",
+      "iso3": "SVK",
+      "name": "Slovakia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bratislava",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SVK"
+        ],
+        "wpp": 703,
+        "worldBank": "SVK",
+        "imf": "SVK",
+        "freedomHouse": [
+          "slovakia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Slovakia",
+        "ourAirports": "SK",
+        "wikidata": "Q214"
+      }
+    },
+    {
+      "id": "svn",
+      "iso2": "SI",
+      "iso3": "SVN",
+      "name": "Slovenia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ljubljana",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SVN"
+        ],
+        "wpp": 705,
+        "worldBank": "SVN",
+        "imf": "SVN",
+        "freedomHouse": [
+          "slovenia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Slovenia",
+        "ourAirports": "SI",
+        "wikidata": "Q215"
+      }
+    },
+    {
+      "id": "slb",
+      "iso2": "SB",
+      "iso3": "SLB",
+      "name": "Solomon Islands",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Honiara",
+      "region": "Oceania",
+      "subregion": "Melanesia",
+      "aliases": [
+        "Solomons"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SLB"
+        ],
+        "wpp": 90,
+        "worldBank": "SLB",
+        "imf": "SLB",
+        "freedomHouse": [
+          "solomon-islands"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Solomon Islands",
+        "ourAirports": "SB",
+        "wikidata": "Q685"
+      }
+    },
+    {
+      "id": "som",
+      "iso2": "SO",
+      "iso3": "SOM",
+      "name": "Somalia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Mogadishu",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SOM",
+          "SOL"
+        ],
+        "wpp": 706,
+        "worldBank": "SOM",
+        "imf": "SOM",
+        "freedomHouse": [
+          "somalia"
+        ],
+        "freedomHouseRelated": [
+          "somaliland"
+        ],
+        "pew": "Somalia",
+        "ourAirports": "SO",
+        "wikidata": "Q1045"
+      }
+    },
+    {
+      "id": "zaf",
+      "iso2": "ZA",
+      "iso3": "ZAF",
+      "name": "South Africa",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Pretoria, Cape Town, Bloemfontein",
+      "region": "Africa",
+      "subregion": "Southern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "ZAF"
+        ],
+        "wpp": 710,
+        "worldBank": "ZAF",
+        "imf": "ZAF",
+        "freedomHouse": [
+          "south-africa"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "South Africa",
+        "ourAirports": "ZA",
+        "wikidata": "Q258"
+      }
+    },
+    {
+      "id": "ssd",
+      "iso2": "SS",
+      "iso3": "SSD",
+      "name": "South Sudan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Juba",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SDS"
+        ],
+        "wpp": 728,
+        "worldBank": "SSD",
+        "imf": "SSD",
+        "freedomHouse": [
+          "south-sudan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "South Sudan",
+        "ourAirports": "SS",
+        "wikidata": "Q958"
+      }
+    },
+    {
+      "id": "esp",
+      "iso2": "ES",
+      "iso3": "ESP",
+      "name": "Spain",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Madrid",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "España",
+        "Espana"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ESP"
+        ],
+        "wpp": 724,
+        "worldBank": "ESP",
+        "imf": "ESP",
+        "freedomHouse": [
+          "spain"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Spain",
+        "ourAirports": "ES",
+        "wikidata": "Q29"
+      }
+    },
+    {
+      "id": "lka",
+      "iso2": "LK",
+      "iso3": "LKA",
+      "name": "Sri Lanka",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Sri Jayawardenepura Kotte (commercial capital: Colombo)",
+      "region": "Asia",
+      "subregion": "Southern Asia",
+      "aliases": [
+        "Ceylon"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "LKA"
+        ],
+        "wpp": 144,
+        "worldBank": "LKA",
+        "imf": "LKA",
+        "freedomHouse": [
+          "sri-lanka"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Sri Lanka",
+        "ourAirports": "LK",
+        "wikidata": "Q854"
+      }
+    },
+    {
+      "id": "sdn",
+      "iso2": "SD",
+      "iso3": "SDN",
+      "name": "Sudan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Khartoum",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SDN"
+        ],
+        "wpp": 729,
+        "worldBank": "SDN",
+        "imf": "SDN",
+        "freedomHouse": [
+          "sudan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Sudan",
+        "ourAirports": "SD",
+        "wikidata": "Q1049"
+      }
+    },
+    {
+      "id": "sur",
+      "iso2": "SR",
+      "iso3": "SUR",
+      "name": "Suriname",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Paramaribo",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "SUR"
+        ],
+        "wpp": 740,
+        "worldBank": "SUR",
+        "imf": "SUR",
+        "freedomHouse": [
+          "suriname"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Suriname",
+        "ourAirports": "SR",
+        "wikidata": "Q730"
+      }
+    },
+    {
+      "id": "swe",
+      "iso2": "SE",
+      "iso3": "SWE",
+      "name": "Sweden",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Stockholm",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "Sverige"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SWE"
+        ],
+        "wpp": 752,
+        "worldBank": "SWE",
+        "imf": "SWE",
+        "freedomHouse": [
+          "sweden"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Sweden",
+        "ourAirports": "SE",
+        "wikidata": "Q34"
+      }
+    },
+    {
+      "id": "che",
+      "iso2": "CH",
+      "iso3": "CHE",
+      "name": "Switzerland",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bern (federal city)",
+      "region": "Europe",
+      "subregion": "Western Europe",
+      "aliases": [
+        "Schweiz",
+        "Suisse",
+        "Svizzera",
+        "Swiss Confederation"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "CHE"
+        ],
+        "wpp": 756,
+        "worldBank": "CHE",
+        "imf": "CHE",
+        "freedomHouse": [
+          "switzerland"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Switzerland",
+        "ourAirports": "CH",
+        "wikidata": "Q39"
+      }
+    },
+    {
+      "id": "syr",
+      "iso2": "SY",
+      "iso3": "SYR",
+      "name": "Syria",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Damascus",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "Syrian Arab Republic"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "SYR"
+        ],
+        "wpp": 760,
+        "worldBank": "SYR",
+        "imf": "SYR",
+        "freedomHouse": [
+          "syria"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Syria",
+        "ourAirports": "SY",
+        "wikidata": "Q858"
+      }
+    },
+    {
+      "id": "tjk",
+      "iso2": "TJ",
+      "iso3": "TJK",
+      "name": "Tajikistan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dushanbe",
+      "region": "Asia",
+      "subregion": "Central Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "TJK"
+        ],
+        "wpp": 762,
+        "worldBank": "TJK",
+        "imf": "TJK",
+        "freedomHouse": [
+          "tajikistan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Tajikistan",
+        "ourAirports": "TJ",
+        "wikidata": "Q863"
+      }
+    },
+    {
+      "id": "tha",
+      "iso2": "TH",
+      "iso3": "THA",
+      "name": "Thailand",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Bangkok",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Siam"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "THA"
+        ],
+        "wpp": 764,
+        "worldBank": "THA",
+        "imf": "THA",
+        "freedomHouse": [
+          "thailand"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Thailand",
+        "ourAirports": "TH",
+        "wikidata": "Q869"
+      }
+    },
+    {
+      "id": "tls",
+      "iso2": "TL",
+      "iso3": "TLS",
+      "name": "Timor-Leste",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dili",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "East Timor",
+        "Timor Leste"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TLS"
+        ],
+        "wpp": 626,
+        "worldBank": "TLS",
+        "imf": "TLS",
+        "freedomHouse": [
+          "timor-leste"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "East Timor",
+        "ourAirports": "TL",
+        "wikidata": "Q574"
+      }
+    },
+    {
+      "id": "tgo",
+      "iso2": "TG",
+      "iso3": "TGO",
+      "name": "Togo",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lomé",
+      "region": "Africa",
+      "subregion": "Western Africa",
+      "aliases": [
+        "Togolese Republic"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TGO"
+        ],
+        "wpp": 768,
+        "worldBank": "TGO",
+        "imf": "TGO",
+        "freedomHouse": [
+          "togo"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Togo",
+        "ourAirports": "TG",
+        "wikidata": "Q945"
+      }
+    },
+    {
+      "id": "ton",
+      "iso2": "TO",
+      "iso3": "TON",
+      "name": "Tonga",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Nukuʻalofa",
+      "region": "Oceania",
+      "subregion": "Polynesia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "TON"
+        ],
+        "wpp": 776,
+        "worldBank": "TON",
+        "imf": "TON",
+        "freedomHouse": [
+          "tonga"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Tonga",
+        "ourAirports": "TO",
+        "wikidata": "Q678"
+      }
+    },
+    {
+      "id": "tto",
+      "iso2": "TT",
+      "iso3": "TTO",
+      "name": "Trinidad and Tobago",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Port of Spain",
+      "region": "Americas",
+      "subregion": "Caribbean",
+      "aliases": [
+        "Trinidad",
+        "Tobago"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TTO"
+        ],
+        "wpp": 780,
+        "worldBank": "TTO",
+        "imf": "TTO",
+        "freedomHouse": [
+          "trinidad-and-tobago"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Trinidad and Tobago",
+        "ourAirports": "TT",
+        "wikidata": "Q754"
+      }
+    },
+    {
+      "id": "tun",
+      "iso2": "TN",
+      "iso3": "TUN",
+      "name": "Tunisia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tunis",
+      "region": "Africa",
+      "subregion": "Northern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "TUN"
+        ],
+        "wpp": 788,
+        "worldBank": "TUN",
+        "imf": "TUN",
+        "freedomHouse": [
+          "tunisia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Tunisia",
+        "ourAirports": "TN",
+        "wikidata": "Q948"
+      }
+    },
+    {
+      "id": "tur",
+      "iso2": "TR",
+      "iso3": "TUR",
+      "name": "Türkiye",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ankara",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "Turkey",
+        "Turkiye",
+        "Republic of Türkiye"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TUR"
+        ],
+        "wpp": 792,
+        "worldBank": "TUR",
+        "imf": "TUR",
+        "freedomHouse": [
+          "turkey"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Turkey",
+        "ourAirports": "TR",
+        "wikidata": "Q43"
+      }
+    },
+    {
+      "id": "tkm",
+      "iso2": "TM",
+      "iso3": "TKM",
+      "name": "Turkmenistan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Ashgabat",
+      "region": "Asia",
+      "subregion": "Central Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "TKM"
+        ],
+        "wpp": 795,
+        "worldBank": "TKM",
+        "imf": "TKM",
+        "freedomHouse": [
+          "turkmenistan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Turkmenistan",
+        "ourAirports": "TM",
+        "wikidata": "Q874"
+      }
+    },
+    {
+      "id": "tuv",
+      "iso2": "TV",
+      "iso3": "TUV",
+      "name": "Tuvalu",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Funafuti",
+      "region": "Oceania",
+      "subregion": "Polynesia",
+      "aliases": [
+        "Ellice Islands"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TUV"
+        ],
+        "wpp": 798,
+        "worldBank": "TUV",
+        "imf": "TUV",
+        "freedomHouse": [
+          "tuvalu"
+        ],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "TV",
+        "wikidata": "Q672"
+      }
+    },
+    {
+      "id": "uga",
+      "iso2": "UG",
+      "iso3": "UGA",
+      "name": "Uganda",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kampala",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "UGA"
+        ],
+        "wpp": 800,
+        "worldBank": "UGA",
+        "imf": "UGA",
+        "freedomHouse": [
+          "uganda"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Uganda",
+        "ourAirports": "UG",
+        "wikidata": "Q1036"
+      }
+    },
+    {
+      "id": "ukr",
+      "iso2": "UA",
+      "iso3": "UKR",
+      "name": "Ukraine",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Kyiv",
+      "region": "Europe",
+      "subregion": "Eastern Europe",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "UKR"
+        ],
+        "wpp": 804,
+        "worldBank": "UKR",
+        "imf": "UKR",
+        "freedomHouse": [
+          "ukraine"
+        ],
+        "freedomHouseRelated": [
+          "russian-occupied-territories-ukraine"
+        ],
+        "pew": "Ukraine",
+        "ourAirports": "UA",
+        "wikidata": "Q212"
+      }
+    },
+    {
+      "id": "are",
+      "iso2": "AE",
+      "iso3": "ARE",
+      "name": "United Arab Emirates",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Abu Dhabi",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "UAE",
+        "U.A.E.",
+        "Emirates",
+        "Dubai",
+        "Abu Dhabi"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ARE"
+        ],
+        "wpp": 784,
+        "worldBank": "ARE",
+        "imf": "ARE",
+        "freedomHouse": [
+          "united-arab-emirates"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "United Arab Emirates",
+        "ourAirports": "AE",
+        "wikidata": "Q878"
+      }
+    },
+    {
+      "id": "gbr",
+      "iso2": "GB",
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "London",
+      "region": "Europe",
+      "subregion": "Northern Europe",
+      "aliases": [
+        "UK",
+        "U.K.",
+        "Britain",
+        "Great Britain",
+        "England",
+        "Scotland",
+        "Wales",
+        "Northern Ireland",
+        "United Kingdom of Great Britain and Northern Ireland",
+        "Cymru"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "GBR"
+        ],
+        "wpp": 826,
+        "worldBank": "GBR",
+        "imf": "GBR",
+        "freedomHouse": [
+          "united-kingdom"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "United Kingdom",
+        "ourAirports": "GB",
+        "wikidata": "Q145"
+      }
+    },
+    {
+      "id": "tza",
+      "iso2": "TZ",
+      "iso3": "TZA",
+      "name": "Tanzania",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Dodoma",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [
+        "United Republic of Tanzania",
+        "Zanzibar"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TZA"
+        ],
+        "wpp": 834,
+        "worldBank": "TZA",
+        "imf": "TZA",
+        "freedomHouse": [
+          "tanzania"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Tanzania",
+        "ourAirports": "TZ",
+        "wikidata": "Q924"
+      }
+    },
+    {
+      "id": "usa",
+      "iso2": "US",
+      "iso3": "USA",
+      "name": "United States",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Washington, D.C.",
+      "region": "Americas",
+      "subregion": "Northern America",
+      "aliases": [
+        "United States of America",
+        "USA",
+        "US",
+        "U.S.",
+        "U.S.A.",
+        "America",
+        "the States"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "USA"
+        ],
+        "wpp": 840,
+        "worldBank": "USA",
+        "imf": "USA",
+        "freedomHouse": [
+          "united-states"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "United States",
+        "ourAirports": "US",
+        "wikidata": "Q30"
+      }
+    },
+    {
+      "id": "ury",
+      "iso2": "UY",
+      "iso3": "URY",
+      "name": "Uruguay",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Montevideo",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "URY"
+        ],
+        "wpp": 858,
+        "worldBank": "URY",
+        "imf": "URY",
+        "freedomHouse": [
+          "uruguay"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Uruguay",
+        "ourAirports": "UY",
+        "wikidata": "Q77"
+      }
+    },
+    {
+      "id": "uzb",
+      "iso2": "UZ",
+      "iso3": "UZB",
+      "name": "Uzbekistan",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Tashkent",
+      "region": "Asia",
+      "subregion": "Central Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "UZB"
+        ],
+        "wpp": 860,
+        "worldBank": "UZB",
+        "imf": "UZB",
+        "freedomHouse": [
+          "uzbekistan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Uzbekistan",
+        "ourAirports": "UZ",
+        "wikidata": "Q265"
+      }
+    },
+    {
+      "id": "vut",
+      "iso2": "VU",
+      "iso3": "VUT",
+      "name": "Vanuatu",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Port Vila",
+      "region": "Oceania",
+      "subregion": "Melanesia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "VUT"
+        ],
+        "wpp": 548,
+        "worldBank": "VUT",
+        "imf": "VUT",
+        "freedomHouse": [
+          "vanuatu"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Vanuatu",
+        "ourAirports": "VU",
+        "wikidata": "Q686"
+      }
+    },
+    {
+      "id": "ven",
+      "iso2": "VE",
+      "iso3": "VEN",
+      "name": "Venezuela",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Caracas",
+      "region": "Americas",
+      "subregion": "South America",
+      "aliases": [
+        "Bolivarian Republic of Venezuela"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "VEN"
+        ],
+        "wpp": 862,
+        "worldBank": "VEN",
+        "imf": "VEN",
+        "freedomHouse": [
+          "venezuela"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Venezuela",
+        "ourAirports": "VE",
+        "wikidata": "Q717"
+      }
+    },
+    {
+      "id": "vnm",
+      "iso2": "VN",
+      "iso3": "VNM",
+      "name": "Vietnam",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Hanoi",
+      "region": "Asia",
+      "subregion": "South-Eastern Asia",
+      "aliases": [
+        "Viet Nam"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "VNM"
+        ],
+        "wpp": 704,
+        "worldBank": "VNM",
+        "imf": "VNM",
+        "freedomHouse": [
+          "vietnam"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Vietnam",
+        "ourAirports": "VN",
+        "wikidata": "Q881"
+      }
+    },
+    {
+      "id": "yem",
+      "iso2": "YE",
+      "iso3": "YEM",
+      "name": "Yemen",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Aden, Sanaa",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [],
+      "mappings": {
+        "naturalEarth": [
+          "YEM"
+        ],
+        "wpp": 887,
+        "worldBank": "YEM",
+        "imf": "YEM",
+        "freedomHouse": [
+          "yemen"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Yemen",
+        "ourAirports": "YE",
+        "wikidata": "Q805"
+      }
+    },
+    {
+      "id": "zmb",
+      "iso2": "ZM",
+      "iso3": "ZMB",
+      "name": "Zambia",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Lusaka",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [
+        "Northern Rhodesia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ZMB"
+        ],
+        "wpp": 894,
+        "worldBank": "ZMB",
+        "imf": "ZMB",
+        "freedomHouse": [
+          "zambia"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Zambia",
+        "ourAirports": "ZM",
+        "wikidata": "Q953"
+      }
+    },
+    {
+      "id": "zwe",
+      "iso2": "ZW",
+      "iso3": "ZWE",
+      "name": "Zimbabwe",
+      "status": "un-member",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Harare",
+      "region": "Africa",
+      "subregion": "Eastern Africa",
+      "aliases": [
+        "Rhodesia"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "ZWE"
+        ],
+        "wpp": 716,
+        "worldBank": "ZWE",
+        "imf": "ZWE",
+        "freedomHouse": [
+          "zimbabwe"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Zimbabwe",
+        "ourAirports": "ZW",
+        "wikidata": "Q954"
+      }
+    },
+    {
+      "id": "pse",
+      "iso2": "PS",
+      "iso3": "PSE",
+      "name": "Palestine",
+      "status": "un-observer",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Jerusalem (proclaimed); administrative centre Ramallah",
+      "region": "Asia",
+      "subregion": "Western Asia",
+      "aliases": [
+        "State of Palestine",
+        "Palestinian Territories",
+        "West Bank",
+        "Gaza",
+        "Gaza Strip"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "PSX"
+        ],
+        "wpp": 275,
+        "worldBank": "PSE",
+        "imf": "WBG",
+        "freedomHouse": [
+          "west-bank",
+          "gaza-strip"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Palestinian territories",
+        "ourAirports": "PS",
+        "wikidata": "Q219060"
+      }
+    },
+    {
+      "id": "vat",
+      "iso2": "VA",
+      "iso3": "VAT",
+      "name": "Vatican City",
+      "status": "un-observer",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Vatican City",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Holy See",
+        "Vatican",
+        "The Vatican",
+        "Vatican City State",
+        "Città del Vaticano"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "VAT"
+        ],
+        "wpp": 336,
+        "worldBank": null,
+        "imf": null,
+        "freedomHouse": [],
+        "freedomHouseRelated": [],
+        "pew": null,
+        "ourAirports": "VA",
+        "wikidata": "Q237"
+      }
+    },
+    {
+      "id": "twn",
+      "iso2": "TW",
+      "iso3": "TWN",
+      "name": "Taiwan",
+      "status": "other",
+      "core": true,
+      "isoOfficial": true,
+      "capital": "Taipei",
+      "region": "Asia",
+      "subregion": "Eastern Asia",
+      "aliases": [
+        "Republic of China",
+        "ROC",
+        "Chinese Taipei",
+        "Formosa"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "TWN"
+        ],
+        "wpp": 158,
+        "worldBank": null,
+        "imf": "TWN",
+        "freedomHouse": [
+          "taiwan"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Taiwan",
+        "ourAirports": "TW",
+        "wikidata": "Q865"
+      }
+    },
+    {
+      "id": "xkx",
+      "iso2": "XK",
+      "iso3": "XKX",
+      "name": "Kosovo",
+      "status": "other",
+      "core": true,
+      "isoOfficial": false,
+      "capital": "Pristina",
+      "region": "Europe",
+      "subregion": "Southern Europe",
+      "aliases": [
+        "Republic of Kosovo",
+        "Kosova"
+      ],
+      "mappings": {
+        "naturalEarth": [
+          "KOS"
+        ],
+        "wpp": 412,
+        "worldBank": "XKX",
+        "imf": "UVK",
+        "freedomHouse": [
+          "kosovo"
+        ],
+        "freedomHouseRelated": [],
+        "pew": "Kosovo",
+        "ourAirports": "XK",
+        "wikidata": "Q1246"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "Documented quality exclusions: places that no longer exist or cannot be visited as attractions, which the automated Wikidata typing cannot detect. Ranking order is never edited by hand; items are only removed, with a reason.",
+  "exclude": {
+    "Q41553": "Colossus of Rhodes — destroyed in antiquity; nothing to visit.",
+    "Q13700": "Lake Texcoco (prehistoric extent) — former lake, largely drained.",
+    "Q2631595": "Mexico–United States border wall — security barrier, not a visitor attraction.",
+    "Q1031986": "HMAS Sydney — shipwreck at depth; not visitable.",
+    "Q19833854": "Lomekwi — palaeoanthropological excavation area without visitor access."
+  }
+}

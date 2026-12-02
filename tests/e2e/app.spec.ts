@@ -1,0 +1,388 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import oneway from '../fixtures/searchapi-oneway.json' with { type: 'json' };
+import roundtrip from '../fixtures/serpapi-roundtrip.json' with { type: 'json' };
+import { normalizeGoogleFlights } from '../../src/shared/normalize.ts';
+import type { FlightSearchRequest, FlightSearchResponse } from '../../src/shared/flights.ts';
+
+type Pov = { lat: number; lng: number; altitude: number };
+const pov = (page: Page) => page.evaluate(() => (window as unknown as { __countryTracker: { pointOfView(): Pov } }).__countryTracker.pointOfView());
+const same = (a: Pov, b: Pov) => Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lng - b.lng) < 1e-6 && Math.abs(a.altitude - b.altitude) < 1e-6;
+
+async function openGlobe(page: Page) {
+  await page.goto('/');
+  await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker, null, { timeout: 30_000 });
+}
+
+/** A tap with a realistic press duration (the globe resolves the target on the next rendered frame). */
+async function tapAt(page: Page, pt: { x: number; y: number }) {
+  const box = (await page.locator('.globe-wrap canvas').boundingBox())!;
+  await page.mouse.move(box.x + pt.x, box.y + pt.y);
+  await page.waitForTimeout(400);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+}
+
+async function searchCountry(page: Page, q: string) {
+  await page.getByRole('combobox', { name: 'Search countries' }).fill(q);
+  await page.keyboard.press('Enter');
+}
+
+function fakeResponse(req: FlightSearchRequest, raw: Record<string, unknown>, stage: 'search' | 'return' = 'search'): FlightSearchResponse {
+  const norm = normalizeGoogleFlights(raw, { currency: req.currency, tripType: req.tripType, stage });
+  return {
+    ok: true, provider: 'searchapi', providerLabel: 'Google Flights results via SearchApi', retrievedAt: new Date().toISOString(), cached: false,
+    request: req, partial: false, notes: ['Prices are for 1 traveller, as returned by Google Flights.'],
+    groups: req.destinations.map((g) => ({
+      key: g.key, label: g.label, airports: g.airports, status: 'ok' as const, itineraries: norm.itineraries,
+      cheapest: Math.min(...norm.itineraries.map((i) => i.price ?? Infinity)),
+    })),
+  };
+}
+
+test.describe('globe', () => {
+  test('default view is a real 3D WebGL globe that stays stationary', async ({ page }) => {
+    await openGlobe(page);
+    const isWebgl = await page.evaluate(() => {
+      const c = document.querySelector('.globe-wrap canvas') as HTMLCanvasElement | null;
+      return !!c && !!(c.getContext('webgl2') || c.getContext('webgl'));
+    });
+    expect(isWebgl).toBe(true);
+    const a = await pov(page);
+    await page.waitForTimeout(3000);
+    expect(same(a, await pov(page))).toBe(true); // idle: no auto-rotation
+  });
+
+  test('search moves to the country once, opens details, then stops; closing and navigating keep it still', async ({ page }) => {
+    await openGlobe(page);
+    await searchCountry(page, 'Burma');
+    await expect(page.getByRole('heading', { name: 'Myanmar' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    const afterTransition = await pov(page);
+    expect(Math.abs(afterTransition.lng - 96)).toBeLessThan(5);
+    await page.waitForTimeout(1500);
+    expect(same(afterTransition, await pov(page))).toBe(true);
+    await page.getByRole('button', { name: 'Close details' }).click();
+    await page.waitForTimeout(800);
+    expect(same(afterTransition, await pov(page))).toBe(true);
+    await page.getByRole('link', { name: 'Countries' }).click();
+    await page.waitForTimeout(400);
+    await page.getByRole('link', { name: 'Globe' }).click();
+    await page.waitForTimeout(800);
+    expect(same(afterTransition, await pov(page))).toBe(true);
+  });
+
+  test('manual zoom and reset controls work and settle', async ({ page }) => {
+    await openGlobe(page);
+    const start = await pov(page);
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.waitForTimeout(600);
+    const zoomed = await pov(page);
+    expect(zoomed.altitude).toBeLessThan(start.altitude);
+    await page.waitForTimeout(800);
+    expect(same(zoomed, await pov(page))).toBe(true);
+    await page.getByRole('button', { name: 'Reset globe' }).click();
+    await page.waitForTimeout(900);
+    expect(same(start, await pov(page))).toBe(true);
+  });
+
+  test('dragging rotates the globe and it settles promptly', async ({ page }) => {
+    await openGlobe(page);
+    const before = await pov(page);
+    const box = (await page.locator('.globe-wrap canvas').boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(cx + i * 12, cy, { steps: 2 });
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    const settled = await pov(page);
+    expect(Math.abs(settled.lng - before.lng)).toBeGreaterThan(1);
+    await page.waitForTimeout(1000);
+    expect(same(settled, await pov(page))).toBe(true);
+  });
+
+  test('tapping a visible country selects it (and the camera does not move)', async ({ page }) => {
+    await openGlobe(page);
+    // Algeria is near the centre of the default view on phones and desktops.
+    const pt = await page.evaluate(() => (window as unknown as { __countryTracker: { screenCoords(lat: number, lng: number): { x: number; y: number } } }).__countryTracker.screenCoords(28, 3));
+    await tapAt(page, pt);
+    await expect(page.getByRole('heading', { name: 'Algeria' })).toBeVisible();
+  });
+
+  test('reduced motion makes search transitions immediate', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGlobe(page);
+    await searchCountry(page, 'Chile');
+    await page.waitForTimeout(250);
+    const a = await pov(page);
+    await page.waitForTimeout(800);
+    expect(same(a, await pov(page))).toBe(true);
+    expect(Math.abs(a.lng + 71)).toBeLessThan(2);
+  });
+
+  test('falls back to a functional 2D map when WebGL is unavailable', async ({ page }) => {
+    await page.addInitScript(() => {
+      const proto = HTMLCanvasElement.prototype as unknown as { getContext: (type: string, ...rest: unknown[]) => unknown };
+      const orig = proto.getContext;
+      proto.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        if (/webgl/.test(type)) return null;
+        return orig.call(this, type, ...rest);
+      };
+    });
+    await page.goto('/');
+    await expect(page.getByText(/2D map shown/)).toBeVisible();
+    await page.locator('.flatmap path').filter({ has: page.locator('title', { hasText: /^Australia$/ }) }).click({ force: true });
+    await expect(page.getByRole('heading', { name: 'Australia' })).toBeVisible();
+  });
+
+  for (const [q, name] of [['Vatican', 'Vatican City'], ['Monaco', 'Monaco'], ['San Marino', 'San Marino'], ['Liechtenstein', 'Liechtenstein'], ['Andorra', 'Andorra'], ['Nauru', 'Nauru'], ['Tuvalu', 'Tuvalu'], ['Palau', 'Palau'], ['Taiwan', 'Taiwan'], ['Kosovo', 'Kosovo']]) {
+    test(`${name} is selectable`, async ({ page }) => {
+      await openGlobe(page);
+      await searchCountry(page, q);
+      await expect(page.getByRole('heading', { name })).toBeVisible();
+    });
+  }
+
+  test('microstate marker can be tapped on the globe', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGlobe(page);
+    await searchCountry(page, 'Malta');
+    await expect(page.getByRole('heading', { name: 'Malta' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close details' }).click();
+    const pt = await page.evaluate(() => (window as unknown as { __countryTracker: { screenCoords(lat: number, lng: number): { x: number; y: number } } }).__countryTracker.screenCoords(35.89, 14.44));
+    await tapAt(page, pt);
+    await expect(page.getByRole('heading', { name: 'Malta' })).toBeVisible();
+  });
+});
+
+test.describe('offline', () => {
+  test('after preparation the app reopens offline, shows never-viewed countries, and keeps changes', async ({ page, context }) => {
+    await openGlobe(page);
+    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker, null, { timeout: 30_000 });
+    // Direct route while offline
+    await page.goto('/countries');
+    await expect(page.getByRole('heading', { name: 'Countries' })).toBeVisible();
+    await page.getByRole('searchbox', { name: /Filter countries/ }).fill('bhutan');
+    await page.getByRole('button', { name: /^Bhutan/ }).click();
+    await expect(page.getByText(/Population rank: \d+ of 197 destinations · 2025/)).toBeVisible();
+    await expect(page.getByText('2025 edition · assesses 2024')).toBeVisible();
+    await page.getByRole('tab', { name: 'Top attractions' }).click();
+    await expect(page.locator('.places li, .gap').first()).toBeVisible();
+    await page.getByRole('tab', { name: 'History & religion' }).click();
+    await expect(page.getByRole('radio', { name: 'Religious' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Overview' }).click();
+    await page.locator('.panel').getByRole('button', { name: 'Visited', exact: true }).click();
+    await expect(page.getByText('Bhutan marked as visited')).toBeVisible();
+    await page.reload();
+    await page.goto('/countries?country=btn');
+    await expect(page.locator('.panel').getByRole('button', { name: 'Visited', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // Filter and sort offline
+    await page.getByRole('button', { name: 'Close details' }).click();
+    await page.getByRole('searchbox', { name: /Filter countries/ }).fill('');
+    await page.getByRole('radio', { name: /^Visited/ }).click();
+    await expect(page.locator('.country-list li')).toHaveCount(1);
+    await page.getByRole('radio', { name: /^All/ }).click();
+    await page.getByLabel('Sort').selectOption('pop-desc');
+    await expect(page.locator('.country-list li').first()).toContainText('India');
+  });
+
+  test('copy, CSV export, backup and restore work offline', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openGlobe(page);
+    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await context.setOffline(true);
+    await page.goto('/countries');
+    for (const name of ['Japan', 'Peru']) {
+      await page.getByRole('button', { name: `Visited ${name}` }).click();
+    }
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Copy (one per line)' }).click();
+    await expect(page.getByText('Copied 2 visited countries')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Japan\nPeru');
+    const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Visited', exact: true }).click()]);
+    expect(csv.suggestedFilename()).toMatch(/^country-tracker-visited-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csvText = readFileSync((await csv.path())!, 'utf8');
+    expect(csvText).toContain('country_id,country_name,visited,want_to_visit');
+    expect(csvText).toContain('jpn,Japan,true,false');
+    const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download backup (JSON)' }).click()]);
+    const backupPath = (await backup.path())!;
+    expect(JSON.parse(readFileSync(backupPath, 'utf8')).travel).toHaveLength(2);
+    // Clear a record, then restore by merge
+    await page.goto('/countries');
+    await page.getByRole('button', { name: 'Visited Japan' }).click();
+    await page.goto('/settings');
+    await page.locator('input[type=file]').setInputFiles(backupPath);
+    await expect(page.getByRole('region', { name: 'Restore preview' })).toBeVisible();
+    await page.getByRole('button', { name: 'Merge' }).click();
+    await expect(page.getByText('Backup merged')).toBeVisible();
+  });
+
+  test('clearing caches never deletes travel records', async ({ page }) => {
+    await openGlobe(page);
+    await page.goto('/countries');
+    await page.getByRole('button', { name: 'Visited Kenya' }).click();
+    await page.evaluate(async () => {
+      for (const k of await caches.keys()) await caches.delete(k);
+    });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Visited Kenya' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+test.describe('flights', () => {
+  // page.route cannot see requests forwarded by a service worker, so the mocked
+  // flight-provider tests run with the worker blocked (offline tests above use it).
+  test.use({ serviceWorkers: 'block' });
+
+  async function openFlights(page: Page, country = 'fra') {
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: { ok: true, configured: true, provider: 'searchapi' } });
+      return route.fallback();
+    });
+    await page.goto(`/countries?country=${country}&tab=flights`);
+    await expect(page.getByLabel('Origin airport')).toBeEnabled({ timeout: 20_000 });
+  }
+
+  test('choose and save a home airport inline without triggering a flight search', async ({ page }) => {
+    const posts: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/api/flights') && r.method() === 'POST') posts.push(r.url()); });
+    await openFlights(page);
+    await page.getByLabel('Origin airport').fill('JFK');
+    await page.getByRole('option', { name: /JFK · John F/ }).click();
+    await page.getByRole('button', { name: 'Save JFK as home airport' }).click();
+    await expect(page.getByText(/JFK is saved as your home airport/)).toBeVisible();
+    expect(posts).toHaveLength(0);
+    await page.reload();
+    await expect(page.locator('.airport-chosen').first()).toContainText('JFK');
+    await expect(page.getByText(/Home airport: JFK/)).toBeVisible();
+    // Search from a different origin without overwriting the home airport
+    await page.getByRole('button', { name: 'Change' }).first().click();
+    await page.getByLabel('Origin airport').fill('heathrow');
+    await page.getByRole('option', { name: /LHR/ }).click();
+    await expect(page.getByText(/Home airport: JFK/)).toBeVisible();
+    let body: FlightSearchRequest | null = null;
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: true } });
+      body = route.request().postDataJSON();
+      return route.fulfill({ json: fakeResponse(body!, oneway) });
+    });
+    await page.getByLabel('Airline alliance').selectOption('oneworld');
+    await page.getByRole('radio', { name: 'One way' }).click();
+    await page.getByRole('button', { name: 'Find cheapest flights' }).click();
+    await expect(page.getByText('Cheapest among searched airports')).toBeVisible();
+    expect(body!.origin).toBe('LHR');
+    expect(body!.alliance).toBe('oneworld');
+    expect(body!.destinations.map((g) => g.label)).toEqual(expect.arrayContaining(['Paris', 'Nice']));
+    expect(body!.destinations.find((g) => g.label === 'Paris')!.airports.sort()).toEqual(['CDG', 'ORY']);
+    await expect(page.getByText(/not your home airport JFK/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Home airport: JFK/)).toBeVisible();
+  });
+
+  test('searches without saving a home airport and shows layovers, totals and price scope', async ({ page }) => {
+    await openFlights(page);
+    await page.getByLabel('Origin airport').fill('JFK');
+    await page.getByRole('option', { name: /JFK · John F/ }).click();
+    await page.getByRole('radio', { name: 'One way' }).click();
+    let body: FlightSearchRequest | null = null;
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: true } });
+      body = route.request().postDataJSON();
+      return route.fulfill({ json: fakeResponse(body!, oneway) });
+    });
+    await page.getByRole('button', { name: 'Find cheapest flights' }).click();
+    await expect(page.getByText('Cheapest among searched airports')).toBeVisible();
+    expect(body!.origin).toBe('JFK');
+    await page.getByRole('button', { name: 'Inspect itineraries' }).first().click();
+    await expect(page.getByText('One-way fare').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Flight details, layovers and totals' }).first().click();
+    await expect(page.getByText(/Layover 1 h 55 min at Humberto Delgado Airport/)).toBeVisible();
+    await expect(page.locator('.totals').first()).toContainText('10 h 5 min');
+    await expect(page.getByText('No home airport saved. Saving one is optional.')).toBeVisible();
+  });
+
+  test('round trip: provisional price, return selection and booking options', async ({ page }) => {
+    await openFlights(page, 'usa');
+    await page.getByLabel('Origin airport').fill('PEK');
+    await page.getByRole('option', { name: /PEK/ }).click();
+    await page.getByRole('radio', { name: 'Round trip' }).click();
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: true } });
+      const req = route.request().postDataJSON() as FlightSearchRequest;
+      if (req.action === 'search') return route.fulfill({ json: fakeResponse(req, roundtrip) });
+      if (req.action === 'return') {
+        const ret = JSON.parse(JSON.stringify(oneway));
+        ret.best_flights[0].price = 3600;
+        return route.fulfill({ json: fakeResponse({ ...req, tripType: 'round_trip' }, ret, 'return') });
+      }
+      const res = fakeResponse(req, { best_flights: [] });
+      res.groups[0].bookingOptions = [{ bookWith: 'Korean Air', price: 3600, currency: 'USD', fareType: 'Economy', flightNumbers: [], separateTickets: false, baggage: ['1 free carry-on'], extensions: [], url: 'https://example.com/book' }];
+      res.groups[0].status = 'ok';
+      return route.fulfill({ json: res });
+    });
+    await page.getByRole('button', { name: 'Find cheapest flights' }).click();
+    await page.getByRole('button', { name: 'Inspect itineraries' }).first().click();
+    await expect(page.getByText('Round-trip total, from').first()).toBeVisible();
+    await expect(page.getByText('Self-transfer').first()).toBeVisible();
+    await expect(page.getByText('Airport change').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Flight details, layovers and totals' }).first().click();
+    await expect(page.getByText(/Change airports: DFW → DAL/)).toBeVisible();
+    await expect(page.getByText(/Operated by Envoy Air/)).toBeVisible();
+    await page.getByRole('button', { name: 'Choose return flight' }).first().click();
+    await expect(page.getByText('Choose a return flight')).toBeVisible();
+    await page.getByRole('button', { name: 'Select this return' }).first().click();
+    await expect(page.getByText('Your round trip')).toBeVisible();
+    await expect(page.getByText('Booking options')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Continue to booking/ })).toHaveAttribute('href', 'https://example.com/book');
+  });
+
+  test('missing credentials show Google Flights fallback and a copyable summary, without fabricated fares', async ({ page }) => {
+    await openFlights(page, 'jpn');
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: false } });
+      return route.fulfill({ status: 503, json: { ok: false, error: { code: 'CREDENTIALS_MISSING', message: 'Live flight search is not configured on this deployment.' } } });
+    });
+    await page.getByLabel('Origin airport').fill('SFO');
+    await page.getByRole('option', { name: /SFO/ }).click();
+    await page.getByRole('button', { name: 'Find cheapest flights' }).click();
+    await expect(page.getByText('Embedded live results are unavailable.').first()).toBeVisible();
+    const link = page.getByRole('link', { name: /Open Tokyo in Google Flights/ });
+    await expect(link).toHaveAttribute('href', /https:\/\/www\.google\.com\/travel\/flights\?q=Flights%20to%20HND%2CNRT%20from%20SFO/);
+    await expect(page.getByRole('textbox', { name: 'Search summary' })).toHaveValue(/Flights from .*\(SFO\) to Japan/);
+    await expect(page.locator('.price')).toHaveCount(0);
+  });
+
+  test('saved results are labelled with their check time when offline', async ({ page, context }) => {
+    await openFlights(page, 'esp');
+    await page.getByLabel('Origin airport').fill('JFK');
+    await page.getByRole('option', { name: /JFK · John F/ }).click();
+    await page.getByRole('radio', { name: 'One way' }).click();
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: true } });
+      return route.fulfill({ json: fakeResponse(route.request().postDataJSON(), oneway) });
+    });
+    await page.getByRole('button', { name: 'Find cheapest flights' }).click();
+    await expect(page.getByText('Cheapest among searched airports')).toBeVisible();
+    await context.setOffline(true);
+    await page.getByRole('tab', { name: 'Overview' }).click();
+    await page.getByRole('tab', { name: 'Flights' }).click();
+    await expect(page.getByText(/You are offline/).first()).toBeVisible();
+    await page.getByRole('button', { name: /Saved results · checked/ }).first().click();
+    await expect(page.getByText(/These are not current fares or confirmed availability/)).toBeVisible();
+  });
+});
+
+test('desktop layout uses a side panel @desktop', async ({ page }) => {
+  await openGlobe(page);
+  await searchCountry(page, 'Kenya');
+  await expect(page.locator('.panel.side')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});

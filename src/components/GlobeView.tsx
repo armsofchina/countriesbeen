@@ -1,0 +1,297 @@
+/**
+ * Stationary, manually controlled 3D globe (WebGL via three.js / react-globe.gl).
+ *
+ * Motion rules: no auto-rotation, no idle spin, no resume timers. The camera only
+ * moves when the user drags/pinches/scrolls, presses a zoom or reset control, or
+ * explicitly selects a country (one short transition that then stops).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Globe, { type GlobeMethods } from 'react-globe.gl';
+import { MeshPhongMaterial, Color } from 'three';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
+import { GEO_META, DEST_BY_ID } from '../data/reference';
+import { TRACK, fillFor, statusOf, STATUS_LABEL } from '../lib/colors';
+import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, markerRadius } from '../lib/geo';
+import type { TravelRecord } from '../lib/db';
+
+export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
+
+export interface FocusRequest {
+  id: string;
+  seq: number;
+  /** Fraction of the viewport the details sheet will cover once open (mobile). */
+  sheetFraction: number;
+}
+
+interface Props {
+  features: CountryFeature[];
+  travel: Record<string, TravelRecord>;
+  selectedId: string | null;
+  focus: FocusRequest | null;
+  visible: boolean;
+  reducedMotion: boolean;
+  showDisputed: boolean;
+  onSelect: (id: string) => void;
+  onTerritory: (gid: string) => void;
+  onFailure: (reason: string) => void;
+}
+
+interface MarkerDatum {
+  id: string;
+  lat: number;
+  lng: number;
+  ring: boolean;
+}
+
+const OCEAN = new MeshPhongMaterial({ color: new Color('#0d2b4a'), emissive: new Color('#061525'), shininess: 6 });
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
+export default function GlobeView(props: Props) {
+  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure } = props;
+  const globeRef = useRef<GlobeMethods | undefined>(undefined);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [altitude, setAltitude] = useState(HOME_POV.altitude);
+  const [chooser, setChooser] = useState<{ x: number; y: number; ids: string[] } | null>(null);
+  const altRef = useRef(HOME_POV.altitude);
+
+  // Size to container
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      // Hidden (another screen is showing): keep the globe mounted and its camera untouched.
+      if (width < 1 || height < 1) return;
+      setSize({ w: Math.round(width), h: Math.round(height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Suspend rendering when hidden (other screen, background tab).
+  useEffect(() => {
+    const g = globeRef.current;
+    if (!g) return;
+    const apply = () => {
+      if (visible && document.visibilityState === 'visible') g.resumeAnimation();
+      else g.pauseAnimation();
+    };
+    apply();
+    document.addEventListener('visibilitychange', apply);
+    return () => document.removeEventListener('visibilitychange', apply);
+  }, [visible]);
+
+  const onReady = useCallback(() => {
+    const g = globeRef.current;
+    if (!g) return;
+    const controls = g.controls();
+    controls.autoRotate = false;
+    controls.enablePan = false;
+    // No inertia: the globe stops the moment the user lifts their finger or mouse.
+    controls.enableDamping = false;
+    controls.minDistance = 100 * (1 + MIN_ALTITUDE);
+    controls.maxDistance = 100 * (1 + MAX_ALTITUDE);
+    controls.zoomSpeed = 0.9;
+    controls.rotateSpeed = clamp(HOME_POV.altitude * 0.35, 0.08, 1);
+    const renderer = g.renderer();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      onFailure('The 3D view lost its graphics context.');
+    });
+    g.pointOfView(HOME_POV, 0);
+    if (!visible) g.pauseAnimation();
+    // Test/diagnostic hook: lets automated tests confirm the camera is stationary.
+    (window as unknown as { __countryTracker?: object }).__countryTracker = {
+      pointOfView: () => g.pointOfView(),
+      screenCoords: (lat: number, lng: number) => g.getScreenCoords(lat, lng),
+    };
+  }, [onFailure, visible]);
+
+  const handleZoom = useCallback((pov: { altitude: number }) => {
+    const g = globeRef.current;
+    if (g) g.controls().rotateSpeed = clamp(pov.altitude * 0.35, 0.06, 1);
+    // Rescale markers only on meaningful zoom changes to avoid re-render storms.
+    if (Math.abs(pov.altitude - altRef.current) / altRef.current > 0.15) {
+      altRef.current = pov.altitude;
+      setAltitude(pov.altitude);
+    }
+    setChooser(null);
+  }, []);
+
+  // Explicit selection: one short transition, then the camera stops.
+  useEffect(() => {
+    if (!focus) return;
+    const g = globeRef.current;
+    const meta = GEO_META.destinations[focus.id];
+    if (!g || !meta || !size.w) return;
+    const pov = focusPov(meta.focus, meta.radius, { width: size.w, height: size.h, sheetFraction: focus.sheetFraction });
+    g.controls().update();
+    g.pointOfView(pov, reducedMotion ? 0 : 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.seq]);
+
+  const zoomBy = (factor: number) => {
+    const g = globeRef.current;
+    if (!g) return;
+    const pov = g.pointOfView();
+    g.pointOfView({ ...pov, altitude: clamp(pov.altitude * factor, MIN_ALTITUDE, MAX_ALTITUDE) }, reducedMotion ? 0 : 250);
+  };
+  const reset = () => globeRef.current?.pointOfView(HOME_POV, reducedMotion ? 0 : 600);
+
+  // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
+  const capColor = useCallback((f: object) => {
+    const gid = (f as CountryFeature).properties.gid;
+    if (gid === selectedId) return TRACK.selected;
+    if (gid.startsWith('t:')) return gid === 't:ATA' ? TRACK.antarctica : TRACK.territory;
+    return fillFor(statusOf(travel[gid]));
+  }, [travel, selectedId]);
+
+  const strokeColor = useCallback((f: object) => {
+    const gid = (f as CountryFeature).properties.gid;
+    return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
+  }, [travel]);
+
+  const polyAltitude = useCallback((f: object) => ((f as CountryFeature).properties.gid === selectedId ? 0.028 : 0.007), [selectedId]);
+
+  const polyLabel = useCallback((f: object) => {
+    const gid = (f as CountryFeature).properties.gid;
+    if (gid.startsWith('t:')) {
+      const t = GEO_META.territories[gid];
+      return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Not one of the 197 destinations</div>`;
+    }
+    const d = DEST_BY_ID.get(gid);
+    return `<div class="globe-tip"><b>${escapeHtml(d?.name ?? gid)}</b><br/>${STATUS_LABEL[statusOf(travel[gid])]}</div>`;
+  }, [travel]);
+
+  const markers = useMemo<MarkerDatum[]>(() => {
+    const out: MarkerDatum[] = [];
+    for (const [id, m] of Object.entries(GEO_META.destinations)) {
+      const both = statusOf(travel[id]) === 'both';
+      if (m.marker) {
+        if (both) out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: true });
+        out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: false });
+      } else if (both) {
+        // "Visited and want to return": amber marker in addition to the amber outline.
+        out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: true });
+      }
+    }
+    return out;
+  }, [travel]);
+
+  const r = markerRadius(altitude);
+  const pointRadius = useCallback((d: object) => {
+    const m = d as MarkerDatum;
+    const micro = GEO_META.destinations[m.id]?.marker;
+    if (!micro) return r * 0.45;
+    return m.ring ? r * 1.35 : r;
+  }, [r]);
+  const pointColor = useCallback((d: object) => {
+    const m = d as MarkerDatum;
+    if (m.ring) return TRACK.want;
+    if (m.id === selectedId) return TRACK.selected;
+    return fillFor(statusOf(travel[m.id]));
+  }, [travel, selectedId]);
+  const pointAlt = useCallback((d: object) => ((d as MarkerDatum).ring ? 0.009 : 0.014), []);
+
+  const handlePolygonClick = useCallback((f: object) => {
+    setChooser(null);
+    const gid = (f as CountryFeature).properties.gid;
+    if (gid.startsWith('t:')) onTerritory(gid);
+    else onSelect(gid);
+  }, [onSelect, onTerritory]);
+
+  // Overlapping microstate markers: offer a chooser instead of guessing.
+  const handlePointClick = useCallback((d: object, ev: MouseEvent) => {
+    const g = globeRef.current;
+    const m = d as MarkerDatum;
+    if (!g) return onSelect(m.id);
+    const here = g.getScreenCoords(m.lat, m.lng);
+    const near = new Set<string>();
+    for (const [id, meta] of Object.entries(GEO_META.destinations)) {
+      if (!meta.marker) continue;
+      const s = g.getScreenCoords(meta.focus[1], meta.focus[0]);
+      if (Math.hypot(s.x - here.x, s.y - here.y) < 30) near.add(id);
+    }
+    near.add(m.id);
+    if (near.size > 1) {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      setChooser({ x: ev.clientX - (rect?.left ?? 0), y: ev.clientY - (rect?.top ?? 0), ids: [...near] });
+    } else onSelect(m.id);
+  }, [onSelect]);
+
+  const paths = showDisputed ? GEO_META.disputedPaths : [];
+
+  return (
+    <div className="globe-wrap" ref={wrapRef}>
+      {size.w > 0 && (
+        <Globe
+          ref={globeRef}
+          width={size.w}
+          height={size.h}
+          animateIn={false}
+          rendererConfig={{ antialias: true, powerPreference: 'low-power', alpha: true }}
+          backgroundColor="rgba(0,0,0,0)"
+          globeMaterial={OCEAN}
+          showAtmosphere
+          atmosphereColor="#5aa9e6"
+          atmosphereAltitude={0.13}
+          onGlobeReady={onReady}
+          onZoom={handleZoom}
+          onGlobeClick={() => setChooser(null)}
+          polygonsData={features}
+          polygonCapColor={capColor}
+          polygonSideColor={() => 'rgba(4, 12, 24, 0.55)'}
+          polygonStrokeColor={strokeColor}
+          polygonAltitude={polyAltitude}
+          polygonCapCurvatureResolution={4}
+          polygonsTransitionDuration={reducedMotion ? 0 : 200}
+          polygonLabel={polyLabel}
+          onPolygonClick={handlePolygonClick}
+          pointsData={markers}
+          pointLat="lat"
+          pointLng="lng"
+          pointColor={pointColor}
+          pointRadius={pointRadius}
+          pointAltitude={pointAlt}
+          pointResolution={14}
+          pointsTransitionDuration={0}
+          pointLabel={(d: object) => `<div class="globe-tip"><b>${escapeHtml(DEST_BY_ID.get((d as MarkerDatum).id)?.name ?? '')}</b></div>`}
+          onPointClick={handlePointClick}
+          pathsData={paths}
+          pathPoints="coords"
+          pathPointLat={(p: number[]) => p[1]}
+          pathPointLng={(p: number[]) => p[0]}
+          pathPointAlt={0.009}
+          pathColor={() => TRACK.disputed}
+          pathDashLength={0.35}
+          pathDashGap={0.25}
+          pathDashAnimateTime={0}
+          pathTransitionDuration={0}
+          pathLabel={(p: object) => {
+            const d = p as { name: string; note: string };
+            return `<div class="globe-tip"><b>${escapeHtml(d.name)}</b> (disputed)<br/>${escapeHtml(d.note)}</div>`;
+          }}
+        />
+      )}
+      {chooser && (
+        <div className="marker-chooser" style={{ left: clamp(chooser.x, 8, size.w - 208), top: clamp(chooser.y, 8, size.h - 40 * chooser.ids.length - 50) }} role="dialog" aria-label="Choose a country">
+          <p>Several small countries here:</p>
+          {chooser.ids.map((id) => (
+            <button key={id} type="button" onClick={() => { setChooser(null); onSelect(id); }}>{DEST_BY_ID.get(id)?.name}</button>
+          ))}
+          <button type="button" className="link" onClick={() => setChooser(null)}>Cancel</button>
+        </div>
+      )}
+      <div className="globe-controls" role="group" aria-label="Globe controls">
+        <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in">+</button>
+        <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out">−</button>
+        <button type="button" onClick={reset} aria-label="Reset globe" className="reset">Reset</button>
+      </div>
+    </div>
+  );
+}

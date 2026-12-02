@@ -1,0 +1,185 @@
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { feature } from 'topojson-client';
+import type { Topology, GeometryCollection } from 'topojson-specification';
+import { DEST_BY_ID, GEO_META, loadGeometry } from './data/reference';
+import { useStore } from './state/store';
+import { useIsDesktop, useReducedMotion } from './lib/hooks';
+import { CountryPanel, type Tab } from './components/CountryPanel';
+import { SearchBox } from './components/SearchBox';
+import { Legend, SummaryBar } from './components/Summary';
+import { OfflineBadge } from './components/OfflineBadge';
+import { Toasts } from './components/Toasts';
+import { CountriesScreen } from './screens/CountriesScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { AboutScreen } from './screens/AboutScreen';
+import FlatMap from './components/FlatMap';
+import type { CountryFeature, FocusRequest } from './components/GlobeView';
+import { ErrorBoundary } from './components/ErrorBoundary';
+
+const GlobeView = lazy(() => import('./components/GlobeView'));
+
+function webglAvailable(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+const TABS: Tab[] = ['overview', 'attractions', 'history', 'flights'];
+
+export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const desktop = useIsDesktop();
+  const reducedMotion = useReducedMotion();
+  const travel = useStore((s) => s.travel);
+  const showDisputed = useStore((s) => s.prefs.ui.showDisputed);
+  const ready = useStore((s) => s.ready);
+  const [features, setFeatures] = useState<CountryFeature[] | null>(null);
+  const [geoError, setGeoError] = useState<string | null>(null);
+  const [fallback, setFallback] = useState<string | null>(() => (webglAvailable() ? null : 'WebGL is not available on this device or browser.'));
+  const [focus, setFocus] = useState<FocusRequest | null>(null);
+  const [expanded, setExpanded] = useState(() => location.pathname !== '/');
+  const [territory, setTerritory] = useState<string | null>(null);
+
+  const selectedRaw = params.get('country');
+  const selectedId = selectedRaw && DEST_BY_ID.has(selectedRaw) ? selectedRaw : null;
+  const tabRaw = params.get('tab') as Tab | null;
+  const tab: Tab = tabRaw && TABS.includes(tabRaw) ? tabRaw : 'overview';
+  const onGlobe = location.pathname === '/';
+
+  // A deep link such as /?country=jpn is an explicit selection: frame it once.
+  const deepLinkDone = useRef(false);
+  useEffect(() => {
+    if (deepLinkDone.current || !features || !selectedId || !onGlobe) return;
+    deepLinkDone.current = true;
+    const t = window.setTimeout(() => setFocus((f) => ({ id: selectedId, seq: (f?.seq ?? 0) + 1, sheetFraction: desktop ? 0 : 0.56 })), 300);
+    return () => window.clearTimeout(t);
+  }, [features, selectedId, onGlobe, desktop]);
+
+  useEffect(() => {
+    loadGeometry().then((topo) => {
+      const t = topo as Topology<{ countries: GeometryCollection<{ gid: string }> }>;
+      const fc = feature(t, t.objects.countries) as unknown as { features: CountryFeature[] };
+      setFeatures(fc.features);
+    }, (e: Error) => setGeoError(e.message));
+  }, []);
+
+  const select = useCallback((id: string, opts: { focus?: boolean; tab?: Tab; toGlobe?: boolean } = {}) => {
+    const next = new URLSearchParams(params);
+    next.set('country', id);
+    if (opts.tab) next.set('tab', opts.tab);
+    else if (next.get('country') !== selectedId) next.delete('tab');
+    setTerritory(null);
+    // From the list or settings there is no globe to keep visible: open the sheet fully.
+    setExpanded(!opts.toGlobe && location.pathname !== '/');
+    if (opts.toGlobe && location.pathname !== '/') navigate({ pathname: '/', search: `?${next}` });
+    else setParams(next);
+    if (opts.focus) setFocus((f) => ({ id, seq: (f?.seq ?? 0) + 1, sheetFraction: desktop ? 0 : 0.56 }));
+  }, [params, selectedId, setParams, navigate, location.pathname, desktop]);
+
+  const close = useCallback(() => {
+    const next = new URLSearchParams(params);
+    next.delete('country');
+    next.delete('tab');
+    setParams(next);
+    setExpanded(false);
+  }, [params, setParams]);
+
+  const setTab = (t: Tab) => {
+    const next = new URLSearchParams(params);
+    next.set('tab', t);
+    setParams(next, { replace: true });
+  };
+
+  const territoryInfo = territory ? GEO_META.territories[territory] : null;
+  const panelOpen = !!selectedId;
+
+  const stage = useMemo(() => {
+    if (geoError) return <p className="gap stage-msg">Map data could not be loaded ({geoError}). Use the Countries list.</p>;
+    if (!features) return <p className="muted stage-msg">Preparing globe…</p>;
+    if (fallback) return <FlatMap features={features} travel={travel} selectedId={selectedId} reason={fallback} onSelect={(id) => select(id)} onTerritory={setTerritory} />;
+    return (
+      <ErrorBoundary onError={(e) => setFallback(`The 3D globe failed to start (${e.message}).`)}>
+        <Suspense fallback={<p className="muted stage-msg">Loading 3D globe…</p>}>
+          <GlobeView
+            features={features}
+            travel={travel}
+            selectedId={selectedId}
+            focus={focus}
+            visible={onGlobe}
+            reducedMotion={reducedMotion}
+            showDisputed={showDisputed}
+            onSelect={(id) => select(id)}
+            onTerritory={setTerritory}
+            onFailure={(r) => setFallback(r)}
+          />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, select]);
+
+  return (
+    <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}`}>
+      <a href="#main" className="skip-link">Skip to content</a>
+      <div className="layout">
+        <main id="main" className="main">
+          <div className="globe-stage" hidden={!onGlobe} aria-hidden={!onGlobe}>
+            <div className="globe-top">
+              <SearchBox onPick={(id) => select(id, { focus: true })} />
+              <SummaryBar />
+              <div className="globe-meta">
+                <Legend showDisputed={showDisputed} />
+                <OfflineBadge />
+              </div>
+            </div>
+            {stage}
+            {territoryInfo && (
+              <div className="territory-card" role="dialog" aria-label={territoryInfo.name}>
+                <b>{territoryInfo.name}</b>
+                <p className="small">{territoryInfo.note ?? `Territory associated with ${territoryInfo.sovereign ? DEST_BY_ID.get(territoryInfo.sovereign)?.name : 'another state'}. Not counted separately among the 197 destinations.`}</p>
+                <div className="row">
+                  {territoryInfo.sovereign && <button type="button" className="secondary" onClick={() => select(territoryInfo.sovereign!)}>Open {DEST_BY_ID.get(territoryInfo.sovereign)?.name}</button>}
+                  <button type="button" className="link" onClick={() => setTerritory(null)}>Close</button>
+                </div>
+              </div>
+            )}
+            {!ready && <p className="muted small loading-records">Loading your records…</p>}
+          </div>
+          {!onGlobe && (
+            <div className="screen-wrap">
+              <Routes>
+                <Route path="/countries" element={<CountriesScreen onOpen={(id) => select(id)} />} />
+                <Route path="/settings" element={<SettingsScreen />} />
+                <Route path="/about" element={<AboutScreen />} />
+                <Route path="*" element={<div className="screen"><h1>Page not found</h1><p><NavLink to="/">Back to the globe</NavLink></p></div>} />
+              </Routes>
+            </div>
+          )}
+        </main>
+        {selectedId && (
+          <CountryPanel
+            id={selectedId}
+            tab={tab}
+            desktop={desktop}
+            expanded={expanded}
+            onExpanded={setExpanded}
+            onTab={setTab}
+            onClose={close}
+            onShowOnGlobe={() => select(selectedId, { focus: true, toGlobe: true, tab })}
+          />
+        )}
+      </div>
+      <nav className="bottom-nav" aria-label="Main">
+        <NavLink to={{ pathname: '/', search: selectedId ? `?country=${selectedId}` : '' }} end className={({ isActive }) => (isActive ? 'on' : '')}><span aria-hidden="true">🌍</span>Globe</NavLink>
+        <NavLink to="/countries" className={({ isActive }) => (isActive ? 'on' : '')}><span aria-hidden="true">☰</span>Countries</NavLink>
+        <NavLink to="/settings" className={({ isActive }) => (isActive || location.pathname === '/about' ? 'on' : '')}><span aria-hidden="true">⚙</span>Settings</NavLink>
+      </nav>
+      <Toasts />
+    </div>
+  );
+}

@@ -1,0 +1,60 @@
+{
+  "name": "country-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Country Tracker — offline-first PWA for tracking visited countries, exploring a 3D globe, and comparing flights.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/verify-build.mjs",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --trace off",
+    "data:all": "tsx scripts/data/run-all.ts",
+    "data:registry": "tsx scripts/data/build-registry.ts",
+    "data:geometry": "tsx scripts/data/build-geometry.ts",
+    "data:stats": "tsx scripts/data/build-stats.ts",
+    "data:attractions": "tsx scripts/data/build-attractions.ts",
+    "data:airports": "tsx scripts/data/build-airports.ts",
+    "data:bundle": "tsx scripts/data/bundle.ts",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "idb": "^8.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-globe.gl": "^2.38.0",
+    "react-router-dom": "^7.18.7",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "workbox-window": "^7.4.1"
+  },
+  "devDependencies": {
+    "@photostructure/tz-lookup": "^11.8.0",
+    "@playwright/test": "1.63.0",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-server": "^3.0.4",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
+    "mapshaper": "^0.8.17",
+    "topojson-server": "^3.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

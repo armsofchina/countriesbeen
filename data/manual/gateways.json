@@ -1,0 +1,102 @@
+{
+  "_comment": "Documented gateway airports for destinations without a suitable scheduled passenger airport of their own (or where access is normally via a neighbouring country). The flight destination is the gateway airport; the onward journey is overland. Notes describe the ground journey only in general terms; travellers should check current border and transport conditions.",
+  "vat": {
+    "reason": "Vatican City has no airport.",
+    "gateways": [
+      {
+        "iata": "FCO",
+        "onward": "Rome Fiumicino (Italy) to Vatican City: about 30 km by train (via Roma San Pietro) or road."
+      },
+      {
+        "iata": "CIA",
+        "onward": "Rome Ciampino (Italy) to Vatican City: about 20 km by bus/metro or road."
+      }
+    ]
+  },
+  "mco": {
+    "reason": "Monaco has a heliport but no airport with scheduled flights.",
+    "gateways": [
+      {
+        "iata": "NCE",
+        "onward": "Nice Côte d'Azur (France) to Monaco: about 30 km by bus, train or helicopter transfer."
+      }
+    ]
+  },
+  "smr": {
+    "reason": "San Marino has no airport with scheduled flights.",
+    "gateways": [
+      {
+        "iata": "RMI",
+        "onward": "Rimini Federico Fellini (Italy) to San Marino: about 25 km by road (bus connections from Rimini)."
+      },
+      {
+        "iata": "BLQ",
+        "onward": "Bologna (Italy) to San Marino: about 135 km by train to Rimini, then bus."
+      }
+    ]
+  },
+  "lie": {
+    "reason": "Liechtenstein has no airport.",
+    "gateways": [
+      {
+        "iata": "ZRH",
+        "onward": "Zurich (Switzerland) to Vaduz: about 115 km by train to Sargans or Buchs SG, then bus."
+      },
+      {
+        "iata": "ACH",
+        "onward": "St. Gallen–Altenrhein (Switzerland) to Vaduz: about 50 km by road."
+      },
+      {
+        "iata": "FDH",
+        "onward": "Friedrichshafen (Germany) to Vaduz: about 80 km by road or ferry and train."
+      }
+    ]
+  },
+  "and": {
+    "reason": "Andorra has no airport.",
+    "gateways": [
+      {
+        "iata": "BCN",
+        "onward": "Barcelona–El Prat (Spain) to Andorra la Vella: about 200 km by coach or road."
+      },
+      {
+        "iata": "TLS",
+        "onward": "Toulouse–Blagnac (France) to Andorra la Vella: about 190 km by coach or road."
+      },
+      {
+        "iata": "LEU",
+        "onward": "Andorra–La Seu d'Urgell (Spain) to Andorra la Vella: about 20 km by road; scheduled service is limited."
+      }
+    ]
+  },
+  "pse": {
+    "reason": "Palestine has no operating passenger airport; travellers usually fly to a neighbouring country.",
+    "gateways": [
+      {
+        "iata": "AMM",
+        "onward": "Amman Queen Alia (Jordan) to the West Bank via the King Hussein/Allenby Bridge crossing. Access depends on current border conditions."
+      },
+      {
+        "iata": "TLV",
+        "onward": "Tel Aviv Ben Gurion (Israel) to the West Bank by road. Access to the Gaza Strip is separately restricted. Check current conditions."
+      }
+    ]
+  },
+  "ukr": {
+    "reason": "Ukrainian airspace has been closed to civil flights since February 2022; travellers usually fly to a neighbouring country and continue overland.",
+    "gateways": [
+      {
+        "iata": "RZE",
+        "onward": "Rzeszów–Jasionka (Poland) to Lviv or Kyiv: by rail or road via the Polish–Ukrainian border."
+      },
+      {
+        "iata": "KRK",
+        "onward": "Kraków (Poland) to Lviv or Kyiv: by rail or road via the Polish–Ukrainian border."
+      },
+      {
+        "iata": "RMO",
+        "onward": "Chișinău (Moldova) to Odesa: by road or rail via the Moldovan–Ukrainian border."
+      }
+    ]
+  }
+}
