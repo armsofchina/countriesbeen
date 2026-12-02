@@ -16,6 +16,7 @@ import { AboutScreen } from './screens/AboutScreen';
 import FlatMap from './components/FlatMap';
 import type { CountryFeature, FocusRequest } from './components/GlobeView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { IconGlobe, IconList, IconSliders } from './components/Icons';
 
 const GlobeView = lazy(() => import('./components/GlobeView'));
 
@@ -130,14 +131,20 @@ export default function App() {
         <main id="main" className="main">
           <div className="globe-stage" hidden={!onGlobe} aria-hidden={!onGlobe}>
             <div className="globe-top">
+              <header className="brand-row">
+                <div className="brand">
+                  <img src="/favicon.svg" alt="" width={30} height={30} />
+                  <span className="brand-name">Country Tracker</span>
+                </div>
+                <OfflineBadge />
+              </header>
               <SearchBox onPick={(id) => select(id, { focus: true })} />
               <SummaryBar />
-              <div className="globe-meta">
-                <Legend showDisputed={showDisputed} />
-                <OfflineBadge />
-              </div>
             </div>
             {stage}
+            <div className="globe-bottom">
+              <Legend showDisputed={showDisputed} />
+            </div>
             {territoryInfo && (
               <div className="territory-card" role="dialog" aria-label={territoryInfo.name}>
                 <b>{territoryInfo.name}</b>
@@ -175,9 +182,9 @@ export default function App() {
         )}
       </div>
       <nav className="bottom-nav" aria-label="Main">
-        <NavLink to={{ pathname: '/', search: selectedId ? `?country=${selectedId}` : '' }} end className={({ isActive }) => (isActive ? 'on' : '')}><span aria-hidden="true">🌍</span>Globe</NavLink>
-        <NavLink to="/countries" className={({ isActive }) => (isActive ? 'on' : '')}><span aria-hidden="true">☰</span>Countries</NavLink>
-        <NavLink to="/settings" className={({ isActive }) => (isActive || location.pathname === '/about' ? 'on' : '')}><span aria-hidden="true">⚙</span>Settings</NavLink>
+        <NavLink to={{ pathname: '/', search: selectedId ? `?country=${selectedId}` : '' }} end className={({ isActive }) => (isActive ? 'on' : '')}><IconGlobe size={22} />Globe</NavLink>
+        <NavLink to="/countries" className={({ isActive }) => (isActive ? 'on' : '')}><IconList size={22} />Countries</NavLink>
+        <NavLink to="/settings" className={({ isActive }) => (isActive || location.pathname === '/about' ? 'on' : '')}><IconSliders size={22} />Settings</NavLink>
       </nav>
       <Toasts />
     </div>

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { initStore } from './state/store';
 import { initOffline } from './pwa/offline';
+import './fonts.css';
 import './styles.css';
 
 void initStore();

@@ -2,14 +2,15 @@ import type { TravelRecord } from './db';
 
 /** Travel-status colours (kept separate from Freedom House status colours). */
 export const TRACK = {
-  unvisited: '#8a96a5',
-  visited: '#2fbf71',
-  want: '#f5a524',
-  selected: '#4cc9f0',
-  territory: '#3a4554',
-  antarctica: '#596577',
-  disputed: '#ff7ac2',
-  stroke: 'rgba(8, 17, 31, 0.75)',
+  unvisited: '#5e6b80',
+  marker: '#dfe7f1',
+  visited: '#2ed492',
+  want: '#ffb547',
+  selected: '#6ee7ff',
+  territory: '#3b4657',
+  antarctica: '#8592a4',
+  disputed: '#ff8ac9',
+  stroke: 'rgba(4, 10, 22, 0.9)',
 } as const;
 
 export type TrackStatus = 'none' | 'visited' | 'want' | 'both';

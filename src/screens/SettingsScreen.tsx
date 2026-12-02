@@ -107,7 +107,10 @@ export function SettingsScreen() {
 
   return (
     <div className="screen settings">
-      <h1>Settings</h1>
+      <header className="screen-head">
+        <p className="eyebrow">Preferences &amp; data</p>
+        <h1>Settings</h1>
+      </header>
       {storageError && <p className="banner err" role="alert">{storageError}</p>}
 
       <section>

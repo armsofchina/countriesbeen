@@ -1,0 +1,55 @@
+/** Minimal stroke icon set (24×24, currentColor). Decorative: always aria-hidden. */
+import type { SVGProps } from 'react';
+
+type P = SVGProps<SVGSVGElement> & { size?: number };
+function Svg({ size = 20, children, ...rest }: P & { children: React.ReactNode }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest}>
+      {children}
+    </svg>
+  );
+}
+
+export const IconGlobe = (p: P) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" /></Svg>
+);
+export const IconList = (p: P) => (
+  <Svg {...p}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r="1" fill="currentColor" /><circle cx="3.5" cy="12" r="1" fill="currentColor" /><circle cx="3.5" cy="18" r="1" fill="currentColor" /></Svg>
+);
+export const IconSliders = (p: P) => (
+  <Svg {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Svg>
+);
+export const IconSearch = (p: P) => (
+  <Svg {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></Svg>
+);
+export const IconPlus = (p: P) => <Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>;
+export const IconMinus = (p: P) => <Svg {...p}><path d="M5 12h14" /></Svg>;
+export const IconClose = (p: P) => <Svg {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>;
+export const IconReset = (p: P) => (
+  <Svg {...p}><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></Svg>
+);
+export const IconCheck = (p: P) => <Svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Svg>;
+export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill={filled ? 'currentColor' : 'none'} /></Svg>
+);
+export const IconCircleCheck = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}><circle cx="12" cy="12" r="9" fill={filled ? 'currentColor' : 'none'} /><path d="m8 12.3 2.8 2.8L16.2 9.6" stroke={filled ? 'var(--on-accent, #04140b)' : 'currentColor'} /></Svg>
+);
+export const IconInfo = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></Svg>;
+export const IconPin = (p: P) => (
+  <Svg {...p}><path d="M12 21s-6.5-6.1-6.5-11.2A6.5 6.5 0 0 1 18.5 9.8C18.5 14.9 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></Svg>
+);
+export const IconPlane = (p: P) => (
+  <Svg {...p}><path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4a2 2 0 0 1 3 3l-4 4 .5 7L14.5 21.5 12 15l-3 3v2.5L7.5 22 6 18l-4-1.5L3.5 15H6z" /></Svg>
+);
+export const IconClipboard = (p: P) => (
+  <Svg {...p}><rect x="6" y="4" width="12" height="17" rx="2" /><path d="M9 4h6v3H9z" /></Svg>
+);
+export const IconChevron = (p: P) => <Svg {...p}><path d="m9 6 6 6-6 6" /></Svg>;
+
+/** Flag emoji from an ISO 3166-1 alpha-2 code (renders as letters where flags are unsupported). */
+export function flagEmoji(iso2: string): string {
+  if (!/^[A-Za-z]{2}$/.test(iso2)) return '';
+  return String.fromCodePoint(...iso2.toUpperCase().split('').map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}

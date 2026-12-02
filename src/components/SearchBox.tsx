@@ -1,11 +1,12 @@
 /** Country search combobox: offline, accent/case-insensitive, aliases, all destinations. */
 import { useId, useMemo, useState } from 'react';
-import { DESTINATIONS } from '../data/reference';
+import { DESTINATIONS, DEST_BY_ID } from '../data/reference';
+import { IconClose, IconSearch, flagEmoji } from './Icons';
 import { buildSearchIndex, searchDestinations } from '../lib/search';
 
 const INDEX = buildSearchIndex(DESTINATIONS);
 
-export function SearchBox({ onPick, placeholder = 'Search countries' }: { onPick: (id: string) => void; placeholder?: string }) {
+export function SearchBox({ onPick, placeholder = 'Search 197 countries' }: { onPick: (id: string) => void; placeholder?: string }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -22,6 +23,12 @@ export function SearchBox({ onPick, placeholder = 'Search countries' }: { onPick
   return (
     <div className="searchbox">
       <label className="sr-only" htmlFor={`${listId}-input`}>Search countries</label>
+      <IconSearch className="search-ic" size={18} />
+      {q && (
+        <button type="button" className="search-clear" aria-label="Clear search" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); setOpen(false); }}>
+          <IconClose size={16} />
+        </button>
+      )}
       <input
         id={`${listId}-input`}
         type="search"
@@ -56,8 +63,11 @@ export function SearchBox({ onPick, placeholder = 'Search countries' }: { onPick
               className={i === active ? 'active' : ''}
               onMouseDown={(e) => { e.preventDefault(); pick(h.id); }}
             >
-              <span>{h.name}</span>
-              {h.matched && <small>matches “{h.matched}”</small>}
+              <span className="sr-flag" aria-hidden="true">{flagEmoji(DEST_BY_ID.get(h.id)?.iso2 ?? '')}</span>
+              <span className="sr-text">
+                <span>{h.name}</span>
+                <small>{h.matched ? `matches “${h.matched}”` : DEST_BY_ID.get(h.id)?.subregion ?? ''}</small>
+              </span>
             </li>
           ))}
         </ul>

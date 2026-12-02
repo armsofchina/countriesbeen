@@ -7,6 +7,9 @@ comparison when a flight provider key is configured.
 
 - **React 19 + TypeScript + Vite 8**. The 3D globe is WebGL via **three.js / react-globe.gl**.
 - **PWA**: `vite-plugin-pwa` + Workbox precaching. Travel records live in **IndexedDB**.
+- **Design**: Instrument Serif for headlines and Inter Variable for the interface,
+  on a deep-space backdrop with translucent cards. The globe has a glossy ocean,
+  an atmosphere glow and a faint graticule grid, and is sized to fit each screen.
 - **Vercel**: static hosting, plus one serverless function, `/api/flights`, for live fares.
 
 After the first online visit finishes downloading, everything except new fare
@@ -363,7 +366,9 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 
 ## Licences and attribution
 
-App code: MIT (see `LICENSE`). Data: Natural Earth (public domain), UN WPP 2024
+App code: MIT (see `LICENSE`). Fonts (self-hosted, SIL Open Font License 1.1):
+Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
+and they are precached for offline use. Icons are inline SVGs drawn for this app. Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
 (attribution), Wikidata and Wikimedia page views (CC0), OurAirports (public domain),
 and Freedom House (see the redistribution note in `docs/REPORT.md`).

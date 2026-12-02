@@ -11,8 +11,9 @@ import { MeshPhongMaterial, Color } from 'three';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { GEO_META, DEST_BY_ID } from '../data/reference';
 import { TRACK, fillFor, statusOf, STATUS_LABEL } from '../lib/colors';
-import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, markerRadius } from '../lib/geo';
+import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
+import { IconMinus, IconPlus, IconReset } from './Icons';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
 
@@ -43,7 +44,8 @@ interface MarkerDatum {
   ring: boolean;
 }
 
-const OCEAN = new MeshPhongMaterial({ color: new Color('#0d2b4a'), emissive: new Color('#061525'), shininess: 6 });
+// Deep, slightly glossy ocean: a soft specular sheen gives the sphere visible depth.
+const OCEAN = new MeshPhongMaterial({ color: new Color('#0c2647'), emissive: new Color('#030c1a'), specular: new Color('#2a4f7a'), shininess: 22 });
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -57,6 +59,10 @@ export default function GlobeView(props: Props) {
   const [altitude, setAltitude] = useState(HOME_POV.altitude);
   const [chooser, setChooser] = useState<{ x: number; y: number; ids: string[] } | null>(null);
   const altRef = useRef(HOME_POV.altitude);
+  const sizeRef = useRef({ w: 0, h: 0 });
+  const readyRef = useRef(false);
+  const pendingFocus = useRef<FocusRequest | null>(null);
+  sizeRef.current = size;
 
   // Size to container
   useEffect(() => {
@@ -103,13 +109,25 @@ export default function GlobeView(props: Props) {
       e.preventDefault();
       onFailure('The 3D view lost its graphics context.');
     });
-    g.pointOfView(HOME_POV, 0);
+    const home = homePov(sizeRef.current.w, sizeRef.current.h);
+    g.pointOfView(home, 0);
+    altRef.current = home.altitude;
+    setAltitude(home.altitude);
+    readyRef.current = true;
     if (!visible) g.pauseAnimation();
+    // A selection that arrived before the globe was ready (e.g. a deep link).
+    const pending = pendingFocus.current;
+    pendingFocus.current = null;
+    if (pending) {
+      const meta = GEO_META.destinations[pending.id];
+      if (meta) g.pointOfView(focusPov(meta.focus, meta.radius, { width: sizeRef.current.w, height: sizeRef.current.h, sheetFraction: pending.sheetFraction }), reducedMotion ? 0 : 900);
+    }
     // Test/diagnostic hook: lets automated tests confirm the camera is stationary.
     (window as unknown as { __countryTracker?: object }).__countryTracker = {
       pointOfView: () => g.pointOfView(),
       screenCoords: (lat: number, lng: number) => g.getScreenCoords(lat, lng),
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onFailure, visible]);
 
   const handleZoom = useCallback((pov: { altitude: number }) => {
@@ -128,7 +146,11 @@ export default function GlobeView(props: Props) {
     if (!focus) return;
     const g = globeRef.current;
     const meta = GEO_META.destinations[focus.id];
-    if (!g || !meta || !size.w) return;
+    if (!meta) return;
+    if (!g || !readyRef.current || !size.w) {
+      pendingFocus.current = focus;
+      return;
+    }
     const pov = focusPov(meta.focus, meta.radius, { width: size.w, height: size.h, sheetFraction: focus.sheetFraction });
     g.controls().update();
     g.pointOfView(pov, reducedMotion ? 0 : 900);
@@ -141,7 +163,7 @@ export default function GlobeView(props: Props) {
     const pov = g.pointOfView();
     g.pointOfView({ ...pov, altitude: clamp(pov.altitude * factor, MIN_ALTITUDE, MAX_ALTITUDE) }, reducedMotion ? 0 : 250);
   };
-  const reset = () => globeRef.current?.pointOfView(HOME_POV, reducedMotion ? 0 : 600);
+  const reset = () => globeRef.current?.pointOfView(homePov(sizeRef.current.w, sizeRef.current.h), reducedMotion ? 0 : 600);
 
   // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
   const capColor = useCallback((f: object) => {
@@ -156,7 +178,7 @@ export default function GlobeView(props: Props) {
     return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
   }, [travel]);
 
-  const polyAltitude = useCallback((f: object) => ((f as CountryFeature).properties.gid === selectedId ? 0.028 : 0.007), [selectedId]);
+  const polyAltitude = useCallback((f: object) => ((f as CountryFeature).properties.gid === selectedId ? 0.03 : 0.008), [selectedId]);
 
   const polyLabel = useCallback((f: object) => {
     const gid = (f as CountryFeature).properties.gid;
@@ -187,16 +209,18 @@ export default function GlobeView(props: Props) {
   const pointRadius = useCallback((d: object) => {
     const m = d as MarkerDatum;
     const micro = GEO_META.destinations[m.id]?.marker;
-    if (!micro) return r * 0.45;
-    return m.ring ? r * 1.35 : r;
+    if (!micro) return r * 0.4;
+    return m.ring ? r * 1.3 : r * 0.8;
   }, [r]);
   const pointColor = useCallback((d: object) => {
     const m = d as MarkerDatum;
     if (m.ring) return TRACK.want;
     if (m.id === selectedId) return TRACK.selected;
-    return fillFor(statusOf(travel[m.id]));
+    const st = statusOf(travel[m.id]);
+    return st === 'none' ? TRACK.marker : fillFor(st);
   }, [travel, selectedId]);
-  const pointAlt = useCallback((d: object) => ((d as MarkerDatum).ring ? 0.009 : 0.014), []);
+  // Flat discs just above the country caps (caps sit at 0.008).
+  const pointAlt = useCallback((d: object) => ((d as MarkerDatum).ring ? 0.0095 : 0.0105), []);
 
   const handlePolygonClick = useCallback((f: object) => {
     setChooser(null);
@@ -238,14 +262,15 @@ export default function GlobeView(props: Props) {
           backgroundColor="rgba(0,0,0,0)"
           globeMaterial={OCEAN}
           showAtmosphere
-          atmosphereColor="#5aa9e6"
-          atmosphereAltitude={0.13}
+          atmosphereColor="#5cbcff"
+          atmosphereAltitude={0.2}
+          showGraticules
           onGlobeReady={onReady}
           onZoom={handleZoom}
           onGlobeClick={() => setChooser(null)}
           polygonsData={features}
           polygonCapColor={capColor}
-          polygonSideColor={() => 'rgba(4, 12, 24, 0.55)'}
+          polygonSideColor={() => 'rgba(2, 8, 18, 0.75)'}
           polygonStrokeColor={strokeColor}
           polygonAltitude={polyAltitude}
           polygonCapCurvatureResolution={4}
@@ -288,9 +313,11 @@ export default function GlobeView(props: Props) {
         </div>
       )}
       <div className="globe-controls" role="group" aria-label="Globe controls">
-        <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in">+</button>
-        <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out">−</button>
-        <button type="button" onClick={reset} aria-label="Reset globe" className="reset">Reset</button>
+        <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in" title="Zoom in"><IconPlus /></button>
+        <span className="ctl-sep" aria-hidden="true" />
+        <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out" title="Zoom out"><IconMinus /></button>
+        <span className="ctl-sep" aria-hidden="true" />
+        <button type="button" onClick={reset} aria-label="Reset globe" title="Reset globe" className="reset"><IconReset size={18} /></button>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { Overview } from './tabs/Overview';
 import { HistoryReligion, TopAttractions } from './tabs/Places';
 import { FlightsTab } from './flights/FlightsTab';
 import { fmtCompact } from '../lib/format';
+import { IconClose, IconPin, flagEmoji } from './Icons';
 
 export type Tab = 'overview' | 'attractions' | 'history' | 'flights';
 const TABS: { id: Tab; label: string }[] = [
@@ -77,12 +78,18 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
       )}
       <header className="panel-head">
         <div className="title-row">
-          <h2 id="panel-title" ref={headingRef} tabIndex={-1}>{d.name}</h2>
-          <button type="button" className="icon close" onClick={onClose} aria-label="Close details">×</button>
+          <span className="panel-flag" aria-hidden="true">{flagEmoji(d.iso2)}</span>
+          <div className="title-text">
+            <p className="eyebrow">{[d.subregion, d.region].filter(Boolean).join(' · ') || 'Destination'}</p>
+            <h2 id="panel-title" ref={headingRef} tabIndex={-1}>{d.name}</h2>
+          </div>
+          <button type="button" className="icon close" onClick={onClose} aria-label="Close details"><IconClose size={20} /></button>
         </div>
-        <p className="muted small">
-          {STATUS_LABEL[statusOf(rec)]}{pop != null ? ` · ${fmtCompact(pop)} people` : ''}
-          {onShowOnGlobe && <> · <button type="button" className="link" onClick={onShowOnGlobe}>Show on globe</button></>}
+        <p className="panel-meta">
+          <span className={`status-dot s-${statusOf(rec)}`} aria-hidden="true" />
+          <span>{STATUS_LABEL[statusOf(rec)]}</span>
+          {pop != null && <><span className="dot-sep" aria-hidden="true">·</span><span>{fmtCompact(pop)} people</span></>}
+          {onShowOnGlobe && <><span className="dot-sep" aria-hidden="true">·</span><button type="button" className="link" onClick={onShowOnGlobe}><IconPin size={14} /> Show on globe</button></>}
         </p>
         <StatusToggles id={id} />
         <div className="tabs" role="tablist" aria-label="Country details">

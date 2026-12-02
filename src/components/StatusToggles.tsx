@@ -2,6 +2,7 @@
 import { getRecord, setFlags, undoLast, useStore } from '../state/store';
 import { showToast } from '../state/toast';
 import { DEST_BY_ID } from '../data/reference';
+import { IconCircleCheck, IconStar } from './Icons';
 
 export function changeFlag(id: string, flag: 'visited' | 'wantToVisit', value: boolean) {
   setFlags(id, { [flag]: value });
@@ -24,7 +25,7 @@ export function StatusToggles({ id, compact = false }: { id: string; compact?: b
         aria-label={compact ? `Visited ${name}` : undefined}
         onClick={() => changeFlag(id, 'visited', !rec.visited)}
       >
-        <span aria-hidden="true">{rec.visited ? '✓' : '○'}</span>{compact ? '' : ' Visited'}
+        <IconCircleCheck filled={rec.visited} size={compact ? 22 : 18} />{compact ? '' : <span>Visited</span>}
       </button>
       <button
         type="button"
@@ -33,7 +34,7 @@ export function StatusToggles({ id, compact = false }: { id: string; compact?: b
         aria-label={compact ? `Want to visit ${name}` : undefined}
         onClick={() => changeFlag(id, 'wantToVisit', !rec.wantToVisit)}
       >
-        <span aria-hidden="true">{rec.wantToVisit ? '★' : '☆'}</span>{compact ? '' : rec.visited ? ' Want to return' : ' Want to visit'}
+        <IconStar filled={rec.wantToVisit} size={compact ? 22 : 18} />{compact ? '' : <span>{rec.visited ? 'Want to return' : 'Want to visit'}</span>}
       </button>
     </div>
   );

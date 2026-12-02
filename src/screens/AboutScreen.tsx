@@ -18,7 +18,10 @@ export function AboutScreen() {
   }
   return (
     <div className="screen about">
-      <h1>About Country Tracker</h1>
+      <header className="screen-head">
+        <p className="eyebrow">Methods &amp; sources</p>
+        <h1>About Country Tracker</h1>
+      </header>
 
       <section>
         <h2>How the {CORE_COUNT} destinations are counted</h2>
