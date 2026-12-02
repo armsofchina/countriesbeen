@@ -5,6 +5,7 @@ import { matchesFilter, sortDestinations, type ListFilter, type ListSort } from 
 import { buildSearchIndex, searchDestinations } from '../lib/search';
 import { fmtInt } from '../lib/format';
 import { StatusToggles } from '../components/StatusToggles';
+import { PasteVisited } from '../components/PasteVisited';
 
 const INDEX = buildSearchIndex(DESTINATIONS);
 const popOf = (id: string) => STATS.countries[id]?.pop ?? null;
@@ -14,6 +15,7 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<ListFilter>('all');
   const [sort, setSort] = useState<ListSort>('name-asc');
   const [q, setQ] = useState('');
+  const [pasteOpen, setPasteOpen] = useState(false);
   const sum = summarize(travel);
   const counts: Record<ListFilter, number> = { all: sum.total, visited: sum.visited, want: sum.want, unvisited: sum.total - sum.visited };
 
@@ -31,6 +33,10 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div className="screen countries">
       <h1>Countries</h1>
+      <details className="paste-panel" open={pasteOpen} onToggle={(e) => setPasteOpen((e.target as HTMLDetailsElement).open)}>
+        <summary>Paste a list of visited countries</summary>
+        <PasteVisited onDone={() => setPasteOpen(false)} />
+      </details>
       <div className="list-controls">
         <label className="sr-only" htmlFor="list-q">Filter countries by name</label>
         <input id="list-q" type="search" placeholder="Search all 197 destinations" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />

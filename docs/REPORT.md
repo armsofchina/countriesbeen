@@ -24,6 +24,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 | --- | --- | --- |
 | Religious composition | Andorra, Antigua and Barbuda, Dominica, Liechtenstein, Marshall Islands, Monaco, Nauru, Palau, Saint Kitts and Nevis, San Marino, Tuvalu, Vatican City (12) | Pew's 2020 estimates cover only places with ≥100,000 people. No verified official-census fallback is bundled yet. **To fill:** add entries with source URL and observation year to `data/manual/religion-fallbacks.json` (mechanism implemented and displayed), then rerun `npm run data:stats`. Census figures were not added from memory, to avoid unverified numbers. |
 | GDP per capita | North Korea, Vatican City | Neither the World Bank nor the IMF WEO publishes a value. |
+| GDP per capita, PPP | Cuba, Monaco, North Korea, Vatican City | No PPP estimate from the World Bank or the IMF WEO. Some PPP values are old (for example Venezuela 2011, Yemen 2013, Eritrea 2011, South Sudan 2015); the year is shown with the value. Taiwan and Liechtenstein use the IMF `PPPPC` fallback, labelled as a possible estimate. |
 | GDP per capita (older years) | Eritrea 2011, South Sudan 2015, Yemen 2018, Cuba 2020, Syria 2022 | The World Bank's latest reported year is shown with the value. The IMF is used only when the World Bank has nothing (Taiwan). |
 | Freedom House 2025 | Vatican City | Not assessed by Freedom House. |
 | Attractions (fewer than 5 qualifying) | Andorra 4, Cabo Verde 2, Comoros 1, Dominica 3, Equatorial Guinea 3, Eswatini 3, Fiji 4, Gabon 4, Grenada 4, Guinea 4, Guinea-Bissau 1, Kiribati 1, Liberia 4, Marshall Islands 1, Micronesia 2, Nauru 4, Palau 3, Saint Kitts and Nevis 3, Saint Vincent 3, São Tomé and Príncipe 2, Sierra Leone 2, Solomon Islands 4, Togo 1 | Too little openly licensed evidence above the 300-view threshold. Fewer entries are shown, with a note. |
@@ -65,7 +66,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 108 passing.** `npm test`
+**Unit (Vitest): 124 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -75,6 +76,14 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   assessed"; negative scores preserved; the Freedom House parser ignores the
   current-edition sidebar widget and rejects non-2025 pages; the "Majority
   religion" threshold.
+- Pasted lists: line and comma lists; bullets, numbering, checkmarks, years and
+  notes stripped; aliases, accents, capitalised ISO codes and flag emoji;
+  lowercase words not mistaken for codes; "Korea, South"-style names; England,
+  Scotland and Wales counted once as the UK; typo and partial-name suggestions;
+  ambiguous "Congo"/"Korea"; territories; unrecognised entries; batch mark and
+  one-step undo with persistence.
+- GDP PPP: a separate indicator in international dollars (US PPP equals US
+  nominal); World Bank first, IMF fallback; unavailable values left empty.
 - Search and list: aliases (USA, UK, Turkey/Türkiye, Czech Republic, Burma, …),
   accent/case-insensitivity, ISO codes; population sort with missing values last;
   filters.
@@ -97,7 +106,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 27 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 29 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -126,6 +135,10 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 14. Saved results offline are labelled "Saved results · checked …" and are not
     presented as current.
 15. Desktop shows a side panel with no horizontal overflow.
+16. Offline, pasting a mixed list (numbering, flag emoji, a typo, "Congo", Hong Kong,
+    an unknown name) shows the review. Confirming marks 7 countries, and Undo
+    reverts all 7.
+17. The Overview shows nominal and PPP GDP per capita as separate figures.
 
 ## 5. Device-testing limitations
 

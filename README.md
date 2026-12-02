@@ -175,6 +175,16 @@ with `VITE_`: anything with that prefix is bundled into the public client.
   (IndexedDB database `country-tracker`, schema version 1). Settings explains this,
   shows storage usage, and offers **Request persistent storage**. Denial is handled
   gracefully, with a reminder to keep backups.
+- **Paste a list of visited countries** (Countries screen and Settings): paste names
+  one per line or separated by commas. Other names (USA, Burma, Holy See…),
+  capitalised ISO codes (FR, DEU), flag emoji, numbered or bulleted lists, and notes
+  such as "(2019)" are understood. You review the matches before anything changes:
+  - Typos ("Phillipines") come back as *Did you mean…?*.
+  - Ambiguous names ("Congo", "Korea") ask you to choose.
+  - Territories (Hong Kong, Greenland) are explained, with an option to mark the
+    associated country instead.
+  - Unrecognised entries are listed.
+  One tap marks the selection, and **Undo** reverts the whole batch.
 - **Copy visited countries:** alphabetical, one per line or comma-separated. If
   clipboard access fails, the text appears in a selectable box.
 - **CSV export:** UTF-8 (with BOM for spreadsheet apps), RFC 4180 escaping, columns
@@ -242,7 +252,8 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
 | Statistic | Source | Notes |
 | --- | --- | --- |
 | Population | UN World Population Prospects 2024, 2025 medium-variant projection | One release, one year. Ranks are computed from the bundled values across all 197 (not affected by list filters). |
-| GDP per capita | World Bank `NY.GDP.PCAP.CD` (latest reported year) | IMF WEO `NGDPDPC` fallback only where the World Bank has no value (Taiwan), labelled as a possible estimate. Nominal current US$ only. |
+| GDP per capita (nominal) | World Bank `NY.GDP.PCAP.CD` (latest reported year) | IMF WEO `NGDPDPC` fallback only where the World Bank has no value (Taiwan), labelled as a possible estimate. Current US$. |
+| GDP per capita, PPP | World Bank `NY.GDP.PCAP.PP.CD` (latest reported year) | Shown separately from nominal, in current international dollars (Int$). IMF WEO `PPPPC` fallback on the same rule. |
 | Freedom House | *Freedom in the World 2025* ("2025 edition · assesses 2024") | Parsed only from each 2025 report's own `scorecard fiw 2025` block, never from the current-edition sidebar widget on the same page. Negative component scores are preserved. Palestine shows West Bank and Gaza Strip separately. Vatican City: "Not assessed". |
 | Religion | Pew Research Center, 2020 estimates | "Majority religion" only above 50%; otherwise "Largest religious groups · no religious majority". The 12 destinations under 100,000 people that Pew does not cover show "Not available" (see report). |
 
@@ -305,8 +316,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **108 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **124 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore, pasted-list parsing, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -317,10 +328,11 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **27 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **29 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
-the home-airport flow, flights results, the fallback and saved fares. If your
+the home-airport flow, flights results, the fallback, saved fares, pasting a list
+and PPP display. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

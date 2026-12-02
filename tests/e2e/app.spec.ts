@@ -386,3 +386,32 @@ test('desktop layout uses a side panel @desktop', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
+
+test.describe('paste a list', () => {
+  test('pasting a list marks countries visited after review, offline, with undo', async ({ page, context }) => {
+    await openGlobe(page);
+    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await context.setOffline(true);
+    await page.goto('/countries');
+    await page.getByText('Paste a list of visited countries').click();
+    await page.getByLabel('Paste countries you have visited').fill('1. France\nJapan, Peru\nUSA\n🇮🇹 Italy (2019)\nPhillipines\nCongo\nHong Kong\nAtlantis');
+    await expect(page.getByRole('heading', { name: 'Ready to mark as visited (5)' })).toBeVisible();
+    await expect(page.getByText('Did you mean')).toBeVisible();
+    await expect(page.getByText(/Hong Kong is not one of the 197 destinations/)).toBeVisible();
+    await expect(page.getByText('“Atlantis”')).toBeVisible();
+    // Typo suggestion is pre-selected (6); the ambiguous "Congo" is not until chosen.
+    await page.getByRole('combobox').filter({ hasText: 'Skip' }).selectOption('cod');
+    await page.getByRole('button', { name: 'Mark 7 countries as visited' }).click();
+    await expect(page.getByText('Marked 7 countries as visited')).toBeVisible();
+    await expect(page.getByRole('radio', { name: /^Visited/ })).toContainText('7');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('radio', { name: /^Visited/ })).toContainText('0');
+  });
+
+  test('overview shows nominal and PPP GDP per capita separately', async ({ page }) => {
+    await page.goto('/countries?country=ind');
+    await expect(page.getByRole('heading', { name: /GDP per capita \(nominal/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /GDP per capita, PPP/ })).toBeVisible();
+    await expect(page.locator('section[aria-labelledby="ppp-h"] .stat')).toContainText('Int$');
+  });
+});

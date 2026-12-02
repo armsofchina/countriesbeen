@@ -253,6 +253,19 @@ label.check input { width: 22px; height: 22px; }
 .snapshots ul { list-style: none; padding: 0; }
 .snapshots li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding: 4px 0; }
 
+/* Paste a list ----------------------------------------------------------- */
+.paste-panel { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 10px; }
+.paste-panel > summary { min-height: 48px; padding: 0 14px; display: flex; align-items: center; cursor: pointer; color: var(--accent); font-weight: 600; }
+.paste-panel > .paste-visited { padding: 0 14px 14px; }
+.paste-visited textarea { margin-top: 4px; }
+.paste-review { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.paste-review section { margin: 6px 0; }
+.paste-review details summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.paste-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 2px; }
+.paste-list label.check { align-items: flex-start; padding-top: 10px; min-height: 44px; }
+.paste-list label.check input { margin-top: 0; flex: 0 0 auto; }
+.paste-list select { margin-top: 4px; }
+
 /* Countries list -------------------------------------------------------- */
 .list-controls { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; background: var(--bg); padding: 4px 0 8px; z-index: 2; }
 .list-controls .sort { flex-direction: row; align-items: center; gap: 8px; }

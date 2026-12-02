@@ -3,7 +3,7 @@ import { useAsync } from '../lib/hooks';
 import { MethodNote } from '../components/tabs/Places';
 
 const FIELD_LABEL: Record<string, string> = {
-  population: 'Population', gdp: 'GDP per capita', freedomHouse: 'Freedom House 2025',
+  population: 'Population', gdp: 'GDP per capita', gdpPpp: 'GDP per capita, PPP', freedomHouse: 'Freedom House 2025',
   religion: 'Religious composition', attractions: 'Attractions',
 };
 
@@ -45,6 +45,7 @@ export function AboutScreen() {
         <ul className="small">
           <li><b>Population:</b> {STATS.population.source}, {STATS.population.year} {STATS.population.variant.toLowerCase()}. Ranks are computed from these values across the {STATS.population.rankDenominator} destinations and do not change with list filters.</li>
           <li><b>GDP per capita:</b> nominal, current US$. {STATS.gdp.wb.name} ({STATS.gdp.indicator}), latest reported year; {STATS.gdp.imf.name} where the World Bank has no value (labelled as a possible estimate). Retrieved {STATS.gdp.retrieved}.</li>
+          <li><b>GDP per capita, PPP:</b> current international $, shown separately from the nominal figure. World Bank ({STATS.gdpPpp.indicator}), latest reported year; {STATS.gdpPpp.imf.name} only where the World Bank has no value.</li>
           <li><b>Freedom House:</b> Freedom in the World 2025 (assesses 2024), read from each 2025 country report’s own scorecard. Palestine shows separate West Bank and Gaza Strip assessments. {STATS.freedomHouse.terms}</li>
           <li><b>Religion:</b> {STATS.religion.name}. “Majority religion” is used only above 50%.</li>
         </ul>

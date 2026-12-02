@@ -4,7 +4,7 @@ import destinations from '../../src/data/generated/destinations.json';
 import { parseFreedomHouse } from '../../scripts/data/fh-parse.ts';
 import { religionHeading } from '../../src/components/tabs/Overview';
 
-type S = { pop: number | null; popRank?: number; gdp: { v: number; y: number; src: string; est: boolean } | null; fh: { name: string; score: number; pr: number | null; cl: number | null; status: string; url: string }[]; rel: { year: number; groups: [string, number][] } | null };
+type S = { pop: number | null; popRank?: number; gdp: { v: number; y: number; src: string; est: boolean } | null; ppp: { v: number; y: number; src: string; est: boolean } | null; fh: { name: string; score: number; pr: number | null; cl: number | null; status: string; url: string }[]; rel: { year: number; groups: [string, number][] } | null };
 const C = stats.countries as unknown as Record<string, S>;
 const core = destinations.destinations.filter((d) => d.core).map((d) => d.id);
 
@@ -33,6 +33,24 @@ describe('GDP per capita', () => {
   it('shows unavailable values honestly', () => {
     expect(C.vat.gdp).toBeNull();
     expect(C.prk.gdp).toBeNull();
+  });
+});
+
+describe('GDP per capita, PPP', () => {
+  it('is a separate figure in current international dollars', () => {
+    expect(stats.gdpPpp.indicator).toBe('NY.GDP.PCAP.PP.CD');
+    expect(stats.gdpPpp.unit).toBe('current international $');
+    // The international dollar has US purchasing power, so the US values coincide.
+    expect(C.usa.ppp?.v).toBe(C.usa.gdp?.v);
+    expect(C.ind.ppp!.v).toBeGreaterThan(C.ind.gdp!.v * 2);
+  });
+  it('prefers the World Bank and uses the IMF only as a labelled fallback', () => {
+    expect(C.ind.ppp?.src).toBe('wb');
+    expect(C.twn.ppp).toMatchObject({ src: 'imf', est: true });
+  });
+  it('shows unavailable values honestly', () => {
+    expect(C.vat.ppp).toBeNull();
+    expect(C.prk.ppp).toBeNull();
   });
 });
 

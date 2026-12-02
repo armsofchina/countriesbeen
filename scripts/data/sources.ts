@@ -42,6 +42,20 @@ export const SOURCES = {
     home: 'https://data.worldbank.org/indicator/NY.GDP.PCAP.CD',
     license: 'CC BY 4.0 (World Bank Open Data).',
   },
+  worldBankGdpPpp: {
+    name: 'World Bank WDI — GDP per capita, PPP (current international $), NY.GDP.PCAP.PP.CD',
+    url: 'https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.CD?format=json&per_page=20000&date=2000:2026',
+    file: 'worldbank-NY.GDP.PCAP.PP.CD.json',
+    home: 'https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD',
+    license: 'CC BY 4.0 (World Bank Open Data).',
+  },
+  imfGdpPpp: {
+    name: 'IMF World Economic Outlook (DataMapper) — GDP per capita, PPP, current international dollars (PPPPC)',
+    url: 'https://www.imf.org/external/datamapper/api/v1/PPPPC',
+    file: 'imf-PPPPC.json',
+    home: 'https://www.imf.org/external/datamapper/PPPPC@WEO',
+    license: 'IMF data: free to use with attribution (IMF Copyright and Usage).',
+  },
   imfCountries: {
     name: 'IMF DataMapper country list',
     url: 'https://www.imf.org/external/datamapper/api/v1/countries',

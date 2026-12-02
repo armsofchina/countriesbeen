@@ -34,12 +34,13 @@ const gaps: { id: string; field: string; reason: string }[] = [];
 const statsFile = join(GENERATED, 'stats.json');
 const attractionsFile = join(GENERATED, 'attractions.json');
 if (existsSync(statsFile)) {
-  const stats = readJson<{ countries: Record<string, { pop: number | null; gdp: unknown; fh: unknown[]; rel: unknown }> }>(statsFile);
+  const stats = readJson<{ countries: Record<string, { pop: number | null; gdp: unknown; ppp: unknown; fh: unknown[]; rel: unknown }> }>(statsFile);
   for (const d of registry.destinations) {
     const s = stats.countries[d.id];
     if (!s) continue;
     if (s.pop == null) gaps.push({ id: d.id, field: 'population', reason: 'No UN WPP 2024 record.' });
     if (!s.gdp) gaps.push({ id: d.id, field: 'gdp', reason: 'Not published by the World Bank or the IMF World Economic Outlook.' });
+    if (!s.ppp) gaps.push({ id: d.id, field: 'gdpPpp', reason: 'No PPP estimate published by the World Bank or the IMF World Economic Outlook.' });
     if (!s.fh.length) gaps.push({ id: d.id, field: 'freedomHouse', reason: 'Not assessed in Freedom in the World 2025.' });
     if (!s.rel) gaps.push({ id: d.id, field: 'religion', reason: 'Not covered by Pew 2020 estimates (population under 100,000); no verified official census fallback bundled yet.' });
   }

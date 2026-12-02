@@ -179,6 +179,45 @@ export function undoLast(): UndoEntry | null {
   return last;
 }
 
+/**
+ * Sets one flag on many destinations at once (e.g. a pasted list).
+ * Returns the previous records so the whole batch can be undone in one step.
+ */
+export function setFlagBatch(ids: string[], flag: 'visited' | 'wantToVisit', value: boolean): TravelRecord[] {
+  const now = new Date().toISOString();
+  const travel = { ...state.travel };
+  const before: TravelRecord[] = [];
+  const changed: TravelRecord[] = [];
+  for (const id of new Set(ids)) {
+    if (!DEST_BY_ID.has(id)) continue;
+    const prev = getRecord(id);
+    if (prev[flag] === value) continue;
+    before.push(prev);
+    const next: TravelRecord = { ...prev, id, [flag]: value, updatedAt: now };
+    if (next.visited || next.wantToVisit) travel[id] = next;
+    else delete travel[id];
+    changed.push(next);
+  }
+  if (!changed.length) return [];
+  emit({ travel });
+  void persist(() => putTravelBatch(changed));
+  return before;
+}
+
+/** Restores records captured by setFlagBatch (batch undo). */
+export function restoreRecords(records: TravelRecord[]): void {
+  if (!records.length) return;
+  const now = new Date().toISOString();
+  const travel = { ...state.travel };
+  const restored = records.map((r) => ({ ...r, updatedAt: now }));
+  for (const r of restored) {
+    if (r.visited || r.wantToVisit) travel[r.id] = r;
+    else delete travel[r.id];
+  }
+  emit({ travel });
+  void persist(() => putTravelBatch(restored));
+}
+
 export function dismissUndo(): void {
   if (state.undo.length) emit({ undo: [] });
 }

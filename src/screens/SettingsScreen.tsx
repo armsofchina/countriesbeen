@@ -12,6 +12,7 @@ import { copyText, downloadFile, shareOrDownload } from '../lib/share';
 import { checkForUpdate, getStorageInfo, requestPersistence, type StorageInfo } from '../pwa/offline';
 import { isStandalone, platform, promptInstall, useInstallState } from '../pwa/install';
 import { OfflineBadge } from '../components/OfflineBadge';
+import { PasteVisited } from '../components/PasteVisited';
 import { AirportPicker } from '../components/flights/AirportPicker';
 import { ALLIANCE_LABELS, CABIN_LABELS, CURRENCIES, STOPS_LABELS, type Alliance, type Cabin, type MaxStops } from '../shared/flights';
 import type { Airport } from '../data/types';
@@ -163,6 +164,9 @@ export function SettingsScreen() {
         {storage?.persisted === false && (
           <button type="button" className="secondary" onClick={() => void requestPersistence().then((ok) => { showToast(ok ? 'Persistent storage granted' : 'The browser declined persistent storage. Keep regular backups.'); void getStorageInfo().then(setStorage); })}>Request persistent storage</button>
         )}
+
+        <h3>Paste a list of visited countries</h3>
+        <PasteVisited />
 
         <h3>Copy visited countries ({sum.visited})</h3>
         <div className="row">

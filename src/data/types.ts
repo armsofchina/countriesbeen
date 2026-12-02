@@ -30,6 +30,8 @@ export interface CountryStats {
   pop: number | null;
   popRank?: number;
   gdp: { v: number; y: number; src: 'wb' | 'imf'; est: boolean } | null;
+  /** GDP per capita, PPP, current international $ (kept separate from nominal). */
+  ppp: { v: number; y: number; src: 'wb' | 'imf'; est: boolean } | null;
   fh: FhRecord[];
   fhRelated: FhRecord[];
   rel: { year: number; src: string; url: string; groups: [string, number][]; note?: string } | null;
@@ -39,6 +41,7 @@ export interface StatsFile {
   version: string;
   population: { year: number; variant: string; source: string; url: string; rankDenominator: number };
   gdp: { indicator: string; wb: { name: string; url: string }; imf: { name: string; url: string }; retrieved: string };
+  gdpPpp: { indicator: string; unit: string; wb: { name: string; url: string }; imf: { name: string; url: string }; retrieved: string };
   freedomHouse: { edition: number; label: string; reportUrl: string; terms: string; retrieved: string };
   religion: { name: string; url: string; retrieved: string };
   countries: Record<string, CountryStats>;

@@ -5,6 +5,8 @@
  *  - GDP per capita, current US$: World Bank NY.GDP.PCAP.CD (latest reported year),
  *    IMF WEO NGDPDPC fallback (latest year up to last calendar year) where the
  *    World Bank has no value (e.g. Taiwan)
+ *  - GDP per capita, PPP (current international $): World Bank NY.GDP.PCAP.PP.CD,
+ *    IMF WEO PPPPC fallback on the same rule. Kept separate from the nominal figure.
  *  - Freedom in the World 2025 (assesses 2024): parsed ONLY from each 2025 country
  *    report's own "scorecard fiw 2025" block — never from the sidebar widget that
  *    shows the current edition
@@ -50,19 +52,35 @@ async function main() {
     }
   }
 
-  // ---------- GDP per capita ----------
-  const wbPath = await download(SOURCES.worldBankGdp.url, SOURCES.worldBankGdp.file);
-  const [, wbRows] = readJson<[unknown, { countryiso3code: string; date: string; value: number | null }[]]>(wbPath);
-  const wbLatest = new Map<string, { v: number; y: number }>();
-  for (const r of wbRows ?? []) {
-    if (r.value == null || !r.countryiso3code) continue;
-    const y = Number(r.date);
-    const cur = wbLatest.get(r.countryiso3code);
-    if (!cur || y > cur.y) wbLatest.set(r.countryiso3code, { v: r.value, y });
-  }
-  const imfPath = await download(SOURCES.imfGdp.url, SOURCES.imfGdp.file);
-  const imf = readJson<{ values: { NGDPDPC: Record<string, Record<string, number>> } }>(imfPath).values.NGDPDPC;
+  // ---------- GDP per capita (nominal and PPP) ----------
+  const latestWb = (path: string) => {
+    const [, rows] = readJson<[unknown, { countryiso3code: string; date: string; value: number | null }[]]>(path);
+    const out = new Map<string, { v: number; y: number }>();
+    for (const r of rows ?? []) {
+      if (r.value == null || !r.countryiso3code) continue;
+      const y = Number(r.date);
+      const cur = out.get(r.countryiso3code);
+      if (!cur || y > cur.y) out.set(r.countryiso3code, { v: r.value, y });
+    }
+    return out;
+  };
+  const wbLatest = latestWb(await download(SOURCES.worldBankGdp.url, SOURCES.worldBankGdp.file));
+  const wbPppLatest = latestWb(await download(SOURCES.worldBankGdpPpp.url, SOURCES.worldBankGdpPpp.file));
+  const imf = readJson<{ values: { NGDPDPC: Record<string, Record<string, number>> } }>(
+    await download(SOURCES.imfGdp.url, SOURCES.imfGdp.file)).values.NGDPDPC;
+  const imfPpp = readJson<{ values: { PPPPC: Record<string, Record<string, number>> } }>(
+    await download(SOURCES.imfGdpPpp.url, SOURCES.imfGdpPpp.file)).values.PPPPC;
   const lastFullYear = new Date().getUTCFullYear() - 1;
+  type GdpValue = { v: number; y: number; src: 'wb' | 'imf'; est: boolean };
+  /** World Bank latest reported year first; IMF WEO (up to last calendar year) only if absent. */
+  const pickGdp = (wbCode: string | null, imfCode: string | null, wb: Map<string, { v: number; y: number }>, imfSeries: Record<string, Record<string, number>>): GdpValue | null => {
+    const wbRec = wbCode ? wb.get(wbCode) : undefined;
+    if (wbRec) return { v: Math.round(wbRec.v), y: wbRec.y, src: 'wb', est: false };
+    const series = imfCode ? imfSeries[imfCode] : undefined;
+    if (!series) return null;
+    const years = Object.keys(series).map(Number).filter((y) => y <= lastFullYear && series[String(y)] != null).sort((a, b) => b - a);
+    return years.length ? { v: Math.round(series[String(years[0])]), y: years[0], src: 'imf', est: true } : null;
+  };
 
   // ---------- Pew religion 2020 ----------
   const pewHtml = readMaybeGzip(await download(SOURCES.pewFeature.url, SOURCES.pewFeature.file));
@@ -98,14 +116,10 @@ async function main() {
     const popRec = d.mappings.wpp != null ? wpp.get(d.mappings.wpp) : undefined;
     if (!popRec) gaps.push(`${d.id}: population unavailable`);
 
-    let gdp: { v: number; y: number; src: 'wb' | 'imf'; est: boolean } | null = null;
-    const wbRec = d.mappings.worldBank ? wbLatest.get(d.mappings.worldBank) : undefined;
-    if (wbRec) gdp = { v: Math.round(wbRec.v), y: wbRec.y, src: 'wb', est: false };
-    else if (d.mappings.imf && imf[d.mappings.imf]) {
-      const years = Object.keys(imf[d.mappings.imf]).map(Number).filter((y) => y <= lastFullYear).sort((a, b) => b - a);
-      if (years.length) gdp = { v: Math.round(imf[d.mappings.imf][String(years[0])]), y: years[0], src: 'imf', est: true };
-    }
+    const gdp = pickGdp(d.mappings.worldBank, d.mappings.imf, wbLatest, imf);
     if (!gdp) gaps.push(`${d.id}: GDP per capita unavailable (World Bank and IMF)`);
+    const ppp = pickGdp(d.mappings.worldBank, d.mappings.imf, wbPppLatest, imfPpp);
+    if (!ppp) gaps.push(`${d.id}: GDP per capita PPP unavailable (World Bank and IMF)`);
 
     let rel: { year: number; src: string; url: string; groups: [string, number][]; note?: string } | null = null;
     if (d.mappings.pew && pew.has(d.mappings.pew)) {
@@ -123,6 +137,7 @@ async function main() {
     countries[d.id] = {
       pop: popRec?.pop ?? null,
       gdp,
+      ppp,
       fh: d.mappings.freedomHouse.map((s) => fh.get(s)!),
       fhRelated: d.mappings.freedomHouseRelated.map((s) => fh.get(s)!),
       rel,
@@ -151,6 +166,13 @@ async function main() {
       indicator: 'NY.GDP.PCAP.CD',
       wb: { name: 'World Bank, World Development Indicators', url: SOURCES.worldBankGdp.home },
       imf: { name: 'IMF World Economic Outlook (DataMapper NGDPDPC)', url: SOURCES.imfGdp.home },
+      retrieved: today(),
+    },
+    gdpPpp: {
+      indicator: 'NY.GDP.PCAP.PP.CD',
+      unit: 'current international $',
+      wb: { name: 'World Bank, World Development Indicators', url: SOURCES.worldBankGdpPpp.home },
+      imf: { name: 'IMF World Economic Outlook (DataMapper PPPPC)', url: SOURCES.imfGdpPpp.home },
       retrieved: today(),
     },
     freedomHouse: {

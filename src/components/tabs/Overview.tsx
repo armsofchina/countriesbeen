@@ -1,5 +1,5 @@
 import { DEST_BY_ID, STATS } from '../../data/reference';
-import { fmtInt, fmtMoney } from '../../lib/format';
+import { fmtInt, fmtIntlDollars, fmtMoney } from '../../lib/format';
 import type { FhRecord } from '../../data/types';
 
 const STATUS_TEXT = { 'un-member': 'UN member state', 'un-observer': 'UN observer state', other: 'Not a UN member' } as const;
@@ -66,6 +66,21 @@ export function Overview({ id }: { id: string }) {
             </p>
           </>
         ) : <p className="gap">Not available: not published by the World Bank or the IMF World Economic Outlook.</p>}
+      </section>
+
+      <section aria-labelledby="ppp-h">
+        <h3 id="ppp-h">GDP per capita, PPP <span className="muted small">(purchasing-power parity, current international $)</span></h3>
+        {s?.ppp ? (
+          <>
+            <p className="stat">{fmtIntlDollars(s.ppp.v)} <span className="muted small">{s.ppp.y}</span></p>
+            <p className="muted">
+              {s.ppp.src === 'wb'
+                ? <>Latest reported value · <a href={STATS.gdpPpp.wb.url} target="_blank" rel="noopener noreferrer">{STATS.gdpPpp.wb.name}</a> ({STATS.gdpPpp.indicator})</>
+                : <>Fallback: <a href={STATS.gdpPpp.imf.url} target="_blank" rel="noopener noreferrer">{STATS.gdpPpp.imf.name}</a> · may be an IMF staff estimate · not in World Bank data</>}
+            </p>
+            <p className="muted small">Adjusted for price differences between countries, so it is not directly comparable with the nominal US$ figure above.</p>
+          </>
+        ) : <p className="gap">Not available: no PPP estimate is published by the World Bank or the IMF World Economic Outlook.</p>}
       </section>
 
       <section aria-labelledby="fh-h">

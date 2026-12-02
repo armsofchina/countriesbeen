@@ -11,6 +11,9 @@ export function fmtMoney(v: number | null | undefined, currency: string): string
   }
 }
 
+/** PPP values are in international dollars, not US$: label them explicitly. */
+export const fmtIntlDollars = (n: number) => `Int$ ${fmtInt(n)}`;
+
 export function fmtDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

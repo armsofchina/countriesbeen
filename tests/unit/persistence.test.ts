@@ -66,4 +66,21 @@ describe('IndexedDB persistence', () => {
     const s2 = await freshStore();
     expect(Object.keys(s2.getState().travel)).toEqual(['deu']);
   });
+
+  it('marks a pasted batch as visited and undoes it in one step', async () => {
+    const s = await freshStore();
+    s.setFlags('jpn', { wantToVisit: true });
+    s.setFlags('fra', { visited: true });
+    const before = s.setFlagBatch(['jpn', 'per', 'fra', 'per', 'zzz'], 'visited', true);
+    expect(before.map((r) => r.id).sort()).toEqual(['jpn', 'per']);
+    expect(s.getRecord('jpn')).toMatchObject({ visited: true, wantToVisit: true });
+    expect(s.getRecord('per').visited).toBe(true);
+    await new Promise((r) => setTimeout(r, 50));
+    const s2 = await freshStore();
+    expect(s2.getRecord('per').visited).toBe(true);
+    s2.restoreRecords(before);
+    expect(s2.getRecord('per').visited).toBe(false);
+    expect(s2.getRecord('jpn')).toMatchObject({ visited: false, wantToVisit: true });
+    expect(s2.getRecord('fra').visited).toBe(true);
+  });
 });
