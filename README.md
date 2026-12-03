@@ -155,6 +155,14 @@ with `VITE_`: anything with that prefix is bundled into the public client.
   *"Saved results · checked [date and time]"* and are never presented as current
   fares. Snapshots go into backups only when you opt in.
 
+## Country names on the globe
+
+The **Aa** button above the zoom controls shows or hides country names, and the
+choice is remembered. Names use the app's font. When the globe stops moving,
+only names that face the camera, fit on screen, stay clear of the interface and
+don't overlap are shown. Larger countries come first and the selected country
+always gets its name, so more names appear as you zoom in.
+
 ## How offline works
 
 - The Workbox service worker precaches the app shell, JS/CSS, icons, the manifest
@@ -205,8 +213,8 @@ All of the above works offline.
 
 ## Sharing your map
 
-**Share** (on the globe screen, the Countries screen and in Settings) creates a
-public link to your visited countries. The design keeps you private:
+**Settings → Share your map** creates a public link to your visited countries, and
+can also make a picture of your map. The design keeps you private:
 
 - **The link is the data.** Your visited countries are packed into a short code:
   a bitset over a frozen, versioned list of the 197 destinations, in base64url
@@ -225,6 +233,12 @@ public link to your visited countries. The design keeps you private:
   can't be withdrawn. Changing your countries produces a new link; old links keep
   showing the old list. A very unusual combination of countries could still be
   recognisable to people who know you.
+
+- **Share as image:** a 1080×1350 PNG drawn on the device (2D canvas, bundled
+  fonts and geometry, Equal Earth projection). It shows your count and progress,
+  a world map with visited (and optionally wish-list) countries highlighted, a
+  breakdown by continent, and the app name. It shows only countries, like the link.
+  It can be shared through the system share sheet where supported, or downloaded.
 
 The v1 ID order is frozen in `src/lib/share-code.ts` and locked by tests. A change
 to the core list must add a `v2` format, so existing links keep working.
@@ -345,7 +359,7 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **134 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+That runs **136 unit tests** (Vitest): coverage, data joins, ranking, persistence,
 restore, pasted-list parsing, share codes, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
@@ -357,11 +371,11 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **32 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **35 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
-PPP display and share links. If your
+PPP display, share links, the country-names toggle and the share image. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

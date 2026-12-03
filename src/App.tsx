@@ -3,7 +3,7 @@ import { NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } fro
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import { DEST_BY_ID, GEO_META, loadGeometry } from './data/reference';
-import { useStore } from './state/store';
+import { updatePref, useStore } from './state/store';
 import { useIsDesktop, useReducedMotion } from './lib/hooks';
 import { CountryPanel, type Tab } from './components/CountryPanel';
 import { SearchBox } from './components/SearchBox';
@@ -16,7 +16,7 @@ import { AboutScreen } from './screens/AboutScreen';
 import FlatMap from './components/FlatMap';
 import type { CountryFeature, FocusRequest } from './components/GlobeView';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { IconGlobe, IconList, IconShare, IconSliders } from './components/Icons';
+import { IconGlobe, IconList, IconSliders } from './components/Icons';
 import { ShareDialog } from './components/ShareDialog';
 import { SharedScreen } from './screens/SharedScreen';
 
@@ -41,6 +41,8 @@ export default function App() {
   const reducedMotion = useReducedMotion();
   const travel = useStore((s) => s.travel);
   const showDisputed = useStore((s) => s.prefs.ui.showDisputed);
+  const showLabels = useStore((s) => s.prefs.ui.showLabels);
+  const toggleLabels = useCallback(() => updatePref('ui', (ui) => ({ ...ui, showLabels: !ui.showLabels })), []);
   const ready = useStore((s) => s.ready);
   const [features, setFeatures] = useState<CountryFeature[] | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
@@ -122,11 +124,13 @@ export default function App() {
             onSelect={(id) => select(id)}
             onTerritory={setTerritory}
             onFailure={(r) => setFallback(r)}
+            showLabels={showLabels}
+            onToggleLabels={toggleLabels}
           />
         </Suspense>
       </ErrorBoundary>
     );
-  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, select]);
+  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, showLabels, toggleLabels, select]);
 
   return (
     <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}`}>
@@ -143,10 +147,7 @@ export default function App() {
                 <OfflineBadge />
               </header>
               <SearchBox onPick={(id) => select(id, { focus: true })} />
-              <div className="summary-row">
-                <SummaryBar />
-                <button type="button" className="share-pill" onClick={() => setShareOpen(true)} aria-label="Share your map"><IconShare size={18} /><span>Share</span></button>
-              </div>
+              <SummaryBar />
             </div>
             {stage}
             <div className="globe-bottom">
@@ -167,7 +168,7 @@ export default function App() {
           {!onGlobe && (
             <div className="screen-wrap">
               <Routes>
-                <Route path="/countries" element={<CountriesScreen onOpen={(id) => select(id)} onShare={() => setShareOpen(true)} />} />
+                <Route path="/countries" element={<CountriesScreen onOpen={(id) => select(id)} />} />
                 <Route path="/settings" element={<SettingsScreen onShare={() => setShareOpen(true)} />} />
                 <Route path="/shared" element={<SharedScreen features={features} reducedMotion={reducedMotion} showDisputed={showDisputed} webgl={webgl} />} />
                 <Route path="/about" element={<AboutScreen />} />

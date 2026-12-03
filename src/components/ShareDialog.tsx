@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CORE_IDS } from '../data/reference';
 import { summarize, useStore } from '../state/store';
 import { encodeShareCode, shareUrl } from '../lib/share-code';
-import { copyText } from '../lib/share';
+import { canShareFiles, copyText, downloadBlob, shareBlob } from '../lib/share';
+import { renderShareImage, shareImageFilename } from '../lib/share-image';
 import { showToast } from '../state/toast';
 import { IconClose, IconLink, IconLock, IconShare } from './Icons';
 
@@ -18,12 +19,43 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const sum = summarize(travel);
 
-  const { url, visitedCount, wantCount } = useMemo(() => {
+  const { url, visitedCount, wantCount, visited, want } = useMemo(() => {
     const visited = Object.values(travel).filter((r) => r.visited && CORE.has(r.id)).map((r) => r.id);
     const want = Object.values(travel).filter((r) => r.wantToVisit && CORE.has(r.id)).map((r) => r.id);
     const code = encodeShareCode(visited, includeWant ? want : null);
-    return { url: shareUrl(window.location.origin, code), visitedCount: visited.length, wantCount: want.length };
+    return { url: shareUrl(window.location.origin, code), visitedCount: visited.length, wantCount: want.length, visited, want };
   }, [travel, includeWant]);
+
+  // Share as image: rendered on this device whenever the content changes.
+  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!visited.length) return;
+    let alive = true;
+    let objectUrl: string | null = null;
+    setImageError(null);
+    renderShareImage({ visited: new Set(visited), want: includeWant ? new Set(want) : null, total: sum.total, host: window.location.host })
+      .then((blob) => {
+        if (!alive) return;
+        objectUrl = URL.createObjectURL(blob);
+        setImage((prev) => { if (prev) URL.revokeObjectURL(prev.url); return { blob, url: objectUrl! }; });
+      })
+      .catch((e: Error) => alive && setImageError(e.message));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visited.join(','), want.join(','), includeWant]);
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
+
+  const filename = shareImageFilename();
+  const shareImage = async () => {
+    if (!image) return;
+    try {
+      await shareBlob(filename, image.blob, `I've visited ${visitedCount} of ${sum.total} countries.`);
+    } catch {
+      downloadBlob(filename, image.blob);
+      showToast('Image downloaded');
+    }
+  };
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -75,6 +107,18 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               <input type="checkbox" checked={includeWant} onChange={(e) => setIncludeWant(e.target.checked)} disabled={wantCount === 0} />
               <span>Also include my want-to-visit list {wantCount ? `(${wantCount})` : '(empty)'}</span>
             </label>
+
+            <div className="share-image">
+              <h3>Share as image</h3>
+              {imageError ? <p className="gap">{imageError}</p> : image ? (
+                <img src={image.url} width={1080} height={1350} alt={`Image of your travel map: ${visitedCount} countries visited`} className="share-preview" />
+              ) : <div className="share-preview placeholder" role="status">Creating image…</div>}
+              <div className="row">
+                {image && canShareFiles(image.blob, filename) && <button type="button" className="primary" onClick={() => void shareImage()}>Share image</button>}
+                <button type="button" className="secondary" disabled={!image} onClick={() => { if (image) { downloadBlob(filename, image.blob); showToast('Image downloaded'); } }}>Download PNG</button>
+              </div>
+              <p className="small muted">Made on this device. Like the link, it shows only countries, nothing about you.</p>
+            </div>
           </>
         )}
 

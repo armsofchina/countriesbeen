@@ -32,6 +32,8 @@ export interface FlightPrefs {
 export interface UiPrefs {
   motion: 'system' | 'reduce' | 'full';
   showDisputed: boolean;
+  /** Country names on the globe (main-screen toggle). */
+  showLabels: boolean;
   snapshotRetentionDays: number;
   includeSnapshotsInBackup: boolean;
 }
@@ -59,7 +61,7 @@ export interface Prefs {
 export const DEFAULT_PREFS: Prefs = {
   homeAirport: null,
   flight: { cabin: 'economy', currency: 'USD', adults: 1, children: 0, alliance: 'any', maxStops: 'any', tripType: 'round_trip' },
-  ui: { motion: 'system', showDisputed: true, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
+  ui: { motion: 'system', showDisputed: true, showLabels: false, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
   destSelections: {},
   savedForms: {},
   flags: {},

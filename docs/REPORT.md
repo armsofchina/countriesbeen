@@ -66,7 +66,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 134 passing.** `npm test`
+**Unit (Vitest): 136 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -110,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 32 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 35 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -148,6 +148,12 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 19. Opening a shared link shows the map, compares with the viewer's map locally,
     and copies missing countries into it. Invalid and future-version links explain
     the problem.
+20. Sharing appears only in Settings (no share buttons on the globe or Countries
+    screens).
+21. The country-names toggle shows non-overlapping labels, remembers the choice
+    after reload, and hides them again.
+22. Share as image produces a valid 1080×1350 PNG on the device, with a dated
+    file name.
 
 ## 5. Device-testing limitations
 

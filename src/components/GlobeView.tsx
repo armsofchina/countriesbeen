@@ -39,6 +39,9 @@ interface Props {
   reservedHeight?: number;
   /** Only the main globe exposes the test/diagnostic hook. */
   exposeTestHook?: boolean;
+  /** Show country names (HTML labels that hide behind the globe). */
+  showLabels?: boolean;
+  onToggleLabels?: () => void;
 }
 
 interface MarkerDatum {
@@ -49,6 +52,31 @@ interface MarkerDatum {
 }
 
 // Deep, slightly glossy ocean: a soft specular sheen gives the sphere visible depth.
+/** Destinations ordered by land area: big countries get names first when zoomed out. */
+const BY_AREA = Object.entries(GEO_META.destinations).sort((a, b) => b[1].areaKm2 - a[1].areaKm2).map(([id]) => id);
+const AREA_RANK = new Map(BY_AREA.map((id, i) => [id, i]));
+interface LabelDatum { id: string; lat: number; lng: number; name: string; big: boolean; sel: boolean }
+const measureCtx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+const widthCache = new Map<string, number>();
+/** Rendered width of a label, measured with the same font as the CSS. */
+function measureLabel(text: string, px: number): number {
+  const key = `${px}|${text}`;
+  let w = widthCache.get(key);
+  if (w == null) {
+    if (measureCtx) {
+      measureCtx.font = `600 ${px}px "Inter Variable", Inter, system-ui, sans-serif`;
+      w = measureCtx.measureText(text).width + text.length * 0.2;
+    } else w = text.length * px * 0.6;
+    widthCache.set(key, w);
+  }
+  return w;
+}
+
+/** Upper bound on candidate names at a given camera altitude (collision culling trims further). */
+export function labelCount(altitude: number): number {
+  return altitude >= 2.6 ? 60 : altitude >= 1.8 ? 90 : altitude >= 1.1 ? 130 : altitude >= 0.6 ? 170 : BY_AREA.length;
+}
+
 const OCEAN = new MeshPhongMaterial({ color: new Color('#0c2647'), emissive: new Color('#030c1a'), specular: new Color('#2a4f7a'), shininess: 22 });
 
 function escapeHtml(s: string): string {
@@ -56,7 +84,7 @@ function escapeHtml(s: string): string {
 }
 
 export default function GlobeView(props: Props) {
-  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true } = props;
+  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true, showLabels = false, onToggleLabels } = props;
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -118,6 +146,7 @@ export default function GlobeView(props: Props) {
     altRef.current = home.altitude;
     setAltitude(home.altitude);
     readyRef.current = true;
+    labelHook.current();
     if (!visible) g.pauseAnimation();
     // A selection that arrived before the globe was ready (e.g. a deep link).
     const pending = pendingFocus.current;
@@ -143,7 +172,9 @@ export default function GlobeView(props: Props) {
       setAltitude(pov.altitude);
     }
     setChooser(null);
+    labelHook.current();
   }, []);
+  const labelHook = useRef<() => void>(() => undefined);
 
   // Explicit selection: one short transition, then the camera stops.
   useEffect(() => {
@@ -254,6 +285,86 @@ export default function GlobeView(props: Props) {
 
   const paths = showDisputed ? GEO_META.disputedPaths : [];
 
+  // Country names: after the camera settles, keep only names that face the
+  // camera, fit on screen and do not overlap (bigger countries win; the
+  // selected country always wins).
+  const [labels, setLabels] = useState<LabelDatum[]>([]);
+  const labelTimer = useRef<number | null>(null);
+  const labelState = useRef({ showLabels, selectedId });
+  labelState.current = { showLabels, selectedId };
+  const computeLabels = useCallback(() => {
+    const g = globeRef.current;
+    const { showLabels: on, selectedId: sel } = labelState.current;
+    if (!on || !g || !readyRef.current) {
+      setLabels((cur) => (cur.length ? [] : cur));
+      return;
+    }
+    const { w, h } = sizeRef.current;
+    const cam = g.camera().position;
+    const alt = g.pointOfView().altitude;
+    const candidates = BY_AREA.slice(0, labelCount(alt));
+    if (sel && GEO_META.destinations[sel]) candidates.unshift(sel);
+    // Keep names clear of on-screen UI (search, summary, controls, legend, sheet, nav).
+    const avoid: { x: number; y: number; w: number; h: number }[] = [];
+    const wrapRect = wrapRef.current?.getBoundingClientRect();
+    if (wrapRect) {
+      const els = [
+        ...Array.from(wrapRef.current!.querySelectorAll('.globe-controls, .marker-chooser')),
+        ...Array.from(document.querySelectorAll('.globe-top .brand-row, .globe-top .searchbox, .globe-top .summary, .globe-bottom .legend, .panel.sheet, .bottom-nav, .territory-card')),
+      ];
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        avoid.push({ x: r.left - wrapRect.left - 4, y: r.top - wrapRect.top - 4, w: r.width + 8, h: r.height + 8 });
+      }
+    }
+    const hits = (box: { x: number; y: number; w: number; h: number }, list: { x: number; y: number; w: number; h: number }[], gx = 6, gy = 3) =>
+      list.some((b) => box.x < b.x + b.w + gx && box.x + box.w + gx > b.x && box.y < b.y + b.h + gy && box.y + box.h + gy > b.y);
+    const boxes: { x: number; y: number; w: number; h: number }[] = [];
+    const out: LabelDatum[] = [];
+    const seen = new Set<string>();
+    for (const id of candidates) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const m = GEO_META.destinations[id];
+      const p = g.getCoords(m.focus[1], m.focus[0], 0.012);
+      const len = Math.hypot(p.x, p.y, p.z) || 1;
+      const vx = cam.x - p.x;
+      const vy = cam.y - p.y;
+      const vz = cam.z - p.z;
+      const facing = (p.x * vx + p.y * vy + p.z * vz) / (len * (Math.hypot(vx, vy, vz) || 1));
+      if (facing < 0.25) continue; // behind or too close to the limb
+      const sc = g.getScreenCoords(m.focus[1], m.focus[0], 0.012);
+      const name = DEST_BY_ID.get(id)?.name ?? id;
+      const big = (AREA_RANK.get(id) ?? 999) < 30;
+      const isSel = id === sel;
+      const bw = measureLabel(name, isSel ? 13 : big ? 12 : 11) + 8;
+      const bh = isSel ? 18 : 16;
+      const box = { x: sc.x - bw / 2, y: sc.y - bh / 2, w: bw, h: bh };
+      if (box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6) continue;
+      if (hits(box, avoid, 0, 0)) continue;
+      if (!isSel && hits(box, boxes)) continue;
+      boxes.push(box);
+      out.push({ id, lat: m.focus[1], lng: m.focus[0], name, big, sel: isSel });
+    }
+    setLabels(out);
+  }, []);
+  const scheduleLabels = useCallback((delay = 160) => {
+    if (labelTimer.current) window.clearTimeout(labelTimer.current);
+    labelTimer.current = window.setTimeout(computeLabels, delay);
+  }, [computeLabels]);
+  labelHook.current = () => { if (labelState.current.showLabels) scheduleLabels(); };
+  useEffect(() => { scheduleLabels(selectedId ? 350 : 0); }, [showLabels, selectedId, size.w, size.h, scheduleLabels]);
+  useEffect(() => () => { if (labelTimer.current) window.clearTimeout(labelTimer.current); }, []);
+  const labelElement = useCallback((d: object) => {
+    const l = d as LabelDatum;
+    const el = document.createElement('div');
+    el.className = `globe-label${l.big ? ' big' : ''}${l.sel ? ' sel' : ''}`;
+    el.textContent = l.name;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }, []);
+
   return (
     <div className="globe-wrap" ref={wrapRef}>
       {size.w > 0 && (
@@ -301,6 +412,12 @@ export default function GlobeView(props: Props) {
           pathDashGap={0.25}
           pathDashAnimateTime={0}
           pathTransitionDuration={0}
+          htmlElementsData={labels}
+          htmlLat="lat"
+          htmlLng="lng"
+          htmlAltitude={0.012}
+          htmlElement={labelElement}
+          htmlTransitionDuration={0}
           pathLabel={(p: object) => {
             const d = p as { name: string; note: string };
             return `<div class="globe-tip"><b>${escapeHtml(d.name)}</b> (disputed)<br/>${escapeHtml(d.note)}</div>`;
@@ -317,6 +434,15 @@ export default function GlobeView(props: Props) {
         </div>
       )}
       <div className="globe-controls" role="group" aria-label="Globe controls">
+        {onToggleLabels && (
+          <>
+            <button type="button" className={`label-toggle${showLabels ? ' on' : ''}`} onClick={onToggleLabels} aria-pressed={showLabels}
+              aria-label="Country names" title={showLabels ? 'Hide country names' : 'Show country names'}>
+              <span aria-hidden="true">Aa</span>
+            </button>
+            <span className="ctl-sep" aria-hidden="true" />
+          </>
+        )}
         <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in" title="Zoom in"><IconPlus /></button>
         <span className="ctl-sep" aria-hidden="true" />
         <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out" title="Zoom out"><IconMinus /></button>

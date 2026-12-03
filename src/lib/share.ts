@@ -52,3 +52,35 @@ export async function shareOrDownload(filename: string, content: string, mime: s
   downloadFile(filename, content, mime);
   return 'downloaded';
 }
+
+export function downloadBlob(filename: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/** True when the browser can share files through the system share sheet. */
+export function canShareFiles(blob: Blob, filename: string): boolean {
+  try {
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    return !!nav.share && !!nav.canShare?.({ files: [new File([blob], filename, { type: blob.type })] });
+  } catch {
+    return false;
+  }
+}
+
+export async function shareBlob(filename: string, blob: Blob, text: string): Promise<'shared' | 'cancelled'> {
+  try {
+    await navigator.share({ files: [new File([blob], filename, { type: blob.type })], title: 'My travel map', text });
+    return 'shared';
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return 'cancelled';
+    throw e;
+  }
+}

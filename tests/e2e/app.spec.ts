@@ -446,11 +446,12 @@ test.describe('sharing', () => {
 
   test('opening a shared link shows a read-only map, compares locally and can copy countries', async ({ page }) => {
     await markVisited(page, ['Japan', 'Peru', 'Kenya']);
-    await page.goto('/countries');
+    await page.goto('/settings');
     await page.getByRole('button', { name: 'Share my map' }).click();
     const link = await page.getByRole('textbox', { name: 'Public link to your map' }).inputValue();
     await page.getByRole('button', { name: 'Close' }).click();
     // The viewer only has Japan; the shared map has three countries.
+    await page.goto('/countries');
     await page.getByRole('button', { name: 'Visited Peru' }).click();
     await page.getByRole('button', { name: 'Visited Kenya' }).click();
     await page.waitForTimeout(300);
@@ -468,5 +469,52 @@ test.describe('sharing', () => {
     await expect(page.getByText(/newer version of the app/)).toBeVisible();
     await page.goto('/shared');
     await expect(page.getByText(/has no map in it/)).toBeVisible();
+  });
+});
+
+test.describe('share placement, country names and share image', () => {
+  test('sharing lives in Settings, not on the globe or Countries screens', async ({ page }) => {
+    await openGlobe(page);
+    await expect(page.getByRole('button', { name: /share/i })).toHaveCount(0);
+    await page.goto('/countries');
+    await expect(page.getByRole('button', { name: /share/i })).toHaveCount(0);
+    await page.goto('/settings');
+    await expect(page.getByRole('button', { name: 'Share my map' })).toBeVisible();
+  });
+
+  test('country names toggle shows and hides labels and is remembered', async ({ page }) => {
+    await openGlobe(page);
+    const toggle = page.getByRole('button', { name: 'Country names' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.globe-label')).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.locator('.globe-label').count()).toBeGreaterThan(5);
+    // Labels never overlap each other.
+    const boxes = await page.locator('.globe-label').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent !== null && getComputedStyle(e.parentElement ?? e).display !== 'none').map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]; const b = boxes[j];
+      const overlap = a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      expect(overlap, `labels ${i} and ${j} overlap`).toBe(false);
+    }
+    await page.reload();
+    await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker);
+    await expect(page.getByRole('button', { name: 'Country names' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Country names' }).click();
+    await expect(page.locator('.globe-label')).toHaveCount(0);
+  });
+
+  test('share as image produces a 1080×1350 PNG on the device', async ({ page }) => {
+    await page.goto('/countries');
+    for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Share my map' }).click();
+    const img = page.getByRole('img', { name: /Image of your travel map: 3 countries visited/ });
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((el) => [(el as HTMLImageElement).naturalWidth, (el as HTMLImageElement).naturalHeight])).toEqual([1080, 1350]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PNG' }).click()]);
+    expect(dl.suggestedFilename()).toMatch(/^country-tracker-map-\d{4}-\d{2}-\d{2}\.png$/);
+    const bytes = readFileSync((await dl.path())!);
+    expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 });

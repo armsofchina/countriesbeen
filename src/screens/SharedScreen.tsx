@@ -8,7 +8,7 @@ import { CORE_COUNT, DEST_BY_ID } from '../data/reference';
 import { decodeShareCode, type SharedMap } from '../lib/share-code';
 import { compareNames } from '../lib/text';
 import type { TravelRecord } from '../lib/db';
-import { restoreRecords, setFlagBatch, useStore } from '../state/store';
+import { restoreRecords, setFlagBatch, updatePref, useStore } from '../state/store';
 import { showToast } from '../state/toast';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import FlatMap from '../components/FlatMap';
@@ -38,6 +38,7 @@ export function SharedScreen({ features, reducedMotion, showDisputed, webgl }: {
   const location = useLocation();
   const navigate = useNavigate();
   const myTravel = useStore((s) => s.travel);
+  const showLabels = useStore((s) => s.prefs.ui.showLabels);
   const [selected, setSelected] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(webgl ? null : 'WebGL is not available on this device or browser.');
 
@@ -116,6 +117,8 @@ export function SharedScreen({ features, reducedMotion, showDisputed, webgl }: {
                 onFailure={(r) => setFallback(r)}
                 reservedHeight={40}
                 exposeTestHook={false}
+                showLabels={showLabels}
+                onToggleLabels={() => updatePref('ui', (ui) => ({ ...ui, showLabels: !ui.showLabels }))}
               />
             </Suspense>
           </ErrorBoundary>

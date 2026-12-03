@@ -75,3 +75,15 @@ describe('share codes', () => {
     expect(url.hash).toMatch(/^#v1\./);
   });
 });
+
+describe('share image helpers', async () => {
+  const { regionBreakdown, shareImageFilename } = await import('../../src/lib/share-image');
+  it('breaks visited countries down by UN region, covering all 197', () => {
+    const r = regionBreakdown(['fra', 'ita', 'jpn', 'ken', 'per', 'aus']);
+    expect(r.reduce((s, x) => s + x.total, 0)).toBe(197);
+    expect(Object.fromEntries(r.map((x) => [x.region, x.visited]))).toEqual({ Africa: 1, Americas: 1, Asia: 1, Europe: 2, Oceania: 1 });
+  });
+  it('uses dated file names', () => {
+    expect(shareImageFilename(new Date('2026-12-03T10:00:00Z'))).toBe('country-tracker-map-2026-12-03.png');
+  });
+});
