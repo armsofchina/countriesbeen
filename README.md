@@ -173,9 +173,12 @@ always gets its name, so more names appear as you zoom in.
 - The Workbox service worker precaches the app shell, JS/CSS, icons, the manifest
   and every reference dataset. These are emitted as content-hashed JSON assets,
   and JSON is explicitly listed in `globPatterns`.
-- The status pill shows **"Downloading offline data… (n/N)"** until the worker is
+- The status shows **"Downloading offline data… (n/N)"** until the worker is
   active, controls the page, and every critical asset is in Cache Storage. Only
-  then does it show **"Ready for offline use"**.
+  then does it show **"Ready for offline use"**. On the globe this is a small dot
+  in the top bar (pulsing cyan with a progress ring while downloading, green when
+  ready, amber with no connection); tap it for the full text. Settings spells it
+  out. Errors (with **Retry**) and the update prompt always appear in full.
 - An interrupted download shows an error with **Retry**. Your records are unaffected.
 - `navigateFallback` serves `index.html` for direct routes offline.
   `navigateFallbackDenylist: [/^\/api\//]` plus a `NetworkOnly` rule make sure API
@@ -376,12 +379,12 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **36 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **37 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
-PPP display, share links, the country-names toggle, the progress chip details and
-the share image. If your
+PPP display, share links, the country-names toggle, the progress chip details, the
+offline status dot and the share image. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

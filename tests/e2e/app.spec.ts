@@ -161,7 +161,7 @@ test.describe('globe', () => {
 test.describe('offline', () => {
   test('after preparation the app reopens offline, shows never-viewed countries, and keeps changes', async ({ page, context }) => {
     await openGlobe(page);
-    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Ready for offline use' })).toBeVisible({ timeout: 60_000 });
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker, null, { timeout: 30_000 });
@@ -196,7 +196,7 @@ test.describe('offline', () => {
     test.skip(browserName !== 'chromium');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openGlobe(page);
-    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Ready for offline use' })).toBeVisible({ timeout: 60_000 });
     await context.setOffline(true);
     await page.goto('/countries');
     for (const name of ['Japan', 'Peru']) {
@@ -390,7 +390,7 @@ test('desktop layout uses a side panel @desktop', async ({ page }) => {
 test.describe('paste a list', () => {
   test('pasting a list marks countries visited after review, offline, with undo', async ({ page, context }) => {
     await openGlobe(page);
-    await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Ready for offline use' })).toBeVisible({ timeout: 60_000 });
     await context.setOffline(true);
     await page.goto('/countries');
     await page.getByText('Paste a list of visited countries').click();
@@ -523,6 +523,25 @@ test.describe('share placement, country names and share image', () => {
     await expect(details.locator('.sp-regions li', { hasText: 'Asia' })).toContainText('1/49');
     await page.keyboard.press('Escape');
     await expect(details).toHaveCount(0);
+  });
+
+  test('offline status is a small dot on the globe that explains itself when tapped', async ({ page, context }) => {
+    await openGlobe(page);
+    const dot = page.locator('.globe-top').getByRole('button', { name: 'Ready for offline use' });
+    await expect(dot).toBeVisible({ timeout: 60_000 });
+    const box = (await dot.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(36);
+    await expect(page.locator('.globe-top .pill')).toHaveCount(0);
+    await dot.click();
+    await expect(page.locator('#offline-details')).toContainText('works without internet');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#offline-details')).toHaveCount(0);
+    await context.setOffline(true);
+    await expect(page.locator('.globe-top').getByRole('button', { name: 'Offline' })).toBeVisible();
+    await context.setOffline(false);
+    // Settings still spells the status out.
+    await page.goto('/settings');
+    await expect(page.locator('.settings .pill.ok')).toHaveText('Ready for offline use');
   });
 
   test('share as image produces a 1080×1350 PNG on the device', async ({ page }) => {

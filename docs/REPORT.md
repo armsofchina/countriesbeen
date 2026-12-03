@@ -110,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 36 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 37 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -157,6 +157,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 23. The progress chip is at most 44 px tall and opens a details popover (percentage,
     per-region counts) that closes with Escape. The zoom rail is under 140 px tall,
     and the names toggle sits beside the chip rather than in the zoom rail.
+24. The offline status on the globe is a dot (at most 36 px) with no text pill; tapping
+    it explains the status, Escape closes it, it turns into "Offline" without a
+    connection, and Settings still shows "Ready for offline use" in full.
 
 ## 5. Device-testing limitations
 
