@@ -379,12 +379,12 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **37 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **38 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
-offline status dot and the share image. If your
+offline status dot, the open-source notice and the share image. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 
@@ -415,7 +415,9 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 
 ## Licences and attribution
 
-App code: MIT (see `LICENSE`). Fonts (self-hosted, SIL Open Font License 1.1):
+App code: MIT (see `LICENSE`). The bottom of Settings says the app is free and
+open source and links to this repository (view the code, or fork and remix it).
+Fonts (self-hosted, SIL Open Font License 1.1):
 Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
 and they are precached for offline use. Icons are inline SVGs drawn for this app. Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center

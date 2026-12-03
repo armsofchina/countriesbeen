@@ -13,7 +13,8 @@ import { checkForUpdate, getStorageInfo, requestPersistence, type StorageInfo } 
 import { isStandalone, platform, promptInstall, useInstallState } from '../pwa/install';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { PasteVisited } from '../components/PasteVisited';
-import { IconShare } from '../components/Icons';
+import { IconFork, IconGitHub, IconShare } from '../components/Icons';
+import { REPO_FORK_URL, REPO_LICENSE_URL, REPO_URL } from '../lib/project';
 import { AirportPicker } from '../components/flights/AirportPicker';
 import { ALLIANCE_LABELS, CABIN_LABELS, CURRENCIES, STOPS_LABELS, type Alliance, type Cabin, type MaxStops } from '../shared/flights';
 import type { Airport } from '../data/types';
@@ -247,6 +248,20 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
         <p className="small">How countries are counted, boundary conventions, data sources and known data gaps.</p>
         <Link to="/about" className="button secondary">About Country Tracker</Link>
         <p className="small muted">{DEST_BY_ID.size} destinations in the registry.</p>
+      </section>
+
+      <section className="foss" aria-labelledby="foss-h">
+        <h2 id="foss-h">Free and open source</h2>
+        <p className="small">
+          Country Tracker is free and open-source software (FOSS), released under the{' '}
+          <a href={REPO_LICENSE_URL} target="_blank" rel="noopener noreferrer">MIT License</a>.
+          You’re welcome to copy it, change it and share your own version. Just keep the licence notice.
+        </p>
+        <div className="row">
+          <a className="button secondary" href={REPO_URL} target="_blank" rel="noopener noreferrer"><IconGitHub size={18} /> View the code on GitHub</a>
+          <a className="button secondary" href={REPO_FORK_URL} target="_blank" rel="noopener noreferrer"><IconFork size={18} /> Fork and remix</a>
+        </div>
+        <p className="small muted">The MIT License covers the app’s code. The map and statistics data come from other sources with their own licences; see <Link to="/about">About</Link> for the details.</p>
       </section>
     </div>
   );

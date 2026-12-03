@@ -544,6 +544,18 @@ test.describe('share placement, country names and share image', () => {
     await expect(page.locator('.settings .pill.ok')).toHaveText('Ready for offline use');
   });
 
+  test('settings ends with the FOSS notice linking to the source code', async ({ page }) => {
+    await page.goto('/settings');
+    const foss = page.getByRole('region', { name: 'Free and open source' });
+    await expect(page.locator('.settings > section').last()).toHaveAttribute('aria-labelledby', 'foss-h');
+    await expect(foss).toContainText('MIT License');
+    const code = foss.getByRole('link', { name: 'View the code on GitHub' });
+    await expect(code).toHaveAttribute('href', 'https://github.com/armsofchina/countriesbeen');
+    await expect(code).toHaveAttribute('target', '_blank');
+    await expect(foss.getByRole('link', { name: 'Fork and remix' })).toHaveAttribute('href', 'https://github.com/armsofchina/countriesbeen/fork');
+    await expect(foss.getByRole('link', { name: 'MIT License' })).toHaveAttribute('href', 'https://github.com/armsofchina/countriesbeen/blob/main/LICENSE');
+  });
+
   test('share as image produces a 1080×1350 PNG on the device', async ({ page }) => {
     await page.goto('/countries');
     for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();

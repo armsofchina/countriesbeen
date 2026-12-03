@@ -110,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 37 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 38 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -160,6 +160,8 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 24. The offline status on the globe is a dot (at most 36 px) with no text pill; tapping
     it explains the status, Escape closes it, it turns into "Offline" without a
     connection, and Settings still shows "Ready for offline use" in full.
+25. Settings ends with the free and open-source notice: the MIT License link, "View
+    the code on GitHub" and "Fork and remix" open the public repository in a new tab.
 
 ## 5. Device-testing limitations
 
