@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { DESTINATIONS, STATS } from '../data/reference';
 import { useStore, summarize } from '../state/store';
 import { matchesFilter, sortDestinations, type ListFilter, type ListSort } from '../lib/list';
@@ -16,7 +17,9 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
   const [filter, setFilter] = useState<ListFilter>('all');
   const [sort, setSort] = useState<ListSort>('name-asc');
   const [q, setQ] = useState('');
-  const [pasteOpen, setPasteOpen] = useState(false);
+  // The first-run intro's "Paste your list" opens the paste panel straight away.
+  const location = useLocation();
+  const [pasteOpen, setPasteOpen] = useState(() => !!(location.state as { paste?: boolean } | null)?.paste);
   const sum = summarize(travel);
   const counts: Record<ListFilter, number> = { all: sum.total, visited: sum.visited, want: sum.want, unvisited: sum.total - sum.visited };
 
@@ -34,7 +37,6 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div className="screen countries">
       <header className="screen-head">
-        <p className="eyebrow">Your list</p>
         <h1>Countries</h1>
         <p className="lede">{sum.visited} of {sum.total} visited · {sum.want} on your wish list</p>
       </header>
@@ -75,7 +77,7 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
                   <span className="row-sub">{pop != null ? `${fmtInt(pop)} people` : 'Population not available'}</span>
                 </span>
               </button>
-              <StatusToggles id={d.id} compact />
+              <StatusToggles id={d.id} />
             </li>
           );
         })}

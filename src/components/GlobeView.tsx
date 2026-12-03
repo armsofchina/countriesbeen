@@ -10,7 +10,7 @@ import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { MeshPhongMaterial, Color } from 'three';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { GEO_META, DEST_BY_ID } from '../data/reference';
-import { TRACK, fillFor, statusOf, STATUS_LABEL } from '../lib/colors';
+import { TRACK, fillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
@@ -78,7 +78,8 @@ export function labelCount(altitude: number): number {
   return altitude >= 2.6 ? 60 : altitude >= 1.8 ? 90 : altitude >= 1.1 ? 130 : altitude >= 0.6 ? 170 : BY_AREA.length;
 }
 
-const OCEAN = new MeshPhongMaterial({ color: new Color('#0c2647'), emissive: new Color('#030c1a'), specular: new Color('#2a4f7a'), shininess: 22 });
+// Matte ocean: low specular so the globe reads as an atlas, not glass.
+const OCEAN = new MeshPhongMaterial({ color: new Color(TRACK.ocean), emissive: new Color('#06121c'), specular: new Color('#1a3044'), shininess: 6 });
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -204,15 +205,16 @@ export default function GlobeView(props: Props) {
   // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
   const capColor = useCallback((f: object) => {
     const gid = (f as CountryFeature).properties.gid;
-    if (gid === selectedId) return TRACK.selected;
+    if (gid === selectedId) return selectedFillFor(statusOf(travel[gid]));
     if (gid.startsWith('t:')) return gid === 't:ATA' ? TRACK.antarctica : TRACK.territory;
     return fillFor(statusOf(travel[gid]));
   }, [travel, selectedId]);
 
   const strokeColor = useCallback((f: object) => {
     const gid = (f as CountryFeature).properties.gid;
+    if (gid === selectedId) return TRACK.selected;
     return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
-  }, [travel]);
+  }, [travel, selectedId]);
 
   const polyAltitude = useCallback((f: object) => ((f as CountryFeature).properties.gid === selectedId ? 0.03 : 0.008), [selectedId]);
 
@@ -234,7 +236,7 @@ export default function GlobeView(props: Props) {
         if (both) out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: true });
         out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: false });
       } else if (both) {
-        // "Visited and want to return": amber marker in addition to the amber outline.
+        // "Visited and want to return": ochre marker in addition to the ochre outline.
         out.push({ id, lat: m.focus[1], lng: m.focus[0], ring: true });
       }
     }
@@ -378,15 +380,15 @@ export default function GlobeView(props: Props) {
           backgroundColor="rgba(0,0,0,0)"
           globeMaterial={OCEAN}
           showAtmosphere
-          atmosphereColor="#5cbcff"
-          atmosphereAltitude={0.2}
+          atmosphereColor="#9DB4C8"
+          atmosphereAltitude={0.13}
           showGraticules
           onGlobeReady={onReady}
           onZoom={handleZoom}
           onGlobeClick={() => setChooser(null)}
           polygonsData={features}
           polygonCapColor={capColor}
-          polygonSideColor={() => 'rgba(2, 8, 18, 0.75)'}
+          polygonSideColor={() => 'rgba(6, 12, 18, 0.75)'}
           polygonStrokeColor={strokeColor}
           polygonAltitude={polyAltitude}
           polygonCapCurvatureResolution={4}

@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import type { CountryFeature } from './GlobeView';
 import { GEO_META, DEST_BY_ID } from '../data/reference';
-import { TRACK, fillFor, statusOf } from '../lib/colors';
+import { TRACK, fillFor, selectedFillFor, statusOf } from '../lib/colors';
 import type { TravelRecord } from '../lib/db';
 
 interface Props {
@@ -50,11 +50,11 @@ export default function FlatMap({ features, travel, selectedId, reason, onSelect
         }}
         onPointerUp={() => { setTimeout(() => { drag.current = null; }, 0); }}
       >
-        <rect width={W} height={H} fill="#0d2b4a" />
+        <rect width={W} height={H} fill={TRACK.ocean} />
         <g transform={`translate(${W / 2} ${H / 2}) scale(${view.k}) translate(${-W / 2 + view.x} ${-H / 2 + view.y})`}>
           {shapes.map((s) => {
             const territory = s.gid.startsWith('t:');
-            const fill = s.gid === selectedId ? TRACK.selected : territory ? TRACK.territory : fillFor(statusOf(travel[s.gid]));
+            const fill = s.gid === selectedId ? selectedFillFor(statusOf(travel[s.gid])) : territory ? TRACK.territory : fillFor(statusOf(travel[s.gid]));
             return (
               <path
                 key={s.gid}
@@ -68,12 +68,16 @@ export default function FlatMap({ features, travel, selectedId, reason, onSelect
               </path>
             );
           })}
+          {/* Brass outline for the selection, drawn on top so neighbours never cover it. */}
+          {shapes.filter((s) => s.gid === selectedId).map((s) => (
+            <path key={`sel-${s.gid}`} d={s.d} fill="none" stroke={TRACK.selected} strokeWidth={1.4 / view.k} strokeLinejoin="round" pointerEvents="none" />
+          ))}
           {Object.entries(GEO_META.destinations).filter(([, m]) => m.marker).map(([id, m]) => {
             const p = project(m.focus);
             if (!p) return null;
             return (
               <circle key={id} cx={p[0]} cy={p[1]} r={4 / view.k} fill={id === selectedId ? TRACK.selected : fillFor(statusOf(travel[id]))}
-                stroke={statusOf(travel[id]) === 'both' ? TRACK.want : '#fff'} strokeWidth={1 / view.k} onClick={() => onSelect(id)}>
+                stroke={id === selectedId ? TRACK.selected : statusOf(travel[id]) === 'both' ? TRACK.want : '#F5F1E8'} strokeWidth={1 / view.k} onClick={() => onSelect(id)}>
                 <title>{DEST_BY_ID.get(id)?.name}</title>
               </circle>
             );

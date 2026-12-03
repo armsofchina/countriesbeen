@@ -3,8 +3,8 @@ import { applyUpdate, retryOffline, useOfflineState, type OfflineState } from '.
 import { useOnline } from '../lib/hooks';
 
 /**
- * Offline status. In the globe's top bar it is a small dot (green = ready,
- * pulsing cyan with progress = downloading, amber = no connection) that shows
+ * Offline status. In the globe's top bar it is a small dot (jade = ready,
+ * pulsing brass with progress = downloading, ochre = no connection) that shows
  * the full text when tapped. Settings shows the full text. Errors and the
  * update prompt always appear in full because they need an action.
  */

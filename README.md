@@ -7,9 +7,13 @@ comparison when a flight provider key is configured.
 
 - **React 19 + TypeScript + Vite 8**. The 3D globe is WebGL via **three.js / react-globe.gl**.
 - **PWA**: `vite-plugin-pwa` + Workbox precaching. Travel records live in **IndexedDB**.
-- **Design**: Instrument Serif for headlines and Inter Variable for the interface,
-  on a deep-space backdrop with translucent cards. The globe has a glossy ocean,
-  an atmosphere glow and a faint graticule grid, and is sized to fit each screen.
+- **Design ("Midnight Atlas")**: Instrument Serif for headlines and Inter Variable
+  for the interface. The globe and navigation sit on a midnight shell; anything you
+  read (the country sheet, Countries, Settings, About, dialogs) is warm ivory with
+  dark text. The globe has a matte ocean, jade for visited and ochre for the wish
+  list, and the selected country keeps its colour with a brass outline. Body text
+  is 16 px, buttons have 12 px corners, focus rings are brass, and there are no
+  glows.
 - **Vercel**: static hosting, plus one serverless function, `/api/flights`, for live fares.
 
 After the first online visit finishes downloading, everything except new fare
@@ -160,7 +164,9 @@ with `VITE_`: anything with that prefix is bundled into the public client.
 Under the search box, a compact chip shows your progress (ring · *X/197 visited* ·
 ★ want-to-visit count when you have any). Tap it for details: the percentage,
 visited / want / not-yet counts and a breakdown by region. The zoom rail
-(+, −, reset) is a slim 40 px column.
+(+, −, reset) is a slim 40 px column. On phones it steps aside while a country
+sheet is open (the space above the sheet is too small; pinch still zooms) and moves
+up under **Aa** while the first-run intro is showing.
 
 The **Aa** button beside the progress chip shows or hides country names, and the
 choice is remembered. Names use the app's font. When the globe stops moving,
@@ -176,8 +182,8 @@ always gets its name, so more names appear as you zoom in.
 - The status shows **"Downloading offline data… (n/N)"** until the worker is
   active, controls the page, and every critical asset is in Cache Storage. Only
   then does it show **"Ready for offline use"**. On the globe this is a small dot
-  in the top bar (pulsing cyan with a progress ring while downloading, green when
-  ready, amber with no connection); tap it for the full text. Settings spells it
+  in the top bar (pulsing brass with a progress ring while downloading, jade when
+  ready, ochre with no connection); tap it for the full text. Settings spells it
   out. Errors (with **Retry**) and the update prompt always appear in full.
 - An interrupted download shows an error with **Retry**. Your records are unaffected.
 - `navigateFallback` serves `index.html` for direct routes offline.
@@ -308,10 +314,28 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
 | Freedom House | *Freedom in the World 2025* ("2025 edition · assesses 2024") | Parsed only from each 2025 report's own `scorecard fiw 2025` block, never from the current-edition sidebar widget on the same page. Negative component scores are preserved. Palestine shows West Bank and Gaza Strip separately. Vatican City: "Not assessed". |
 | Religion | Pew Research Center, 2020 estimates | "Majority religion" only above 50%; otherwise "Largest religious groups · no religious majority". The 12 destinations under 100,000 people that Pew does not cover show "Not available" (see report). |
 
+## First run and the country sheet
+
+- **First run:** until you mark a country, the bottom of the globe asks *"Where have
+  you been?"* with **Find a country** (focuses search) and **Paste your list**
+  (opens the paste panel on Countries), plus *"Your map stays on this device."*
+  It retires for good after your first country (un-marking it later doesn't bring
+  it back) or when you close it. The progress chip and legend appear once it's gone.
+- **Country sheet:** a compact header (flag, name, region, then *"123.1 million
+  people · Visited"*), one clear main button (**Mark as visited**, which becomes a
+  quieter **Visited**) and a secondary **Want to visit** / **Want to return**.
+  Marking shows *"Japan added · 10 of 197"* with **Undo**.
+- **Three tabs:** **Overview** (capital and UN status as rows, then population, GDP,
+  PPP, Freedom House and religion, each with its source), **Explore** (a **Sights** /
+  **Heritage** switch) and **Flights**. The view is in the URL (`tab=overview`,
+  `sights`, `heritage`, `flights`); older `tab=attractions` and `tab=history` links
+  open Sights and Heritage.
+
 ## Attractions: sources and ranking method
 
-Every destination has two lists, bundled offline: **Top tourist attractions** and
-**Top historical & religious sites**. The second has All / Historical / Religious
+Every destination has two lists, bundled offline, shown under **Explore**:
+**Sights** (top tourist attractions) and **Heritage** (top historical & religious
+sites). The second has All / Historical / Religious
 filters, and a site can be both. Each list shows up to 10 entries (five at first,
 then **Show all**), with one canonical record per place.
 
@@ -367,8 +391,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **136 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore, pasted-list parsing, share codes, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **139 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore, pasted-list parsing, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -379,12 +403,13 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **38 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **43 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
-offline status dot, the open-source notice and the share image. If your
+offline status dot, the open-source notice, the share image, the first-run intro,
+the three-tab country sheet, old tab links and the ivory reading surfaces. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

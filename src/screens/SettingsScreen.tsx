@@ -110,7 +110,6 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
   return (
     <div className="screen settings">
       <header className="screen-head">
-        <p className="eyebrow">Preferences &amp; data</p>
         <h1>Settings</h1>
       </header>
       {storageError && <p className="banner err" role="alert">{storageError}</p>}

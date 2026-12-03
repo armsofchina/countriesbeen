@@ -37,10 +37,8 @@ export function Overview({ id }: { id: string }) {
   return (
     <div className="overview">
       <dl className="facts">
-        <div><dt>Status</dt><dd>{STATUS_TEXT[d.status]}</dd></div>
         <div><dt>Capital</dt><dd>{d.capital ?? 'Not available'}</dd></div>
-        <div><dt>Region</dt><dd>{[d.subregion, d.region].filter(Boolean).join(' · ') || 'Not available'}</dd></div>
-        <div><dt>Codes</dt><dd>{d.iso2} / {d.iso3}{d.isoOfficial ? '' : ' (user-assigned, not official ISO)'}</dd></div>
+        <div><dt>UN status</dt><dd>{STATUS_TEXT[d.status]}</dd></div>
       </dl>
 
       <section aria-labelledby="pop-h">
@@ -55,7 +53,7 @@ export function Overview({ id }: { id: string }) {
       </section>
 
       <section aria-labelledby="gdp-h">
-        <h3 id="gdp-h">GDP per capita <span className="muted small">(nominal, current US$)</span></h3>
+        <h3 id="gdp-h">GDP per capita <span className="muted small">nominal, current US$</span></h3>
         {s?.gdp ? (
           <>
             <p className="stat">{fmtMoney(s.gdp.v, 'USD')} <span className="muted small">{s.gdp.y}</span></p>
@@ -69,7 +67,7 @@ export function Overview({ id }: { id: string }) {
       </section>
 
       <section aria-labelledby="ppp-h">
-        <h3 id="ppp-h">GDP per capita, PPP <span className="muted small">(purchasing-power parity, current international $)</span></h3>
+        <h3 id="ppp-h">GDP per capita, PPP <span className="muted small">purchasing-power parity, current international $</span></h3>
         {s?.ppp ? (
           <>
             <p className="stat">{fmtIntlDollars(s.ppp.v)} <span className="muted small">{s.ppp.y}</span></p>

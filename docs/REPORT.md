@@ -66,7 +66,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 136 passing.** `npm test`
+**Unit (Vitest): 139 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -110,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 38 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 43 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -162,6 +162,16 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     connection, and Settings still shows "Ready for offline use" in full.
 25. Settings ends with the free and open-source notice: the MIT License link, "View
     the code on GitHub" and "Fork and remix" open the public repository in a new tab.
+26. First run shows "Where have you been?" with no progress chip; **Find a country**
+    focuses search, **Paste your list** opens the paste panel, and after the first
+    country is marked (and even un-marked) the intro does not return after reload.
+27. The intro can be closed for good without marking anything.
+28. The country sheet has one main action (**Mark as visited** → **Visited**, with
+    aria-pressed), three tabs (Overview, Explore, Flights), no ISO-codes card, and
+    Explore remembers Sights or Heritage; the view is reflected in the URL.
+29. Old `tab=history` and `tab=attractions` links open Explore on Heritage and Sights.
+30. The sheet and reading screens are ivory (#F5F1E8) with dark ink text (#1D262B),
+    and Overview values are 16 px.
 
 ## 5. Device-testing limitations
 

@@ -6,11 +6,12 @@ import { buildSearchIndex, searchDestinations } from '../lib/search';
 
 const INDEX = buildSearchIndex(DESTINATIONS);
 
-export function SearchBox({ onPick, placeholder = 'Search 197 countries' }: { onPick: (id: string) => void; placeholder?: string }) {
+export function SearchBox({ onPick, placeholder = 'Search 197 countries', inputId }: { onPick: (id: string) => void; placeholder?: string; inputId?: string }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
+  const fieldId = inputId ?? `${listId}-input`;
   const hits = useMemo(() => searchDestinations(INDEX, q, 8), [q]);
 
   const pick = (id: string) => {
@@ -22,7 +23,7 @@ export function SearchBox({ onPick, placeholder = 'Search 197 countries' }: { on
 
   return (
     <div className="searchbox">
-      <label className="sr-only" htmlFor={`${listId}-input`}>Search countries</label>
+      <label className="sr-only" htmlFor={fieldId}>Search countries</label>
       <IconSearch className="search-ic" size={18} />
       {q && (
         <button type="button" className="search-clear" aria-label="Clear search" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); setOpen(false); }}>
@@ -30,7 +31,7 @@ export function SearchBox({ onPick, placeholder = 'Search 197 countries' }: { on
         </button>
       )}
       <input
-        id={`${listId}-input`}
+        id={fieldId}
         type="search"
         role="combobox"
         aria-expanded={open && hits.length > 0}

@@ -1,5 +1,12 @@
 export const fmtInt = (n: number) => new Intl.NumberFormat('en', { maximumFractionDigits: 0 }).format(n);
 export const fmtCompact = (n: number) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+/** Plain-language population for headers: "123.1 million people", "1.46 billion people", "398,000 people". */
+export function fmtPeople(n: number): string {
+  const trim = (v: number, digits: number) => v.toFixed(digits).replace(/\.?0+$/, '');
+  if (n >= 1e9) return `${trim(n / 1e9, 2)} billion people`;
+  if (n >= 1e6) return `${trim(n / 1e6, 1)} million people`;
+  return `${fmtInt(Math.round(n / 1000) * 1000 || n)} people`;
+}
 export const fmtPct = (n: number, digits = 1) => `${n.toFixed(digits)}%`;
 
 export function fmtMoney(v: number | null | undefined, currency: string): string {

@@ -172,13 +172,13 @@ test.describe('offline', () => {
     await page.getByRole('button', { name: /^Bhutan/ }).click();
     await expect(page.getByText(/Population rank: \d+ of 197 destinations · 2025/)).toBeVisible();
     await expect(page.getByText('2025 edition · assesses 2024')).toBeVisible();
-    await page.getByRole('tab', { name: 'Top attractions' }).click();
+    await page.getByRole('tab', { name: 'Explore' }).click();
     await expect(page.locator('.places li, .gap').first()).toBeVisible();
-    await page.getByRole('tab', { name: 'History & religion' }).click();
+    await page.getByRole('radio', { name: 'Heritage' }).click();
     await expect(page.getByRole('radio', { name: 'Religious' })).toBeVisible();
     await page.getByRole('tab', { name: 'Overview' }).click();
-    await page.locator('.panel').getByRole('button', { name: 'Visited', exact: true }).click();
-    await expect(page.getByText('Bhutan marked as visited')).toBeVisible();
+    await page.locator('.panel').getByRole('button', { name: 'Mark as visited' }).click();
+    await expect(page.getByText('Bhutan added · 1 of 197')).toBeVisible();
     await page.reload();
     await page.goto('/countries?country=btn');
     await expect(page.locator('.panel').getByRole('button', { name: 'Visited', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -410,7 +410,7 @@ test.describe('paste a list', () => {
 
   test('overview shows nominal and PPP GDP per capita separately', async ({ page }) => {
     await page.goto('/countries?country=ind');
-    await expect(page.getByRole('heading', { name: /GDP per capita \(nominal/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^GDP per capita\s*nominal/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /GDP per capita, PPP/ })).toBeVisible();
     await expect(page.locator('section[aria-labelledby="ppp-h"] .stat')).toContainText('Int$');
   });
@@ -469,6 +469,89 @@ test.describe('sharing', () => {
     await expect(page.getByText(/newer version of the app/)).toBeVisible();
     await page.goto('/shared');
     await expect(page.getByText(/has no map in it/)).toBeVisible();
+  });
+});
+
+test.describe('first run and the country sheet', () => {
+  test('first run asks where you have been, offers search and paste, and retires after the first country', async ({ page }) => {
+    await openGlobe(page);
+    const intro = page.getByRole('region', { name: 'Where have you been?' });
+    await expect(intro).toBeVisible();
+    await expect(intro).toContainText('Your map stays on this device.');
+    // The progress chip waits until there is progress to show.
+    await expect(page.locator('.summary')).toHaveCount(0);
+    await intro.getByRole('button', { name: 'Find a country' }).click();
+    await expect(page.getByRole('combobox', { name: 'Search countries' })).toBeFocused();
+    await intro.getByRole('button', { name: 'Paste your list' }).click();
+    await expect(page).toHaveURL(/\/countries$/);
+    await expect(page.getByLabel('Paste countries you have visited')).toBeVisible();
+    await page.getByRole('link', { name: 'Globe' }).click();
+    await searchCountry(page, 'Peru');
+    await page.locator('.panel').getByRole('button', { name: 'Mark as visited' }).click();
+    await expect(page.getByText('Peru added · 1 of 197')).toBeVisible();
+    await page.locator('.panel').getByRole('button', { name: 'Visited', exact: true }).click();
+    await page.getByRole('button', { name: 'Close details' }).click();
+    // Un-marking the only country does not bring the intro back.
+    await expect(intro).toHaveCount(0);
+    await page.reload();
+    await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker);
+    await expect(page.locator('.summary')).toContainText('0/197');
+    await expect(intro).toHaveCount(0);
+  });
+
+  test('the intro can be dismissed for good without marking anything', async ({ page }) => {
+    await openGlobe(page);
+    await page.getByRole('button', { name: 'Hide the introduction' }).click();
+    await expect(page.getByRole('region', { name: 'Where have you been?' })).toHaveCount(0);
+    await page.reload();
+    await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker);
+    await expect(page.locator('.summary')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Where have you been?' })).toHaveCount(0);
+  });
+
+  test('country sheet: one main action, three tabs, Explore holds Sights and Heritage', async ({ page }) => {
+    await page.goto('/countries?country=jpn');
+    const panel = page.locator('.panel');
+    await expect(panel.getByRole('heading', { name: 'Japan' })).toBeVisible();
+    await expect(panel.locator('.panel-meta')).toContainText(/\d+(\.\d)? million people\s*·\s*Not visited/);
+    await expect(panel.getByRole('tab')).toHaveText(['Overview', 'Explore', 'Flights']);
+    // Codes card is gone; key facts read as rows.
+    await expect(panel.getByText('Codes')).toHaveCount(0);
+    await expect(panel.locator('.facts')).toContainText('Capital');
+    const main = panel.getByRole('button', { name: 'Mark as visited' });
+    await expect(main).toHaveAttribute('aria-pressed', 'false');
+    await main.click();
+    await expect(panel.getByRole('button', { name: 'Visited', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.getByRole('button', { name: 'Want to return' })).toBeVisible();
+    await expect(panel.locator('.panel-status')).toHaveText('Visited');
+    await panel.getByRole('tab', { name: 'Explore' }).click();
+    await expect(panel.getByRole('radio', { name: 'Sights' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page).toHaveURL(/tab=sights/);
+    await panel.getByRole('radio', { name: 'Heritage' }).click();
+    await expect(page).toHaveURL(/tab=heritage/);
+    await panel.getByRole('tab', { name: 'Overview' }).click();
+    await panel.getByRole('tab', { name: 'Explore' }).click();
+    // Explore reopens where you left it.
+    await expect(panel.getByRole('radio', { name: 'Heritage' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('old links to the attractions and history tabs still open the right view', async ({ page }) => {
+    await page.goto('/countries?country=ita&tab=history');
+    await expect(page.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('radio', { name: 'Heritage' })).toHaveAttribute('aria-checked', 'true');
+    await page.goto('/countries?country=ita&tab=attractions');
+    await expect(page.getByRole('radio', { name: 'Sights' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('reading surfaces are ivory with dark 16px body text', async ({ page }) => {
+    await page.goto('/countries?country=jpn');
+    const look = (sel: string) => page.locator(sel).first().evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { bg: cs.backgroundColor, color: cs.color, size: cs.fontSize };
+    });
+    expect(await look('.panel')).toMatchObject({ bg: 'rgb(245, 241, 232)', color: 'rgb(29, 38, 43)' });
+    expect((await look('.facts dd')).size).toBe('16px');
+    expect(await look('.screen-wrap')).toMatchObject({ bg: 'rgb(245, 241, 232)' });
   });
 });
 

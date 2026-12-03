@@ -106,7 +106,7 @@ export function Legend({ showDisputed }: { showDisputed: boolean }) {
           <li><i style={{ background: TRACK.visited }} /> Visited</li>
           <li><i style={{ background: TRACK.want }} /> Want to visit</li>
           <li><i style={{ background: TRACK.visited, boxShadow: `0 0 0 2.5px ${TRACK.want}` }} /> Visited · want to return</li>
-          <li><i style={{ background: TRACK.selected }} /> Selected</li>
+          <li><i className="sel" /> Selected</li>
           <li><i style={{ background: TRACK.territory }} /> Territory (not one of the 197)</li>
           {showDisputed && <li><i className="dash" style={{ borderColor: TRACK.disputed }} /> Disputed area boundary</li>}
           <li><i className="dot" /> Small country marker — tap to select</li>

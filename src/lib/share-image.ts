@@ -15,14 +15,14 @@ export const SHARE_IMAGE_SIZE = { width: 1080, height: 1350 } as const;
 export { regionBreakdown, type RegionCount } from './regions';
 
 const C = {
-  visited: '#2ed492',
-  want: '#ffb547',
-  land: '#3d4a5e',
-  territory: '#283244',
-  stroke: '#081222',
-  text: '#eef3fb',
-  muted: '#8f9db2',
-  accent: '#6ee7ff',
+  visited: '#69BFA0',
+  want: '#E3B66D',
+  land: '#4F5E6E',
+  territory: '#38434E',
+  stroke: '#0B1118',
+  text: '#F5F1E8',
+  muted: '#A9B3BD',
+  accent: '#C8A86B',
 };
 const SERIF = '"Instrument Serif", Georgia, serif';
 const SANS = '"Inter Variable", Inter, system-ui, sans-serif';
@@ -35,7 +35,7 @@ function stars(ctx: CanvasRenderingContext2D, w: number, h: number) {
     const x = rnd() * w;
     const y = rnd() * h;
     const r = rnd() * 1.3 + 0.2;
-    ctx.fillStyle = `rgba(220, 235, 255, ${0.15 + rnd() * 0.5})`;
+    ctx.fillStyle = `rgba(245, 241, 232, ${0.1 + rnd() * 0.3})`;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -89,16 +89,11 @@ export async function renderShareImage(input: ShareImageInput): Promise<Blob> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('This browser cannot create images.');
 
-  // Background: deep space with a soft glow.
+  // Background: midnight with a faint ocean-blue lift at the top.
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0b1a33');
-  bg.addColorStop(1, '#040912');
+  bg.addColorStop(0, '#12202D');
+  bg.addColorStop(1, '#0B1118');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.78, H * 0.08, 0, W * 0.78, H * 0.08, W * 0.8);
-  glow.addColorStop(0, 'rgba(70, 120, 220, 0.35)');
-  glow.addColorStop(1, 'rgba(70, 120, 220, 0)');
-  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
   stars(ctx, W, H);
 
@@ -128,14 +123,11 @@ export async function renderShareImage(input: ShareImageInput): Promise<Blob> {
   // Progress bar
   const barY = 395;
   const barW = W - pad * 2;
-  ctx.fillStyle = 'rgba(148, 170, 205, 0.18)';
+  ctx.fillStyle = 'rgba(245, 241, 232, 0.14)';
   roundRect(ctx, pad, barY, barW, 14, 7);
   ctx.fill();
   if (pct > 0) {
-    const fill = ctx.createLinearGradient(pad, 0, pad + barW, 0);
-    fill.addColorStop(0, '#45e2a4');
-    fill.addColorStop(1, '#22c283');
-    ctx.fillStyle = fill;
+    ctx.fillStyle = C.visited;
     roundRect(ctx, pad, barY, Math.max(14, (barW * pct) / 100), 14, 7);
     ctx.fill();
   }
@@ -179,7 +171,7 @@ export async function renderShareImage(input: ShareImageInput): Promise<Blob> {
     ctx.fillStyle = isV ? C.visited : C.want;
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#04101e';
+    ctx.strokeStyle = C.stroke;
     ctx.stroke();
   }
 
@@ -205,7 +197,7 @@ export async function renderShareImage(input: ShareImageInput): Promise<Blob> {
   });
 
   // Footer
-  ctx.strokeStyle = 'rgba(148, 170, 205, 0.18)';
+  ctx.strokeStyle = 'rgba(245, 241, 232, 0.14)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(pad, 1225);

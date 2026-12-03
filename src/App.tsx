@@ -3,9 +3,10 @@ import { NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } fro
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import { DEST_BY_ID, GEO_META, loadGeometry } from './data/reference';
-import { updatePref, useStore } from './state/store';
+import { summarize, updatePref, useStore } from './state/store';
 import { useIsDesktop, useReducedMotion } from './lib/hooks';
-import { CountryPanel, type Tab } from './components/CountryPanel';
+import { CountryPanel, LEGACY_TABS, TAB_VALUES, type Tab } from './components/CountryPanel';
+import { FirstRun } from './components/FirstRun';
 import { SearchBox } from './components/SearchBox';
 import { Legend, SummaryBar } from './components/Summary';
 import { LabelToggle } from './components/LabelToggle';
@@ -32,8 +33,6 @@ function webglAvailable(): boolean {
   }
 }
 
-const TABS: Tab[] = ['overview', 'attractions', 'history', 'flights'];
-
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -45,6 +44,7 @@ export default function App() {
   const showLabels = useStore((s) => s.prefs.ui.showLabels);
   const toggleLabels = useCallback(() => updatePref('ui', (ui) => ({ ...ui, showLabels: !ui.showLabels })), []);
   const ready = useStore((s) => s.ready);
+  const introDone = useStore((s) => !!s.prefs.flags.introDone);
   const [features, setFeatures] = useState<CountryFeature[] | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(() => (webglAvailable() ? null : 'WebGL is not available on this device or browser.'));
@@ -56,8 +56,8 @@ export default function App() {
 
   const selectedRaw = params.get('country');
   const selectedId = selectedRaw && DEST_BY_ID.has(selectedRaw) ? selectedRaw : null;
-  const tabRaw = params.get('tab') as Tab | null;
-  const tab: Tab = tabRaw && TABS.includes(tabRaw) ? tabRaw : 'overview';
+  const tabRaw = params.get('tab');
+  const tab: Tab = tabRaw ? (TAB_VALUES as string[]).includes(tabRaw) ? tabRaw as Tab : LEGACY_TABS[tabRaw] ?? 'overview' : 'overview';
   const onGlobe = location.pathname === '/';
 
   // A deep link such as /?country=jpn is an explicit selection: frame it once.
@@ -104,6 +104,17 @@ export default function App() {
     setParams(next, { replace: true });
   };
 
+  // First run: nothing marked yet. Once anything is marked the intro is retired for good,
+  // so un-marking a single country later never brings it back.
+  const sum = summarize(travel);
+  const anyMarked = sum.visited + sum.want > 0;
+  useEffect(() => {
+    if (ready && anyMarked && !introDone) updatePref('flags', (f) => ({ ...f, introDone: true }));
+  }, [ready, anyMarked, introDone]);
+  const showIntro = ready && !anyMarked && !introDone;
+  const dismissIntro = useCallback(() => updatePref('flags', (f) => ({ ...f, introDone: true })), []);
+  const findCountry = useCallback(() => document.getElementById('globe-search')?.focus(), []);
+
   const territoryInfo = territory ? GEO_META.territories[territory] : null;
   const panelOpen = !!selectedId;
 
@@ -133,7 +144,7 @@ export default function App() {
   }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, showLabels, select]);
 
   return (
-    <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}`}>
+    <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}${showIntro ? ' first-run-on' : ''}`}>
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="layout">
         <main id="main" className="main">
@@ -146,16 +157,20 @@ export default function App() {
                 </div>
                 <OfflineBadge />
               </header>
-              <SearchBox onPick={(id) => select(id, { focus: true })} />
+              <SearchBox inputId="globe-search" onPick={(id) => select(id, { focus: true })} />
               <div className="summary-row">
-                <SummaryBar />
+                {!showIntro && <SummaryBar />}
                 {features && !fallback && !geoError && <LabelToggle on={showLabels} onToggle={toggleLabels} />}
               </div>
             </div>
             {stage}
-            <div className="globe-bottom">
-              <Legend showDisputed={showDisputed} />
-            </div>
+            {showIntro ? (
+              <FirstRun onFind={findCountry} onPaste={() => navigate('/countries', { state: { paste: true } })} onDismiss={dismissIntro} />
+            ) : (
+              <div className="globe-bottom">
+                <Legend showDisputed={showDisputed} />
+              </div>
+            )}
             {territoryInfo && (
               <div className="territory-card" role="dialog" aria-label={territoryInfo.name}>
                 <b>{territoryInfo.name}</b>
