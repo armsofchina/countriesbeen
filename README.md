@@ -8,9 +8,9 @@ comparison when a flight provider key is configured.
 - **React 19 + TypeScript + Vite 8**. The 3D globe is WebGL via **three.js / react-globe.gl**.
 - **PWA**: `vite-plugin-pwa` + Workbox precaching. Travel records live in **IndexedDB**.
 - **Design ("Midnight Atlas")**: Instrument Serif for headlines and Inter Variable
-  for the interface. The globe and navigation sit on a midnight shell; anything you
-  read (the country sheet, Countries, Settings, About, dialogs) is warm ivory with
-  dark text. The globe has a matte ocean, jade for visited and ochre for the wish
+  for the interface. The globe, navigation and the Countries, Settings and About
+  screens share one midnight background, so switching tabs never flashes. The
+  country sheet and dialogs that slide up over them are warm ivory with dark text. The globe has a matte ocean, jade for visited and ochre for the wish
   list, and the selected country keeps its colour with a brass outline. Body text
   is 16 px, buttons have 12 px corners, focus rings are brass, and there are no
   glows.
@@ -409,7 +409,8 @@ reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
-the three-tab country sheet, old tab links and the ivory reading surfaces. If your
+the three-tab country sheet, old tab links, the ivory sheet and the midnight tab
+screens. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

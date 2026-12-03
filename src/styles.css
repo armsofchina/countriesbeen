@@ -1,8 +1,9 @@
 /* ==========================================================================
    Country Tracker — Midnight Atlas
    Type: Instrument Serif (display) + Inter Variable (UI), self-hosted.
-   Two surfaces: a midnight shell for the globe and navigation, and warm
-   ivory for anything you read (sheets, lists, settings, dialogs).
+   Two surfaces: midnight for the globe, navigation and the tab screens
+   (Countries, Settings, About), so moving between tabs never flashes; warm
+   ivory for the country sheet and dialogs that sit on top.
    Shape: buttons 12px, cards 20px, sheets 28px; pills only for filters,
    statuses and tags. Shadows only on sheets, menus, dialogs and toasts.
    ========================================================================== */
@@ -43,8 +44,8 @@
   color-scheme: dark;
 }
 
-/* Ivory surface: sheets and reading screens, dark text */
-.ivory, .screen-wrap, .modal {
+/* Ivory surface: the country sheet and dialogs, dark text */
+.ivory, .modal {
   --bg: #F5F1E8;
   --bg-2: #EFE9DC;
   --surface: #FBF9F4;
@@ -195,7 +196,11 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .app { height: 100%; display: flex; flex-direction: column; }
 .layout { flex: 1; display: flex; min-height: 0; position: relative; }
 .main { flex: 1; position: relative; min-width: 0; display: flex; flex-direction: column; }
-.screen-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px); }
+.screen-wrap {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px);
+  /* The globe's midnight (same as the navigation bar), so switching tabs doesn't flash. */
+  background: var(--bg);
+}
 .screen { max-width: 760px; margin: 0 auto; padding: calc(28px + var(--safe-t)) calc(20px + var(--safe-r)) 18px calc(20px + var(--safe-l)); }
 .screen-head { margin: 0 0 18px; }
 .screen section { background: var(--surface-solid); border: 1px solid var(--hairline); border-radius: var(--r); padding: 18px 20px; margin: 0 0 14px; }
@@ -330,7 +335,8 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.8125rem; font-weight: 500;
   background: var(--chrome); border: 1px solid var(--chrome-line); color: var(--text-2);
 }
-.ivory .pill, .screen-wrap .pill { background: var(--surface-solid); border-color: var(--hairline); }
+.ivory .pill { background: var(--surface-solid); border-color: var(--hairline); }
+.screen-wrap .pill { background: var(--fill-1); border-color: var(--hairline); }
 .pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .pill.ok::before { background: var(--ok); }
 .pill.warn { color: var(--warn); }
@@ -700,7 +706,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 }
 
 .shared-globe {
-  position: relative; height: min(58vh, 520px); min-height: 320px; margin: 0 0 14px; border-radius: var(--r); overflow: hidden; color: var(--text);
+  position: relative; height: min(58vh, 520px); min-height: 320px; margin: 0 0 14px; border-radius: var(--r); overflow: hidden; color: var(--text); border: 1px solid var(--hairline);
   background:
     radial-gradient(1px 1px at 18% 22%, rgba(245, 241, 232, 0.35), transparent 60%),
     radial-gradient(1px 1px at 78% 30%, rgba(245, 241, 232, 0.25), transparent 60%),

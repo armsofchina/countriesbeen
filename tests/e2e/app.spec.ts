@@ -543,7 +543,7 @@ test.describe('first run and the country sheet', () => {
     await expect(page.getByRole('radio', { name: 'Sights' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('reading surfaces are ivory with dark 16px body text', async ({ page }) => {
+  test('the country sheet is ivory with dark 16px text; tab screens share the globe\'s midnight', async ({ page }) => {
     await page.goto('/countries?country=jpn');
     const look = (sel: string) => page.locator(sel).first().evaluate((el) => {
       const cs = getComputedStyle(el);
@@ -551,7 +551,11 @@ test.describe('first run and the country sheet', () => {
     });
     expect(await look('.panel')).toMatchObject({ bg: 'rgb(245, 241, 232)', color: 'rgb(29, 38, 43)' });
     expect((await look('.facts dd')).size).toBe('16px');
-    expect(await look('.screen-wrap')).toMatchObject({ bg: 'rgb(245, 241, 232)' });
+    // Countries and Settings use the globe's midnight so switching tabs doesn't flash.
+    expect(await look('.screen-wrap')).toMatchObject({ bg: 'rgb(11, 17, 24)', color: 'rgb(245, 241, 232)' });
+    await page.goto('/settings');
+    expect(await look('.screen-wrap')).toMatchObject({ bg: 'rgb(11, 17, 24)' });
+    expect((await look('.bottom-nav')).bg).toBe('rgb(11, 17, 24)');
   });
 });
 

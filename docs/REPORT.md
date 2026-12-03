@@ -170,8 +170,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     aria-pressed), three tabs (Overview, Explore, Flights), no ISO-codes card, and
     Explore remembers Sights or Heritage; the view is reflected in the URL.
 29. Old `tab=history` and `tab=attractions` links open Explore on Heritage and Sights.
-30. The sheet and reading screens are ivory (#F5F1E8) with dark ink text (#1D262B),
-    and Overview values are 16 px.
+30. The country sheet is ivory (#F5F1E8) with dark ink text (#1D262B) and 16 px
+    Overview values; Countries and Settings use the same midnight (#0B1118) as the
+    globe's navigation bar.
 
 ## 5. Device-testing limitations
 
