@@ -16,7 +16,9 @@ import { AboutScreen } from './screens/AboutScreen';
 import FlatMap from './components/FlatMap';
 import type { CountryFeature, FocusRequest } from './components/GlobeView';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { IconGlobe, IconList, IconSliders } from './components/Icons';
+import { IconGlobe, IconList, IconShare, IconSliders } from './components/Icons';
+import { ShareDialog } from './components/ShareDialog';
+import { SharedScreen } from './screens/SharedScreen';
 
 const GlobeView = lazy(() => import('./components/GlobeView'));
 
@@ -46,6 +48,8 @@ export default function App() {
   const [focus, setFocus] = useState<FocusRequest | null>(null);
   const [expanded, setExpanded] = useState(() => location.pathname !== '/');
   const [territory, setTerritory] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [webgl] = useState(webglAvailable);
 
   const selectedRaw = params.get('country');
   const selectedId = selectedRaw && DEST_BY_ID.has(selectedRaw) ? selectedRaw : null;
@@ -139,7 +143,10 @@ export default function App() {
                 <OfflineBadge />
               </header>
               <SearchBox onPick={(id) => select(id, { focus: true })} />
-              <SummaryBar />
+              <div className="summary-row">
+                <SummaryBar />
+                <button type="button" className="share-pill" onClick={() => setShareOpen(true)} aria-label="Share your map"><IconShare size={18} /><span>Share</span></button>
+              </div>
             </div>
             {stage}
             <div className="globe-bottom">
@@ -160,8 +167,9 @@ export default function App() {
           {!onGlobe && (
             <div className="screen-wrap">
               <Routes>
-                <Route path="/countries" element={<CountriesScreen onOpen={(id) => select(id)} />} />
-                <Route path="/settings" element={<SettingsScreen />} />
+                <Route path="/countries" element={<CountriesScreen onOpen={(id) => select(id)} onShare={() => setShareOpen(true)} />} />
+                <Route path="/settings" element={<SettingsScreen onShare={() => setShareOpen(true)} />} />
+                <Route path="/shared" element={<SharedScreen features={features} reducedMotion={reducedMotion} showDisputed={showDisputed} webgl={webgl} />} />
                 <Route path="/about" element={<AboutScreen />} />
                 <Route path="*" element={<div className="screen"><h1>Page not found</h1><p><NavLink to="/">Back to the globe</NavLink></p></div>} />
               </Routes>
@@ -186,6 +194,7 @@ export default function App() {
         <NavLink to="/countries" className={({ isActive }) => (isActive ? 'on' : '')}><IconList size={22} />Countries</NavLink>
         <NavLink to="/settings" className={({ isActive }) => (isActive || location.pathname === '/about' ? 'on' : '')}><IconSliders size={22} />Settings</NavLink>
       </nav>
+      {shareOpen && <ShareDialog onClose={() => setShareOpen(false)} />}
       <Toasts />
     </div>
   );

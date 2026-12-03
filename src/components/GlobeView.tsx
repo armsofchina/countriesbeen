@@ -35,6 +35,10 @@ interface Props {
   onSelect: (id: string) => void;
   onTerritory: (gid: string) => void;
   onFailure: (reason: string) => void;
+  /** Vertical space taken by overlays when sizing the home view (defaults suit the full-screen globe). */
+  reservedHeight?: number;
+  /** Only the main globe exposes the test/diagnostic hook. */
+  exposeTestHook?: boolean;
 }
 
 interface MarkerDatum {
@@ -52,7 +56,7 @@ function escapeHtml(s: string): string {
 }
 
 export default function GlobeView(props: Props) {
-  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure } = props;
+  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true } = props;
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -109,7 +113,7 @@ export default function GlobeView(props: Props) {
       e.preventDefault();
       onFailure('The 3D view lost its graphics context.');
     });
-    const home = homePov(sizeRef.current.w, sizeRef.current.h);
+    const home = homePov(sizeRef.current.w, sizeRef.current.h, reservedHeight);
     g.pointOfView(home, 0);
     altRef.current = home.altitude;
     setAltitude(home.altitude);
@@ -123,7 +127,7 @@ export default function GlobeView(props: Props) {
       if (meta) g.pointOfView(focusPov(meta.focus, meta.radius, { width: sizeRef.current.w, height: sizeRef.current.h, sheetFraction: pending.sheetFraction }), reducedMotion ? 0 : 900);
     }
     // Test/diagnostic hook: lets automated tests confirm the camera is stationary.
-    (window as unknown as { __countryTracker?: object }).__countryTracker = {
+    if (exposeTestHook) (window as unknown as { __countryTracker?: object }).__countryTracker = {
       pointOfView: () => g.pointOfView(),
       screenCoords: (lat: number, lng: number) => g.getScreenCoords(lat, lng),
     };
@@ -163,7 +167,7 @@ export default function GlobeView(props: Props) {
     const pov = g.pointOfView();
     g.pointOfView({ ...pov, altitude: clamp(pov.altitude * factor, MIN_ALTITUDE, MAX_ALTITUDE) }, reducedMotion ? 0 : 250);
   };
-  const reset = () => globeRef.current?.pointOfView(homePov(sizeRef.current.w, sizeRef.current.h), reducedMotion ? 0 : 600);
+  const reset = () => globeRef.current?.pointOfView(homePov(sizeRef.current.w, sizeRef.current.h, reservedHeight), reducedMotion ? 0 : 600);
 
   // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
   const capColor = useCallback((f: object) => {

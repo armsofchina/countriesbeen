@@ -46,6 +46,15 @@ export const IconPlane = (p: P) => (
 export const IconClipboard = (p: P) => (
   <Svg {...p}><rect x="6" y="4" width="12" height="17" rx="2" /><path d="M9 4h6v3H9z" /></Svg>
 );
+export const IconShare = (p: P) => (
+  <Svg {...p}><path d="M12 15V3.5" /><path d="m7.5 8 4.5-4.5L16.5 8" /><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6" /></Svg>
+);
+export const IconLink = (p: P) => (
+  <Svg {...p}><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></Svg>
+);
+export const IconLock = (p: P) => (
+  <Svg {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Svg>
+);
 export const IconChevron = (p: P) => <Svg {...p}><path d="m9 6 6 6-6 6" /></Svg>;
 
 /** Flag emoji from an ISO 3166-1 alpha-2 code (renders as letters where flags are unsupported). */

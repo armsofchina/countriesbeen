@@ -13,6 +13,7 @@ import { checkForUpdate, getStorageInfo, requestPersistence, type StorageInfo } 
 import { isStandalone, platform, promptInstall, useInstallState } from '../pwa/install';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { PasteVisited } from '../components/PasteVisited';
+import { IconShare } from '../components/Icons';
 import { AirportPicker } from '../components/flights/AirportPicker';
 import { ALLIANCE_LABELS, CABIN_LABELS, CURRENCIES, STOPS_LABELS, type Alliance, type Cabin, type MaxStops } from '../shared/flights';
 import type { Airport } from '../data/types';
@@ -24,7 +25,7 @@ function mb(n: number | null) {
   return n == null ? 'unknown' : `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ onShare }: { onShare: () => void }) {
   const prefs = useStore((s) => s.prefs);
   const travel = useStore((s) => s.travel);
   const storageError = useStore((s) => s.storageError);
@@ -121,6 +122,12 @@ export function SettingsScreen() {
           <button type="button" className="secondary" onClick={() => void checkForUpdate().then(() => showToast('Checked for updates'))}>Check for updates</button>
         </div>
         <p className="small muted">App {__APP_VERSION__} · built {fmtDateTime(__BUILD_TIME__)}</p>
+      </section>
+
+      <section>
+        <h2>Share your map</h2>
+        <p className="small">Create a public link to your visited countries. It contains only the list of countries, nothing about you, and everyone with exactly the same countries gets the same link.</p>
+        <button type="button" className="primary" onClick={onShare}><IconShare size={18} /> Share my map</button>
       </section>
 
       <section>

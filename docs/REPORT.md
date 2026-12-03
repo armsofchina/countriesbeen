@@ -66,7 +66,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 124 passing.** `npm test`
+**Unit (Vitest): 134 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -82,6 +82,10 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   Scotland and Wales counted once as the UK; typo and partial-name suggestions;
   ambiguous "Congo"/"Korea"; territories; unrecognised entries; batch mark and
   one-step undo with persistence.
+- Share codes: the frozen v1 order matches the 197 core destinations; round
+  trip; canonical (order and duplicates don't matter); no IDs or names in the code;
+  empty and complete maps; optional wish list; malformed, non-canonical and
+  future-version codes rejected; the country set lives only in the URL fragment.
 - GDP PPP: a separate indicator in international dollars (US PPP equals US
   nominal); World Bank first, IMF fallback; unavailable values left empty.
 - Search and list: aliases (USA, UK, Turkey/Türkiye, Czech Republic, Burma, …),
@@ -106,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 29 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 32 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -139,6 +143,11 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     an unknown name) shows the review. Confirming marks 7 countries, and Undo
     reverts all 7.
 17. The Overview shows nominal and PPP GDP per capita as separate figures.
+18. Two separate browser profiles that mark the same countries in different orders
+    get the identical share link, with the data only in the `#` fragment.
+19. Opening a shared link shows the map, compares with the viewer's map locally,
+    and copies missing countries into it. Invalid and future-version links explain
+    the problem.
 
 ## 5. Device-testing limitations
 

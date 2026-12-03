@@ -33,10 +33,10 @@ export function focusPov(focus: [number, number], radiusDeg: number, view: ViewI
  * Home view sized so the whole globe floats inside the free area of the screen
  * (between the top bar and the legend/navigation), on phones and desktops alike.
  */
-export function homePov(width: number, height: number): { lat: number; lng: number; altitude: number } {
+export function homePov(width: number, height: number, reservedHeight?: number): { lat: number; lng: number; altitude: number } {
   if (!width || !height) return HOME_POV;
   const desktop = width >= 760 && typeof window !== 'undefined' && window.innerWidth >= 900;
-  const reserved = desktop ? 140 : 330;
+  const reserved = reservedHeight ?? (desktop ? 140 : 330);
   const targetRadius = Math.max(120, Math.min(width * 0.45, (height - reserved) * 0.5, desktop ? height * 0.36 : Infinity));
   // Screen radius of a sphere: (H/2)·tan(α)/tan(fov/2), α = asin(R/D); globe.gl fov = 50°.
   const alpha = Math.atan((2 * targetRadius / height) * Math.tan((25 * Math.PI) / 180));

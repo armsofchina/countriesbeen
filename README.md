@@ -203,6 +203,32 @@ with `VITE_`: anything with that prefix is bundled into the public client.
 
 All of the above works offline.
 
+## Sharing your map
+
+**Share** (on the globe screen, the Countries screen and in Settings) creates a
+public link to your visited countries. The design keeps you private:
+
+- **The link is the data.** Your visited countries are packed into a short code:
+  a bitset over a frozen, versioned list of the 197 destinations, in base64url
+  (`/shared#v1.…`). Nothing is uploaded and there is no database.
+- **Same countries, same link.** The code is canonical: it has no name, account,
+  device ID, timestamp or random part. Two people with exactly the same countries
+  get exactly the same URL, so a link doesn't single anyone out.
+- **The server never sees the countries.** They sit in the URL fragment (after
+  `#`), which browsers don't send in requests. Vercel logs only `/shared`.
+- **Visited countries only by default.** There is an opt-in to include the
+  want-to-visit list (`v1.<visited>.<want>`).
+- **The shared view** (`/shared#…`) shows a read-only 3D globe, the count and the
+  country list. It compares with the viewer's own map on their device, and can copy
+  the countries into the viewer's map (with Undo).
+- **Limits, stated in the app:** anyone with the link can see the list, and a link
+  can't be withdrawn. Changing your countries produces a new link; old links keep
+  showing the old list. A very unusual combination of countries could still be
+  recognisable to people who know you.
+
+The v1 ID order is frozen in `src/lib/share-code.ts` and locked by tests. A change
+to the core list must add a `v2` format, so existing links keep working.
+
 ## Country list and counting convention
 
 The default list has **197 destinations**:
@@ -319,8 +345,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **124 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore, pasted-list parsing, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **134 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore, pasted-list parsing, share codes, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -331,11 +357,11 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **29 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **32 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
-the home-airport flow, flights results, the fallback, saved fares, pasting a list
-and PPP display. If your
+the home-airport flow, flights results, the fallback, saved fares, pasting a list,
+PPP display and share links. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

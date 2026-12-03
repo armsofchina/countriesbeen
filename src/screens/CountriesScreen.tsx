@@ -6,12 +6,12 @@ import { buildSearchIndex, searchDestinations } from '../lib/search';
 import { fmtInt } from '../lib/format';
 import { StatusToggles } from '../components/StatusToggles';
 import { PasteVisited } from '../components/PasteVisited';
-import { flagEmoji } from '../components/Icons';
+import { IconShare, flagEmoji } from '../components/Icons';
 
 const INDEX = buildSearchIndex(DESTINATIONS);
 const popOf = (id: string) => STATS.countries[id]?.pop ?? null;
 
-export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
+export function CountriesScreen({ onOpen, onShare }: { onOpen: (id: string) => void; onShare: () => void }) {
   const travel = useStore((s) => s.travel);
   const [filter, setFilter] = useState<ListFilter>('all');
   const [sort, setSort] = useState<ListSort>('name-asc');
@@ -37,6 +37,7 @@ export function CountriesScreen({ onOpen }: { onOpen: (id: string) => void }) {
         <p className="eyebrow">Your list</p>
         <h1>Countries</h1>
         <p className="lede">{sum.visited} of {sum.total} visited · {sum.want} on your wish list</p>
+        <button type="button" className="secondary small head-action" onClick={onShare}><IconShare size={16} /> Share my map</button>
       </header>
       <details className="paste-panel" open={pasteOpen} onToggle={(e) => setPasteOpen((e.target as HTMLDetailsElement).open)}>
         <summary>Paste a list of visited countries</summary>

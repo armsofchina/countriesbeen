@@ -415,3 +415,58 @@ test.describe('paste a list', () => {
     await expect(page.locator('section[aria-labelledby="ppp-h"] .stat')).toContainText('Int$');
   });
 });
+
+test.describe('sharing', () => {
+  async function markVisited(page: Page, names: string[]) {
+    await page.goto('/countries');
+    for (const n of names) await page.getByRole('button', { name: `Visited ${n}` }).click();
+    await page.waitForTimeout(300);
+  }
+
+  test('share link carries only the country set, and identical maps give identical links', async ({ browser }) => {
+    const links: string[] = [];
+    for (const order of [['Japan', 'Peru', 'Kenya'], ['Kenya', 'Japan', 'Peru']]) {
+      const ctx = await browser.newContext({ serviceWorkers: 'block' });
+      const page = await ctx.newPage();
+      await markVisited(page, order);
+      await page.goto('/settings');
+      await page.getByRole('button', { name: 'Share my map' }).click();
+      const dialog = page.getByRole('dialog', { name: /3 countries visited/ });
+      await expect(dialog).toBeVisible();
+      const link = await dialog.getByRole('textbox', { name: 'Public link to your map' }).inputValue();
+      links.push(link);
+      await ctx.close();
+    }
+    expect(links[0]).toBe(links[1]);
+    const url = new URL(links[0]);
+    expect(url.pathname).toBe('/shared');
+    expect(url.search).toBe('');
+    expect(url.hash).toMatch(/^#v1\.[A-Za-z0-9_-]+$/);
+  });
+
+  test('opening a shared link shows a read-only map, compares locally and can copy countries', async ({ page }) => {
+    await markVisited(page, ['Japan', 'Peru', 'Kenya']);
+    await page.goto('/countries');
+    await page.getByRole('button', { name: 'Share my map' }).click();
+    const link = await page.getByRole('textbox', { name: 'Public link to your map' }).inputValue();
+    await page.getByRole('button', { name: 'Close' }).click();
+    // The viewer only has Japan; the shared map has three countries.
+    await page.getByRole('button', { name: 'Visited Peru' }).click();
+    await page.getByRole('button', { name: 'Visited Kenya' }).click();
+    await page.waitForTimeout(300);
+    await page.goto(link);
+    await expect(page.getByRole('heading', { name: '3 countries visited' })).toBeVisible();
+    await expect(page.locator('.country-chips')).toContainText('Kenya');
+    await expect(page.locator('.compare-stats')).toContainText('1visited by both of you');
+    await page.getByRole('button', { name: 'Add 2 to my visited countries' }).click();
+    await expect(page.getByText('Added 2 countries to your map')).toBeVisible();
+    await expect(page.getByText(/Your map matches this one exactly/)).toBeVisible();
+  });
+
+  test('invalid shared links explain the problem', async ({ page }) => {
+    await page.goto('/shared#v9.AAAA');
+    await expect(page.getByText(/newer version of the app/)).toBeVisible();
+    await page.goto('/shared');
+    await expect(page.getByText(/has no map in it/)).toBeVisible();
+  });
+});
