@@ -14,6 +14,7 @@ import { TRACK, fillFor, statusOf, STATUS_LABEL } from '../lib/colors';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
+import { LabelToggle } from './LabelToggle';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
 
@@ -309,8 +310,8 @@ export default function GlobeView(props: Props) {
     const wrapRect = wrapRef.current?.getBoundingClientRect();
     if (wrapRect) {
       const els = [
-        ...Array.from(wrapRef.current!.querySelectorAll('.globe-controls, .marker-chooser')),
-        ...Array.from(document.querySelectorAll('.globe-top .brand-row, .globe-top .searchbox, .globe-top .summary, .globe-bottom .legend, .panel.sheet, .bottom-nav, .territory-card')),
+        ...Array.from(wrapRef.current!.querySelectorAll('.globe-controls, .marker-chooser, .label-toggle')),
+        ...Array.from(document.querySelectorAll('.globe-top .brand-row, .globe-top .searchbox, .globe-top .summary, .globe-top .label-toggle, .globe-bottom .legend, .panel.sheet, .bottom-nav, .territory-card')),
       ];
       for (const el of els) {
         const r = el.getBoundingClientRect();
@@ -434,21 +435,13 @@ export default function GlobeView(props: Props) {
         </div>
       )}
       <div className="globe-controls" role="group" aria-label="Globe controls">
-        {onToggleLabels && (
-          <>
-            <button type="button" className={`label-toggle${showLabels ? ' on' : ''}`} onClick={onToggleLabels} aria-pressed={showLabels}
-              aria-label="Country names" title={showLabels ? 'Hide country names' : 'Show country names'}>
-              <span aria-hidden="true">Aa</span>
-            </button>
-            <span className="ctl-sep" aria-hidden="true" />
-          </>
-        )}
-        <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in" title="Zoom in"><IconPlus /></button>
+        <button type="button" onClick={() => zoomBy(0.7)} aria-label="Zoom in" title="Zoom in"><IconPlus size={18} /></button>
         <span className="ctl-sep" aria-hidden="true" />
-        <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out" title="Zoom out"><IconMinus /></button>
+        <button type="button" onClick={() => zoomBy(1.4)} aria-label="Zoom out" title="Zoom out"><IconMinus size={18} /></button>
         <span className="ctl-sep" aria-hidden="true" />
-        <button type="button" onClick={reset} aria-label="Reset globe" title="Reset globe" className="reset"><IconReset size={18} /></button>
+        <button type="button" onClick={reset} aria-label="Reset globe" title="Reset globe" className="reset"><IconReset size={16} /></button>
       </div>
+      {onToggleLabels && <LabelToggle on={showLabels} onToggle={onToggleLabels} className="floating" />}
     </div>
   );
 }

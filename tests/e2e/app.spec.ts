@@ -504,6 +504,27 @@ test.describe('share placement, country names and share image', () => {
     await expect(page.locator('.globe-label')).toHaveCount(0);
   });
 
+  test('compact summary chip opens details, and globe controls stay small', async ({ page }) => {
+    await page.goto('/countries');
+    for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();
+    await openGlobe(page);
+    const chip = page.locator('.summary');
+    await expect(chip).toContainText('3/197');
+    expect((await chip.boundingBox())!.height).toBeLessThanOrEqual(44);
+    expect((await page.locator('.globe-controls').boundingBox())!.height).toBeLessThan(140);
+    // Names toggle sits beside the chip, not in the zoom controls.
+    await expect(page.locator('.globe-controls').getByRole('button', { name: 'Country names' })).toHaveCount(0);
+    await expect(page.locator('.summary-row').getByRole('button', { name: 'Country names' })).toBeVisible();
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-expanded', 'true');
+    const details = page.getByRole('region', { name: 'Travel details' });
+    await expect(details).toContainText('1.5%');
+    await expect(details.locator('.sp-regions li', { hasText: 'Africa' })).toContainText('1/54');
+    await expect(details.locator('.sp-regions li', { hasText: 'Asia' })).toContainText('1/49');
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+  });
+
   test('share as image produces a 1080×1350 PNG on the device', async ({ page }) => {
     await page.goto('/countries');
     for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();

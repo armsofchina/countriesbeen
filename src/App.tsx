@@ -8,6 +8,7 @@ import { useIsDesktop, useReducedMotion } from './lib/hooks';
 import { CountryPanel, type Tab } from './components/CountryPanel';
 import { SearchBox } from './components/SearchBox';
 import { Legend, SummaryBar } from './components/Summary';
+import { LabelToggle } from './components/LabelToggle';
 import { OfflineBadge } from './components/OfflineBadge';
 import { Toasts } from './components/Toasts';
 import { CountriesScreen } from './screens/CountriesScreen';
@@ -125,12 +126,11 @@ export default function App() {
             onTerritory={setTerritory}
             onFailure={(r) => setFallback(r)}
             showLabels={showLabels}
-            onToggleLabels={toggleLabels}
           />
         </Suspense>
       </ErrorBoundary>
     );
-  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, showLabels, toggleLabels, select]);
+  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, showLabels, select]);
 
   return (
     <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}`}>
@@ -147,7 +147,10 @@ export default function App() {
                 <OfflineBadge />
               </header>
               <SearchBox onPick={(id) => select(id, { focus: true })} />
-              <SummaryBar />
+              <div className="summary-row">
+                <SummaryBar />
+                {features && !fallback && !geoError && <LabelToggle on={showLabels} onToggle={toggleLabels} />}
+              </div>
             </div>
             {stage}
             <div className="globe-bottom">

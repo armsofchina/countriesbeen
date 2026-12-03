@@ -110,7 +110,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 35 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 36 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -154,6 +154,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     after reload, and hides them again.
 22. Share as image produces a valid 1080×1350 PNG on the device, with a dated
     file name.
+23. The progress chip is at most 44 px tall and opens a details popover (percentage,
+    per-region counts) that closes with Escape. The zoom rail is under 140 px tall,
+    and the names toggle sits beside the chip rather than in the zoom rail.
 
 ## 5. Device-testing limitations
 

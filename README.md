@@ -155,9 +155,14 @@ with `VITE_`: anything with that prefix is bundled into the public client.
   *"Saved results · checked [date and time]"* and are never presented as current
   fares. Snapshots go into backups only when you opt in.
 
-## Country names on the globe
+## Progress chip and country names
 
-The **Aa** button above the zoom controls shows or hides country names, and the
+Under the search box, a compact chip shows your progress (ring · *X/197 visited* ·
+★ want-to-visit count when you have any). Tap it for details: the percentage,
+visited / want / not-yet counts and a breakdown by region. The zoom rail
+(+, −, reset) is a slim 40 px column.
+
+The **Aa** button beside the progress chip shows or hides country names, and the
 choice is remembered. Names use the app's font. When the globe stops moving,
 only names that face the camera, fit on screen, stay clear of the interface and
 don't overlap are shown. Larger countries come first and the selected country
@@ -371,11 +376,12 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **35 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **36 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
-PPP display, share links, the country-names toggle and the share image. If your
+PPP display, share links, the country-names toggle, the progress chip details and
+the share image. If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 

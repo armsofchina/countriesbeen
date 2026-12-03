@@ -8,21 +8,11 @@ import { geoEqualEarth, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import { DESTINATIONS, GEO_META, loadGeometry } from '../data/reference';
+import { GEO_META, loadGeometry } from '../data/reference';
+import { regionBreakdown } from './regions';
 
 export const SHARE_IMAGE_SIZE = { width: 1080, height: 1350 } as const;
-const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'] as const;
-
-export interface RegionCount { region: string; visited: number; total: number }
-
-/** Visited destinations per UN region, out of the core destinations in that region. */
-export function regionBreakdown(visited: Iterable<string>): RegionCount[] {
-  const v = new Set(visited);
-  return REGIONS.map((region) => {
-    const inRegion = DESTINATIONS.filter((d) => d.core && d.region === region);
-    return { region, visited: inRegion.filter((d) => v.has(d.id)).length, total: inRegion.length };
-  });
-}
+export { regionBreakdown, type RegionCount } from './regions';
 
 const C = {
   visited: '#2ed492',
