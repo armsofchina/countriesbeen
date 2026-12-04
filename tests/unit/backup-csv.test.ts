@@ -55,6 +55,17 @@ describe('backup and restore', () => {
     expect(v.warnings).toEqual([]);
   });
 
+  it('round-trips the passport and drops an invalid one with a warning', () => {
+    const v = validateBackup(JSON.parse(JSON.stringify(createBackup(travel, { ...prefs, passport: 'gbr' }))), known);
+    expect(v.backup.passport).toBe('gbr');
+    const bad = validateBackup({ ...createBackup(travel, prefs), passport: '<script>' }, known);
+    expect(bad.backup.passport).toBeUndefined();
+    expect(bad.warnings.some((w) => /Passport/.test(w))).toBe(true);
+    // Backups made before the passport setting existed restore without warnings.
+    const { passport: _p, ...old } = createBackup(travel, prefs);
+    expect(validateBackup(old, known).warnings).toEqual([]);
+  });
+
   it('excludes flight snapshots unless provided', () => {
     expect(createBackup(travel, prefs).flightSnapshots).toBeUndefined();
   });

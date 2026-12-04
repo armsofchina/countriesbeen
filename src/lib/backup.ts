@@ -1,6 +1,7 @@
 /** JSON backup / restore with validation, preview, merge or replace. */
 import type { FlightSnapshot, TravelRecord } from './db';
 import type { Prefs } from '../state/store';
+import { isPassportId } from '../shared/visa';
 
 export const BACKUP_APP = 'country-tracker';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -11,6 +12,7 @@ export interface BackupFile {
   exportedAt: string;
   travel: TravelRecord[];
   homeAirport: Prefs['homeAirport'];
+  passport?: Prefs['passport'];
   flightPrefs: Prefs['flight'];
   uiPrefs: Prefs['ui'];
   destSelections?: Prefs['destSelections'];
@@ -25,6 +27,7 @@ export function createBackup(travel: Record<string, TravelRecord>, prefs: Prefs,
     exportedAt: new Date().toISOString(),
     travel: Object.values(travel).sort((a, b) => a.id.localeCompare(b.id)),
     homeAirport: prefs.homeAirport,
+    passport: prefs.passport,
     flightPrefs: prefs.flight,
     uiPrefs: prefs.ui,
     destSelections: prefs.destSelections,
@@ -77,6 +80,10 @@ export function validateBackup(json: unknown, knownIds: Set<string>): ValidatedB
   if (b.homeAirport && (typeof b.homeAirport !== 'object' || typeof b.homeAirport.iata !== 'string' || !/^[A-Z]{3}$/.test(b.homeAirport.iata))) {
     warnings.push('Home airport in the backup is invalid and will be ignored.');
     b.homeAirport = null;
+  }
+  if (b.passport != null && !isPassportId(b.passport)) {
+    warnings.push('Passport in the backup is invalid and will be ignored.');
+    delete b.passport;
   }
   if (unknownIds.length) warnings.push(`${unknownIds.length} record(s) refer to destinations this version does not know and will be skipped.`);
   return { backup: b as BackupFile, travel, unknownIds, warnings };

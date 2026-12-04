@@ -28,6 +28,22 @@ export interface VisaFile {
   rows: Record<string, string>;
 }
 
+/** Passport ids are lower-case three-letter codes (destination ids, plus hkg and mac). */
+export function isPassportId(v: unknown): v is string {
+  return typeof v === 'string' && /^[a-z]{3}$/.test(v);
+}
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** The dataset README's "Last updated: **17 February 2026**" → "2026-02-17". */
+export function parseDatasetDate(readme: string): string | null {
+  const m = readme.match(/Last updated:\s*\**\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[2].toLowerCase());
+  if (month < 0) return null;
+  return `${m[3]}-${String(month + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
 /** Encode a raw dataset value ("90", "visa free", "e-visa", "-1", ...). Returns null if unrecognised. */
 export function encodeRequirement(raw: string): string | null {
   const v = raw.trim().toLowerCase();
@@ -77,7 +93,7 @@ export const VISA_LABEL: Record<VisaKind, string> = {
   evisa: 'eVisa',
   required: 'Visa required',
   none: 'No admission',
-  own: 'Your passport’s country',
+  own: 'Your passport country',
 };
 
 /** One-line explanation shown under the badge. */

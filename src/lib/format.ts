@@ -33,6 +33,13 @@ export function fmtDate(isoDate: string | null): string {
   return new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
 }
 
+/** "2026-02-17" → "17 Feb 2026". */
+export function fmtDayMonthYear(isoDate: string): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
 export function ordinalPopulation(n: number | null): string {
   return n == null ? 'Not available' : fmtInt(n);
 }

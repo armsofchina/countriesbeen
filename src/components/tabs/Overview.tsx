@@ -1,6 +1,7 @@
 import { DEST_BY_ID, STATS } from '../../data/reference';
 import { fmtInt, fmtIntlDollars, fmtMoney } from '../../lib/format';
 import type { FhRecord } from '../../data/types';
+import { VisaSection } from '../Visa';
 
 const STATUS_TEXT = { 'un-member': 'UN member state', 'un-observer': 'UN observer state', other: 'Not a UN member' } as const;
 
@@ -40,6 +41,8 @@ export function Overview({ id }: { id: string }) {
         <div><dt>Capital</dt><dd>{d.capital ?? 'Not available'}</dd></div>
         <div><dt>UN status</dt><dd>{STATUS_TEXT[d.status]}</dd></div>
       </dl>
+
+      <VisaSection id={id} />
 
       <section aria-labelledby="pop-h">
         <h3 id="pop-h">Population</h3>

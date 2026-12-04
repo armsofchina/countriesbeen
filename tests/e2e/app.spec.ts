@@ -559,6 +559,59 @@ test.describe('first run and the country sheet', () => {
   });
 });
 
+test.describe('passport and entry requirements', () => {
+  test('a passport chosen in Settings shows each country\'s entry requirement, and can be changed or cleared', async ({ page }) => {
+    await page.goto('/settings');
+    const select = page.getByLabel('Passport nationality');
+    await expect(select).toBeEnabled();
+    await select.selectOption('usa');
+    await expect(page.getByText('Passport saved: United States')).toBeVisible();
+    const cases: [string, RegExp][] = [
+      ['gbr', /^Entry requirement: eTA/],
+      ['ind', /^Entry requirement: eVisa/],
+      ['khm', /^Entry requirement: Visa on arrival/],
+      ['chn', /^Entry requirement: Visa required/],
+      ['jpn', /^Entry requirement: Visa-free · 90 days/],
+    ];
+    for (const [id, re] of cases) {
+      await page.goto(`/countries?country=${id}`);
+      const line = page.locator('.panel .panel-visa');
+      await expect(line).toHaveText(re);
+      await expect(line).toContainText('United States passport');
+    }
+    // The Overview explains it and says where it comes from.
+    const section = page.getByRole('region', { name: /Entry requirements/ });
+    await expect(section).toContainText('Stay up to 90 days without a visa.');
+    await expect(section).toContainText(/Passport Index data, updated \d{1,2} \w{3} \d{4}/);
+    await page.goto('/countries?country=usa');
+    await expect(page.locator('.panel .panel-visa')).toHaveText(/Your passport country$/);
+    // "Change passport" goes to the setting; the choice survives a reload.
+    await page.goto('/countries?country=jpn');
+    await page.getByRole('link', { name: 'Change passport' }).click();
+    await expect(page).toHaveURL(/\/settings#passport$/);
+    await expect(page.getByLabel('Passport nationality')).toBeFocused();
+    await page.reload();
+    await expect(page.getByLabel('Passport nationality')).toHaveValue('usa');
+    await page.getByLabel('Passport nationality').selectOption('');
+    await expect(page.getByText('Passport cleared')).toBeVisible();
+    await page.goto('/countries?country=gbr');
+    await expect(page.locator('.panel .panel-visa')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: /Entry requirements/ })).toContainText('Choose your passport');
+  });
+
+  test('without a passport the sheet offers a picker that works offline', async ({ page, context }) => {
+    await openGlobe(page);
+    await expect(page.getByRole('button', { name: 'Ready for offline use' })).toBeVisible({ timeout: 60_000 });
+    await context.setOffline(true);
+    await page.goto('/countries?country=tha');
+    await expect(page.locator('.panel .panel-visa')).toHaveCount(0);
+    await page.getByLabel('Your passport').selectOption('deu');
+    await expect(page.locator('.panel .panel-visa')).toHaveText(/Visa-free · 60 days\s*Germany passport/);
+    await page.goto('/countries?country=khm');
+    await expect(page.locator('.panel .panel-visa')).toContainText('Visa on arrival');
+  });
+});
+
 test.describe('share placement, country names and share image', () => {
   test('sharing lives in Settings, not on the globe or Countries screens', async ({ page }) => {
     await openGlobe(page);

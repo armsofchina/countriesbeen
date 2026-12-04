@@ -4,6 +4,7 @@ import { DEST_BY_ID, STATS } from '../data/reference';
 import { statusOf, STATUS_LABEL } from '../lib/colors';
 import { useStore } from '../state/store';
 import { StatusActions } from './StatusToggles';
+import { VisaLine } from './Visa';
 import { Overview } from './tabs/Overview';
 import { HistoryReligion, TopAttractions } from './tabs/Places';
 import { FlightsTab } from './flights/FlightsTab';
@@ -105,6 +106,7 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
           <span className={`panel-status s-${status}`}>{STATUS_LABEL[status]}</span>
           {onShowOnGlobe && <><span className="dot-sep" aria-hidden="true">·</span><button type="button" className="link" onClick={onShowOnGlobe}><IconPin size={14} /> Show on globe</button></>}
         </p>
+        <VisaLine id={id} />
         <StatusActions id={id} />
       </header>
       <div className="tabs" role="tablist" aria-label="Country details">

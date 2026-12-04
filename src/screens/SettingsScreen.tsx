@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CORE_IDS, DESTINATIONS, DEST_BY_ID, loadAirports } from '../data/reference';
 import {
   applyPrefsImport, applyTravelImport, setPref, summarize, useStore, type HomeAirport,
@@ -18,7 +18,8 @@ import { REPO_FORK_URL, REPO_LICENSE_URL, REPO_URL } from '../lib/project';
 import { AirportPicker } from '../components/flights/AirportPicker';
 import { ALLIANCE_LABELS, CABIN_LABELS, CURRENCIES, STOPS_LABELS, type Alliance, type Cabin, type MaxStops } from '../shared/flights';
 import type { Airport } from '../data/types';
-import { fmtDateTime } from '../lib/format';
+import { fmtDateTime, fmtDayMonthYear } from '../lib/format';
+import { PassportSelect, useVisaFile } from '../components/Visa';
 
 const knownIds = new Set(DESTINATIONS.map((d) => d.id));
 
@@ -38,6 +39,16 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const install = useInstallState();
   const sum = summarize(travel);
+  const visas = useVisaFile();
+  const location = useLocation();
+
+  // "Change passport" in a country's details links here. The picker is enabled once the data has loaded.
+  const passportReady = !!visas;
+  useEffect(() => {
+    if (location.hash !== '#passport') return;
+    document.getElementById('passport')?.scrollIntoView({ block: 'start' });
+    if (passportReady) document.getElementById('passport-select')?.focus({ preventScroll: true });
+  }, [location.hash, passportReady]);
 
   useEffect(() => { void getStorageInfo().then(setStorage); }, []);
   useEffect(() => { void listSnapshots().then((s) => setSnapCount(s.length)).catch(() => setSnapCount(0)); }, []);
@@ -93,6 +104,7 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
     const b = restore.v.backup;
     await applyPrefsImport({
       ...(b.homeAirport !== undefined && (mode === 'replace' || !prefs.homeAirport) ? { homeAirport: b.homeAirport } : {}),
+      ...(b.passport !== undefined && (mode === 'replace' || !prefs.passport) ? { passport: b.passport } : {}),
       ...(b.flightPrefs ? { flight: b.flightPrefs } : {}),
       ...(b.uiPrefs ? { ui: { ...prefs.ui, ...b.uiPrefs } } : {}),
       ...(b.destSelections ? { destSelections: mode === 'replace' ? b.destSelections : { ...b.destSelections, ...prefs.destSelections } } : {}),
@@ -117,7 +129,7 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
       <section>
         <h2>Offline use</h2>
         <OfflineBadge detailed />
-        <p className="small">After the first download, the globe, country data, attractions, airport directory, search, sorting, copying, exports and backups all work without internet. New flight searches need internet.</p>
+        <p className="small">After the first download, the globe, country data, visa rules, attractions, airport directory, search, sorting, copying, exports and backups all work without internet. New flight searches need internet.</p>
         <div className="row">
           <button type="button" className="secondary" onClick={() => void checkForUpdate().then(() => showToast('Checked for updates'))}>Check for updates</button>
         </div>
@@ -128,6 +140,16 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
         <h2>Share your map</h2>
         <p className="small">Create a public link to your visited countries. It contains only the list of countries, nothing about you, and everyone with exactly the same countries gets the same link.</p>
         <button type="button" className="primary" onClick={onShare}><IconShare size={18} /> Share my map</button>
+      </section>
+
+      <section id="passport" aria-labelledby="passport-h">
+        <h2 id="passport-h">Passport</h2>
+        <p className="small muted">Optional. Each country’s details then show whether you can visit visa-free, get a visa on arrival, need an eTA or eVisa, or need a visa before you travel.</p>
+        <PassportSelect id="passport-select" />
+        <p className="small muted">
+          Tourist-visit rules from the <a href={visas?.source.url ?? 'https://github.com/imorte/passport-index-data'} target="_blank" rel="noopener noreferrer">Passport Index dataset</a>
+          {visas ? `, updated ${fmtDayMonthYear(visas.version)}` : ''}, bundled for offline use. Rules change: confirm with official sources before you travel. Your passport stays on this device and is never sent anywhere.
+        </p>
       </section>
 
       <section>

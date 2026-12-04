@@ -470,6 +470,21 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .status-toggles .toggle.visited.on { color: var(--visited); border-color: var(--visited); }
 .status-toggles .toggle.want.on { color: var(--want); border-color: var(--want); }
 
+/* Entry requirements (visa) — the badge appears on the ivory sheet only */
+.panel-visa { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 0.875rem; line-height: 20px; color: var(--muted); min-width: 0; }
+.panel-visa-for { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visa-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; line-height: 18px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.visa-badge::before { content: ''; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.v-free { color: #2B6639; background: rgba(43, 102, 57, 0.12); }
+.v-voa, .v-eta { color: #1F5A8A; background: rgba(31, 90, 138, 0.11); }
+.v-evisa { color: #85460F; background: rgba(176, 96, 24, 0.14); }
+.v-required { color: #93334C; background: rgba(147, 51, 76, 0.11); }
+.v-none { color: #FBF9F4; background: #7A2A3E; }
+.v-own { color: var(--text-2); background: var(--fill-2); }
+.visa-section .visa-row { margin: 8px 0 6px; }
+.visa-section .visa-row .visa-badge { font-size: 0.9375rem; line-height: 20px; padding: 5px 12px; }
+.visa-section label { margin: 12px 0 4px; }
+
 /* Overview */
 .facts { margin: 4px 0 0; }
 .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }

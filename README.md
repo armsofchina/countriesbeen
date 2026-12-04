@@ -32,11 +32,12 @@ search, sorting, the airport directory, copying, CSV export and backup/restore.
 6. [Country list and counting convention](#country-list-and-counting-convention)
 7. [Map and boundary conventions](#map-and-boundary-conventions)
 8. [Statistics sources](#statistics-sources)
-9. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
-10. [Reference-data pipeline](#reference-data-pipeline)
-11. [Testing](#testing)
-12. [Project layout](#project-layout)
-13. [Installing on phones](#installing-on-phones)
+9. [Passport and entry requirements](#passport-and-entry-requirements)
+10. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
+11. [Reference-data pipeline](#reference-data-pipeline)
+12. [Testing](#testing)
+13. [Project layout](#project-layout)
+14. [Installing on phones](#installing-on-phones)
 
 See [`docs/REPORT.md`](docs/REPORT.md) for missing data, external dependencies,
 the test summary and device-testing limitations.
@@ -331,6 +332,24 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
   `sights`, `heritage`, `flights`); older `tab=attractions` and `tab=history` links
   open Sights and Heritage.
 
+## Passport and entry requirements
+
+- **Setting:** Settings → **Passport** has a *Passport nationality* picker with 199
+  passports (the 197 countries plus Hong Kong and Macao). It's optional, saved only
+  on this device, included in backups, and never sent anywhere.
+- **Country sheet:** with a passport chosen, the sheet header shows a colour-coded
+  badge on every tab, such as *"Visa-free · 90 days · United States passport"*.
+  The badges are **Visa-free** (with the day limit where known), **Visa on arrival**,
+  **eTA** (online travel authorisation before you fly), **eVisa**, **Visa required**,
+  **No admission** and **Your passport country**. Overview adds a sentence on what
+  that means, the dataset date and a **Change passport** link. Without a passport,
+  Overview offers the same picker inline.
+- **Data:** the [Passport Index dataset](https://github.com/imorte/passport-index-data)
+  (MIT, compiled from passportindex.org; updated 17 Feb 2026). It's matched on ISO
+  alpha-3 codes and covers all 197 × 199 pairs with no gaps. It's bundled as a
+  17 KB (gzipped) precached asset, so it works offline. It describes tourist
+  visits; the app tells people to confirm with official sources because rules change.
+
 ## Attractions: sources and ranking method
 
 Every destination has two lists, bundled offline, shown under **Explore**:
@@ -376,6 +395,7 @@ cached in `data/raw/`, which is git-ignored.
 | `npm run data:stats` | `src/data/generated/stats.json` |
 | `npm run data:airports` | `src/data/generated/airports.json` (OurAirports, scheduled passenger airports with IATA codes, IANA time zones, metro areas, curated major airports, documented gateways) |
 | `npm run data:attractions` | `src/data/generated/attractions.json` |
+| `npm run data:visas` | `src/data/generated/visas.json` (Passport Index: entry requirement per passport and destination, as compact tokens decoded by `src/shared/visa.ts`) |
 | `npm run data:bundle` | `destinations.json`, `sources.json` (source manifest, licences, computed data-gap report) |
 | `npm run data:all` | all of the above, in order |
 
@@ -391,8 +411,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **139 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore, pasted-list parsing, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **146 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -403,14 +423,14 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **43 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **45 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
-the three-tab country sheet, old tab links, the ivory sheet and the midnight tab
-screens. If your
+the three-tab country sheet, old tab links, the ivory sheet, the midnight tab
+screens, and the passport setting with visa badges (including offline). If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 
@@ -448,4 +468,4 @@ Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
 and they are precached for offline use. Icons are inline SVGs drawn for this app. Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
 (attribution), Wikidata and Wikimedia page views (CC0), OurAirports (public domain),
-and Freedom House (see the redistribution note in `docs/REPORT.md`).
+the Passport Index dataset (MIT), and Freedom House (see the redistribution note in `docs/REPORT.md`).

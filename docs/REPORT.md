@@ -60,13 +60,17 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 - **Bundle size:** the 3D globe chunk is about 500 KB gzipped (three.js + globe.gl),
   loaded lazily and precached once. `h3-js` (unused hex layers) is stubbed out at
   build time.
+- **Visa data freshness:** entry rules come from the Passport Index dataset
+  (updated 17 Feb 2026), which is community-maintained and covers tourist visits
+  only. Run `npm run data:visas` with `REFRESH=1` to pick up a newer release. The app
+  shows the dataset date and asks people to confirm with official sources.
 - **Google Flights link:** only route, dates and trip type are encoded. The app
   lists the passengers, cabin, alliance, stops and duration filters to finish on
   Google Flights.
 
 ## 4. Tests completed
 
-**Unit (Vitest): 139 passing.** `npm test`
+**Unit (Vitest): 146 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -94,7 +98,13 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 - Persistence (fake IndexedDB): flags persist across reopen, undo, home airport
   persistence and clearing, merge vs replace imports.
 - Backup and CSV: round trip, schema and unknown-ID validation, restore preview,
-  RFC 4180 escaping, dated file names, copy formats.
+  RFC 4180 escaping, dated file names, copy formats; the passport round-trips, an
+  invalid one is dropped with a warning, and older backups without it restore cleanly.
+- Visas: every Passport Index value encodes and decodes; badge and explanation
+  wording; the dataset date is read from the README; the bundled table covers all
+  197 destinations for every passport (plus Hong Kong and Macao) with no blanks;
+  spot checks (US → UK eTA, US → Canada 180 days visa-free, US → China visa
+  required, Afghanistan → Albania eVisa, Hong Kong → China visa-free, own country).
 - Airports: unique IATA codes, valid IANA zones, closed airports excluded,
   Kosovo/Taiwan mapping, gateways with country flags, metro grouping and dedup.
 - Flights: validation; SearchApi/SerpApi parameter mapping; **the alliance changes
@@ -110,7 +120,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 43 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 45 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -173,6 +183,13 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 30. The country sheet is ivory (#F5F1E8) with dark ink text (#1D262B) and 16 px
     Overview values; Countries and Settings use the same midnight (#0B1118) as the
     globe's navigation bar.
+31. Choosing a US passport in Settings shows eTA (UK), eVisa (India), visa on
+    arrival (Cambodia), visa required (China), "Visa-free · 90 days" (Japan) and
+    "Your passport country" (USA) in the sheet header. Overview explains it and
+    shows the dataset date. **Change passport** opens Settings with the picker
+    focused, the choice survives a reload, and clearing it removes the badges.
+32. With no passport, the sheet's inline picker works offline (Germany → Thailand
+    "Visa-free · 60 days", Cambodia visa on arrival).
 
 ## 5. Device-testing limitations
 

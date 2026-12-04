@@ -11,28 +11,18 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GENERATED, download, parseCsv, readRegistry, today, writeJson } from './lib.ts';
 import { SOURCES } from './sources.ts';
-import { encodeRequirement, type VisaFile } from '../../src/shared/visa.ts';
+import { encodeRequirement, parseDatasetDate, type VisaFile } from '../../src/shared/visa.ts';
 
 const EXTRA_PASSPORTS: Record<string, [string, string]> = {
   HKG: ['hkg', 'Hong Kong'],
   MAC: ['mac', 'Macao'],
 };
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-
-/** "17 February 2026" → "2026-02-17". */
-export function parseUpdated(readme: string): string | null {
-  const m = readme.match(/Last updated:\s*\**\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i);
-  if (!m) return null;
-  const month = MONTHS.indexOf(m[2].toLowerCase());
-  if (month < 0) return null;
-  return `${m[3]}-${String(month + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-}
 
 async function main() {
   const registry = readRegistry();
   const rows = parseCsv(readFileSync(await download(SOURCES.passportIndex.url, SOURCES.passportIndex.file), 'utf8'));
   const readme = readFileSync(await download(SOURCES.passportIndexReadme.url, SOURCES.passportIndexReadme.file), 'utf8');
-  const version = parseUpdated(readme);
+  const version = parseDatasetDate(readme);
   if (!version) throw new Error('Could not find the "Last updated" date in the Passport Index README.');
 
   const byIso3 = new Map(registry.destinations.map((d) => [d.iso3, d]));

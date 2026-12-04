@@ -8,6 +8,7 @@ import {
   getAllPrefs, getAllTravel, putPref, putTravel, putTravelBatch, replaceAllTravel, type TravelRecord,
 } from '../lib/db';
 import type { Alliance, Cabin, MaxStops, TripType } from '../shared/flights';
+import { isPassportId } from '../shared/visa';
 import { CORE_IDS, DEST_BY_ID } from '../data/reference';
 
 export interface HomeAirport {
@@ -48,6 +49,8 @@ export interface SavedForm {
 
 export interface Prefs {
   homeAirport: HomeAirport | null;
+  /** Passport nationality used for visa requirements (a destination id, or hkg / mac). */
+  passport: string | null;
   flight: FlightPrefs;
   ui: UiPrefs;
   /** Selected arrival airports per destination id. */
@@ -60,6 +63,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   homeAirport: null,
+  passport: null,
   flight: { cabin: 'economy', currency: 'USD', adults: 1, children: 0, alliance: 'any', maxStops: 'any', tripType: 'round_trip' },
   ui: { motion: 'system', showDisputed: true, showLabels: false, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
   destSelections: {},
@@ -114,6 +118,7 @@ export function useStore<T>(selector: (s: State) => T): T {
 function mergePrefs(stored: Record<string, unknown>): Prefs {
   return {
     homeAirport: (stored.homeAirport as HomeAirport | null) ?? null,
+    passport: isPassportId(stored.passport) ? stored.passport : null,
     flight: { ...DEFAULT_PREFS.flight, ...(stored.flight as Partial<FlightPrefs> | undefined) },
     ui: { ...DEFAULT_PREFS.ui, ...(stored.ui as Partial<UiPrefs> | undefined) },
     destSelections: { ...(stored.destSelections as Record<string, string[]> | undefined) },
