@@ -689,6 +689,14 @@ test.describe('share placement, country names and share image', () => {
     await expect(page.locator('.settings .pill.ok')).toHaveText('Ready for offline use');
   });
 
+  test('settings shows the release version from package.json', async ({ page }) => {
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+    const shown = pkg.version.replace(/\.0$/, '');
+    expect(shown).toMatch(/^\d+\.\d+(\.\d+)?$/);
+    await page.goto('/settings');
+    await expect(page.getByText(new RegExp(`^App ${shown.replace(/\./g, '\\.')} · built`))).toBeVisible();
+  });
+
   test('settings ends with the FOSS notice linking to the source code', async ({ page }) => {
     await page.goto('/settings');
     const foss = page.getByRole('region', { name: 'Free and open source' });

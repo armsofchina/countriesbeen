@@ -3,8 +3,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
-const APP_VERSION = process.env.npm_package_version ?? '1.0.0';
+/** Version from package.json, shown as major.minor ("1.1.0" → "1.1"). Each release to main adds 0.1. */
+const PKG_VERSION = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
+const APP_VERSION = PKG_VERSION.replace(/\.0$/, '');
 
 export default defineConfig({
   resolve: {

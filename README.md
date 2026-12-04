@@ -494,7 +494,7 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **49 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **50 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
@@ -533,6 +533,12 @@ tests/support/            local Nostr relay and NIP-46 signer used by the e2e te
 
 The manifest uses standalone display, a stable start URL (`/?source=pwa`), theme
 colours, 192/512 px icons, a maskable icon and an Apple touch icon.
+
+## Versioning
+
+Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
+It lives in `package.json` (`1.1.0`, set with
+`npm version 1.2.0 --no-git-tag-version`). Settings shows it as *"App 1.1 · built …"*.
 
 ## Licences and attribution
 
