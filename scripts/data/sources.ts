@@ -98,6 +98,20 @@ export const SOURCES = {
     home: 'https://github.com/davidmegginson/ourairports-data',
     license: 'Public domain (OurAirports).',
   },
+  passportIndex: {
+    name: 'Passport Index dataset — visa requirements by passport (tidy, ISO-3)',
+    url: 'https://raw.githubusercontent.com/imorte/passport-index-data/main/passport-index-tidy-iso3.csv',
+    file: 'passport-index-tidy-iso3.csv',
+    home: 'https://github.com/imorte/passport-index-data',
+    license: 'MIT License (imorte/passport-index-data), compiled from passportindex.org.',
+  },
+  passportIndexReadme: {
+    name: 'Passport Index dataset — README (dataset date)',
+    url: 'https://raw.githubusercontent.com/imorte/passport-index-data/main/README.md',
+    file: 'passport-index-README.md',
+    home: 'https://github.com/imorte/passport-index-data',
+    license: 'MIT License (imorte/passport-index-data).',
+  },
   wikidataSparql: {
     name: 'Wikidata Query Service',
     url: 'https://query.wikidata.org/sparql',

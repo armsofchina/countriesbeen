@@ -21,6 +21,7 @@
     "data:stats": "tsx scripts/data/build-stats.ts",
     "data:attractions": "tsx scripts/data/build-attractions.ts",
     "data:airports": "tsx scripts/data/build-airports.ts",
+    "data:visas": "tsx scripts/data/build-visas.ts",
     "data:bundle": "tsx scripts/data/bundle.ts",
     "icons": "node scripts/make-icons.mjs"
   },
