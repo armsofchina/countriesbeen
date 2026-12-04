@@ -4,6 +4,11 @@ import oneway from '../fixtures/searchapi-oneway.json' with { type: 'json' };
 import roundtrip from '../fixtures/serpapi-roundtrip.json' with { type: 'json' };
 import { normalizeGoogleFlights } from '../../src/shared/normalize.ts';
 import type { FlightSearchRequest, FlightSearchResponse } from '../../src/shared/flights.ts';
+import { finalizeEvent, generateSecretKey, getPublicKey, type EventTemplate } from 'nostr-tools/pure';
+import { decrypt as nip44Decrypt, encrypt as nip44Encrypt, getConversationKey } from 'nostr-tools/nip44';
+import { decode } from 'nostr-tools/nip19';
+import { startMockRelay, type MockRelay } from '../support/mock-relay.ts';
+import { startMockBunker } from '../support/mock-bunker.ts';
 
 type Pov = { lat: number; lng: number; altitude: number };
 const pov = (page: Page) => page.evaluate(() => (window as unknown as { __countryTracker: { pointOfView(): Pov } }).__countryTracker.pointOfView());
@@ -710,3 +715,175 @@ test.describe('share placement, country names and share image', () => {
     expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 });
+
+test.describe('sync across devices (Nostr)', () => {
+  let relay: MockRelay;
+  test.beforeEach(async () => { relay = await startMockRelay(); });
+  test.afterEach(async () => { await relay.close(); });
+
+  /** Point this device at the local test relay only (before signing in, so no public relay is contacted). */
+  async function useTestRelay(page: Page) {
+    await page.goto('/settings');
+    const relays = page.locator('#sync details.relays');
+    await relays.locator('summary').click();
+    await relays.getByLabel('Add a relay').fill(relay.url);
+    await relays.getByRole('button', { name: 'Add' }).click();
+    for (const d of ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net']) await relays.getByRole('button', { name: `Remove ${d}` }).click();
+    await expect(relays.locator('summary')).toHaveText('Relays (1)');
+  }
+  const syncLine = (page: Page) => page.locator('#sync .sync-line');
+  const syncEvents = () => relay.events().filter((e) => e.kind === 30078);
+  const readDoc = (sk: Uint8Array) => {
+    const ev = syncEvents()[0];
+    return ev ? JSON.parse(nip44Decrypt(ev.content, getConversationKey(sk, getPublicKey(sk)))) : null;
+  };
+  const visitedToggle = (page: Page, name: string) => page.getByRole('button', { name: `Visited ${name}` });
+
+  test('a new sync key carries countries, passport and home airport to another device, both ways, encrypted', async ({ page, browser }) => {
+    // Device A creates the account.
+    await useTestRelay(page);
+    await page.getByRole('button', { name: 'Create a sync key' }).click();
+    const nsec = (await page.getByLabel('Secret key').first().textContent())!.trim();
+    expect(nsec).toMatch(/^nsec1[0-9a-z]{58}$/);
+    await expect(page.getByRole('button', { name: 'Start syncing' })).toBeDisabled();
+    await page.getByLabel('I’ve saved my secret key somewhere safe').check();
+    await page.getByRole('button', { name: 'Start syncing' }).click();
+    await expect(page.getByText('Signed in · 0 visited, 0 want to visit')).toBeVisible();
+    await expect(syncLine(page)).toContainText('Synced');
+    await expect(page.locator('#sync')).toContainText('a key on this device');
+
+    await page.getByLabel('Passport nationality').selectOption('gbr');
+    await page.getByLabel('Home airport').fill('LHR');
+    await page.getByRole('option', { name: /LHR/ }).first().click();
+    await page.getByRole('button', { name: 'Save LHR as home airport' }).click();
+    await expect(page.getByText(/Saved: .*\(LHR\)/)).toBeVisible();
+    // Move within the app (no reload), as people do; sync keeps running in the background.
+    await page.getByRole('link', { name: 'Countries' }).click();
+    await visitedToggle(page, 'Japan').click();
+    await page.getByRole('button', { name: 'Want to visit Peru' }).click();
+    // The relay holds one encrypted, addressable event with an opaque label and nothing readable.
+    const skA = decode(nsec as `nsec1${string}`).data;
+    await expect.poll(() => { const d = readDoc(skA); return [d?.travel?.jpn?.v, d?.travel?.per?.w, d?.prefs?.passport?.v, d?.prefs?.homeAirport?.v?.iata]; }, { timeout: 15_000 })
+      .toEqual([true, true, 'gbr', 'LHR']);
+    const ev = syncEvents()[0];
+    expect(syncEvents()).toHaveLength(1);
+    expect(ev.tags).toEqual([['d', expect.stringMatching(/^[0-9a-f]{64}$/)]]);
+    // NIP-44 v2 payload (base64, version byte 2). Plaintext markers use quotes or hyphens, which base64 can't produce by chance.
+    expect(ev.content).toMatch(/^[A-Za-z0-9+/]+=*$/);
+    expect(Buffer.from(ev.content, 'base64')[0]).toBe(2);
+    for (const leak of ['"jpn"', '"gbr"', '"LHR"', '"travel"', 'country-tracker']) expect(ev.content).not.toContain(leak);
+
+    // Device B signs in with the nsec and gets everything.
+    const ctxB = await browser.newContext({ serviceWorkers: 'block' });
+    const b = await ctxB.newPage();
+    await b.goto('/countries');
+    await b.getByRole('button', { name: 'Visited Kenya' }).click();
+    await useTestRelay(b);
+    await b.getByRole('button', { name: 'Paste your key' }).click();
+    await b.getByLabel('Secret key').fill(nsec);
+    await b.getByRole('button', { name: 'Sign in' }).click();
+    await expect(b.getByText('Signed in · 2 visited, 1 want to visit')).toBeVisible();
+    await expect(b.getByLabel('Passport nationality')).toHaveValue('gbr');
+    await expect(b.getByText('Saved: Heathrow (LHR)').or(b.getByText(/Saved: .*\(LHR\)/))).toBeVisible();
+    await b.goto('/countries');
+    await expect(visitedToggle(b, 'Japan')).toHaveAttribute('aria-pressed', 'true');
+    await expect(b.getByRole('button', { name: 'Want to visit Peru' })).toHaveAttribute('aria-pressed', 'true');
+
+    // B's Kenya (merged, not lost) reaches A, and B removing Japan reaches A live.
+    await b.getByRole('button', { name: 'Visited Japan' }).click();
+    await expect(visitedToggle(page, 'Kenya')).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+    await expect(visitedToggle(page, 'Japan')).toHaveAttribute('aria-pressed', 'false', { timeout: 20_000 });
+
+    // Sign out on B keeping the map; then sign out on A clearing the device.
+    await b.goto('/settings');
+    await b.getByRole('button', { name: 'Sign out' }).click();
+    await b.getByRole('button', { name: 'Sign out, keep my map here' }).click();
+    await expect(b.getByRole('button', { name: 'Create a sync key' })).toBeVisible();
+    await b.goto('/countries');
+    await expect(visitedToggle(b, 'Kenya')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Show secret key' }).click();
+    await expect(page.getByLabel('Secret key').first()).toHaveText(nsec);
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('button', { name: 'Sign out and clear this device' }).click();
+    await page.goto('/countries');
+    await expect(visitedToggle(page, 'Kenya')).toHaveAttribute('aria-pressed', 'false');
+    await ctxB.close();
+  });
+
+  test('signing in survives a reload and keeps syncing; bad keys are explained', async ({ page }) => {
+    const sk = generateSecretKey();
+    await useTestRelay(page);
+    await page.getByRole('button', { name: 'Paste your key' }).click();
+    await page.getByLabel('Secret key').fill('npub1abc');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('alert')).toContainText('That’s a public key (npub)');
+    await page.getByLabel('Secret key').fill(Buffer.from(sk).toString('hex'));
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(syncLine(page)).toContainText('Synced');
+    await page.reload();
+    await expect(syncLine(page)).toContainText('Synced');
+    await page.goto('/countries');
+    await visitedToggle(page, 'Chile').click();
+    await expect.poll(() => readDoc(sk)?.travel?.chl?.v ?? null, { timeout: 15_000 }).toBe(true);
+  });
+
+  test('a browser extension (NIP-07) signs in without the app seeing the key', async ({ page }) => {
+    const sk = generateSecretKey();
+    const pk = getPublicKey(sk);
+    await page.exposeFunction('__extSign', (t: EventTemplate) => finalizeEvent(t, sk));
+    await page.exposeFunction('__extEnc', (to: string, pt: string) => nip44Encrypt(pt, getConversationKey(sk, to)));
+    await page.exposeFunction('__extDec', (from: string, ct: string) => nip44Decrypt(ct, getConversationKey(sk, from)));
+    await page.addInitScript((pubkey) => {
+      const w = window as unknown as Record<string, (...a: unknown[]) => Promise<unknown>> & { nostr?: unknown };
+      w.nostr = {
+        getPublicKey: async () => pubkey,
+        signEvent: (t: unknown) => w.__extSign(t),
+        nip44: { encrypt: (to: unknown, pt: unknown) => w.__extEnc(to, pt), decrypt: (from: unknown, ct: unknown) => w.__extDec(from, ct) },
+      };
+    }, pk);
+    await useTestRelay(page);
+    await page.getByRole('button', { name: 'Use a browser extension' }).click();
+    await expect(syncLine(page)).toContainText('Synced');
+    await expect(page.locator('#sync')).toContainText('a browser extension');
+    await expect(page.getByRole('button', { name: 'Show secret key' })).toHaveCount(0);
+    await page.getByLabel('Passport nationality').selectOption('jpn');
+    await expect.poll(() => readDoc(sk)?.prefs?.passport?.v ?? null, { timeout: 15_000 }).toBe('jpn');
+  });
+
+  test('a remote signer works by bunker link and by pairing a signer app', async ({ page, browser }) => {
+    const sk = generateSecretKey();
+    const bunker = startMockBunker(sk, relay.url);
+    try {
+      await useTestRelay(page);
+      await page.getByRole('button', { name: /^Use a remote signer/ }).click();
+      await page.getByLabel('Bunker link').fill(bunker.bunkerUrl);
+      await page.getByRole('button', { name: 'Connect' }).click();
+      await expect(syncLine(page)).toContainText('Synced', { timeout: 30_000 });
+      await expect(page.locator('#sync')).toContainText('a remote signer');
+      await page.goto('/countries');
+      await visitedToggle(page, 'Norway').click();
+      await expect.poll(() => readDoc(sk)?.travel?.nor?.v ?? null, { timeout: 20_000 }).toBe(true);
+      expect(bunker.requests).toEqual(expect.arrayContaining(['connect', 'get_public_key', 'sign_event', 'nip44_encrypt']));
+
+      // A second device pairs by nostrconnect:// (what Amber does after scanning the QR code).
+      const ctx = await browser.newContext({ serviceWorkers: 'block' });
+      const p2 = await ctx.newPage();
+      await useTestRelay(p2);
+      await p2.getByRole('button', { name: /^Use a remote signer/ }).click();
+      await p2.getByRole('button', { name: 'Pair a signer app' }).click();
+      await expect(p2.getByRole('img', { name: 'QR code to pair a signer app' })).toBeVisible();
+      const uri = (await p2.getByRole('link', { name: 'Open signer app' }).getAttribute('href'))!;
+      expect(uri).toMatch(/^nostrconnect:\/\//);
+      await p2.waitForTimeout(500);
+      await bunker.pair(uri);
+      await expect(p2.getByText('Signed in · 1 visited, 0 want to visit')).toBeVisible({ timeout: 30_000 });
+      await p2.goto('/countries');
+      await expect(visitedToggle(p2, 'Norway')).toHaveAttribute('aria-pressed', 'true');
+      await ctx.close();
+    } finally {
+      bunker.close();
+    }
+  });
+});
+

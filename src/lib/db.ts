@@ -127,3 +127,16 @@ export async function pruneSnapshots(retentionDays: number, max = 30): Promise<n
   for (const s of doomed) if (s.id != null) await deleteSnapshot(s.id);
   return doomed.length;
 }
+
+/** Device-local values that are never exported in backups (e.g. the sync account). */
+export async function getMeta<T>(key: string): Promise<T | undefined> {
+  return (await (await openTrackerDb()).get('meta', key))?.value as T | undefined;
+}
+
+export async function putMeta(key: string, value: unknown): Promise<void> {
+  await (await openTrackerDb()).put('meta', { key, value });
+}
+
+export async function deleteMeta(key: string): Promise<void> {
+  await (await openTrackerDb()).delete('meta', key);
+}

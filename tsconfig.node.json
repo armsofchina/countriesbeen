@@ -27,6 +27,7 @@
     "api",
     "server",
     "scripts/data",
-    "tests/e2e"
+    "tests/e2e",
+    "tests/support"
   ]
 }

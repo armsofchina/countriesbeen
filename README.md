@@ -33,11 +33,12 @@ search, sorting, the airport directory, copying, CSV export and backup/restore.
 7. [Map and boundary conventions](#map-and-boundary-conventions)
 8. [Statistics sources](#statistics-sources)
 9. [Passport and entry requirements](#passport-and-entry-requirements)
-10. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
-11. [Reference-data pipeline](#reference-data-pipeline)
-12. [Testing](#testing)
-13. [Project layout](#project-layout)
-14. [Installing on phones](#installing-on-phones)
+10. [Sync across devices (Nostr)](#sync-across-devices-nostr)
+11. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
+12. [Reference-data pipeline](#reference-data-pipeline)
+13. [Testing](#testing)
+14. [Project layout](#project-layout)
+15. [Installing on phones](#installing-on-phones)
 
 See [`docs/REPORT.md`](docs/REPORT.md) for missing data, external dependencies,
 the test summary and device-testing limitations.
@@ -198,7 +199,9 @@ always gets its name, so more names appear as you zoom in.
 ## Your data, backup and restore
 
 - Records are stored **on this device, in this browser, for this site address**
-  (IndexedDB database `country-tracker`, schema version 1). Settings explains this,
+  (IndexedDB database `country-tracker`, schema version 1). Nothing is uploaded
+  unless you turn on [sync](#sync-across-devices-nostr), which encrypts first; the
+  sync key and sync state are never included in backups. Settings explains this,
   shows storage usage, and offers **Request persistent storage**. Denial is handled
   gracefully, with a reminder to keep backups.
 - **Paste a list of visited countries** (Countries screen and Settings): paste names
@@ -335,8 +338,9 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
 ## Passport and entry requirements
 
 - **Setting:** Settings → **Passport** has a *Passport nationality* picker with 199
-  passports (the 197 countries plus Hong Kong and Macao). It's optional, saved only
-  on this device, included in backups, and never sent anywhere.
+  passports (the 197 countries plus Hong Kong and Macao). It's optional, saved on
+  this device and included in backups. It leaves the device only if you turn on
+  sync, and then only encrypted.
 - **Country sheet:** with a passport chosen, the sheet header shows a colour-coded
   badge on every tab, such as *"Visa-free · 90 days · United States passport"*.
   The badges are **Visa-free** (with the day limit where known), **Visa on arrival**,
@@ -349,6 +353,73 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
   alpha-3 codes and covers all 197 × 199 pairs with no gaps. It's bundled as a
   17 KB (gzipped) precached asset, so it works offline. It describes tourist
   visits; the app tells people to confirm with official sources because rules change.
+
+## Sync across devices (Nostr)
+
+Optional and off by default. Settings → **Sync across devices** keeps these the
+same on every device you sign in on:
+
+- visited and want-to-visit countries;
+- passport and home airport;
+- flight preferences: cabin, currency, travellers, alliance, stops and trip type;
+- display settings: country names, motion and disputed areas.
+
+Flight searches, saved fares, per-country arrival airports and storage settings
+stay on each device.
+
+**Signing in.** There's no email, password or account server: your account is a
+Nostr key. There are four ways in:
+
+- **Create a sync key.** Makes a fresh key and shows the `nsec` once, with
+  **Copy** and an *"I've saved my secret key"* confirmation. Recommended, because
+  your public Nostr profile isn't linked to the app.
+- **Paste your key.** Accepts `nsec1…`, 64-character hex, or `ncryptsec1…`
+  (NIP-49, with its password). A pasted `npub` is explained.
+- **Use a browser extension (NIP-07).** For example Alby or nos2x. The app never
+  sees the key, and the extension must support NIP-44.
+- **Use a remote signer (NIP-46).** Paste a `bunker://` link, or **Pair a signer
+  app** such as Amber: scan the QR code, or tap **Open signer app** on the same
+  phone.
+
+The key (or the remote signer's pairing) is remembered on that device until you
+**Sign out**. Signing out offers *keep my map here* or *clear this device*, and
+the account's encrypted copy stays on the relays. **Show secret key** reveals the
+`nsec` on devices that hold it.
+
+**What is stored where.** Each account has one addressable event of kind 30078
+(NIP-78, generic app data):
+
+- Its `d` tag is `sha256("country-tracker/sync/v1/" + pubkey)`, so relays see a
+  meaningless hash rather than an app name.
+- Its content is the whole sync document, encrypted with **NIP-44 to your own key**.
+
+Relays can see your public key, your IP address, when you sync and the size of
+the ciphertext. They can't see your countries, passport, airport or settings.
+Someone who knows this scheme and a given npub could check whether that npub uses
+the app, which is another reason to use a dedicated key.
+
+**Merging.** The device copy stays the primary one, and everything works offline
+as before.
+
+- **Merge rules.** Countries merge one by one, and each synced setting is a
+  single field. The newer change wins, and on a tie the account's copy wins.
+- **Removals.** Removing a country records a removal, so it reaches other devices
+  instead of being undone by them.
+- **First sign-in.** Signing in on a device that already has countries merges
+  them in. On that first sign-in, the account's existing settings win over the
+  device's defaults.
+- **When it syncs.** At start, about 1.5 s after a change, when the device comes
+  back online, when the app returns to the foreground, every 5 minutes, and live
+  when another device publishes.
+- **Offline.** Changes made offline sync later, because the engine compares the
+  device against the last synced copy.
+
+**Relays.** The defaults are `wss://relay.damus.io`, `wss://nos.lol` and
+`wss://relay.primal.net`. Edit them under **Relays**: `wss://` only, plus `ws://`
+to `localhost` for your own relay. Use the same list on every device.
+
+The Nostr code (`nostr-tools`, about 41 KB gzipped, plus the panel at 7.6 KB)
+loads only when Settings is opened or the device is signed in.
 
 ## Attractions: sources and ranking method
 
@@ -411,8 +482,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **146 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **158 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, sync merging, tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -423,14 +494,16 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **45 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **49 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
 the three-tab country sheet, old tab links, the ivory sheet, the midnight tab
-screens, and the passport setting with visa badges (including offline). If your
+screens, the passport setting with visa badges (including offline), and Nostr sync
+between two devices with a local test relay (new key, pasted key, browser
+extension, bunker link and signer-app pairing). If your
 Playwright browser differs from the pinned `@playwright/test` version, set
 `PW_CHROMIUM_PATH`.
 
@@ -444,10 +517,12 @@ src/components/           globe, 2D fallback, panel, tabs, flights UI
 src/screens/              Countries, Settings, About
 src/state/, src/lib/      store (IndexedDB), search, CSV, backup, share helpers
 src/pwa/                  offline status, update and install prompts
+src/sync/                 Nostr sync: document merge, signers, engine, Settings panel
 src/data/generated/       bundled reference datasets (committed)
 data/manual/              hand-maintained inputs (registry, aliases, mappings, gateways…)
 scripts/data/             reproducible pipeline
 tests/unit, tests/e2e     Vitest and Playwright suites
+tests/support/            local Nostr relay and NIP-46 signer used by the e2e tests
 ```
 
 ## Installing on phones
@@ -465,7 +540,8 @@ App code: MIT (see `LICENSE`). The bottom of Settings says the app is free and
 open source and links to this repository (view the code, or fork and remix it).
 Fonts (self-hosted, SIL Open Font License 1.1):
 Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
-and they are precached for offline use. Icons are inline SVGs drawn for this app. Data: Natural Earth (public domain), UN WPP 2024
+and they are precached for offline use. Icons are inline SVGs drawn for this app.
+Libraries for sync: `nostr-tools` (Unlicense) and `uqr` (MIT, QR codes). Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
 (attribution), Wikidata and Wikimedia page views (CC0), OurAirports (public domain),
 the Passport Index dataset (MIT), and Freedom House (see the redistribution note in `docs/REPORT.md`).

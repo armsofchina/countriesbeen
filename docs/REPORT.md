@@ -12,6 +12,7 @@ window is the 60 days before that date. The Freedom House edition is fixed at
 | Live provider verification | **Not run against a real key** | Request mapping, error handling and normalisation are tested against the providers' documented parameters and response shapes (fixtures in `tests/fixtures/`). Run one search after adding a key to confirm the account works. |
 | Freedom House redistribution permission | **Needs your decision** | Freedom House data is "free for personal, academic, governmental, nonprofit, and other limited uses". Commercial use or redistribution needs written permission ([data-request](https://freedomhouse.org/data-request)). The 2025 scores are bundled with attribution and links. For a public or commercial deployment, request permission, or remove the Freedom House block by emptying `freedomHouse` in `data/manual/mappings.json` and rerunning `npm run data:stats`. |
 | Provider terms for saved results | Your account's terms apply | Snapshots are user-controlled. They are kept 14 days by default (3–30 configurable), can be deleted from Settings, and are excluded from backups unless opted in. Check your SearchApi/SerpApi plan's retention terms; SearchApi's `zero_retention` is enterprise-only. |
+| Sync relays | Defaults set, editable | Sync uses `wss://relay.damus.io`, `wss://nos.lol` and `wss://relay.primal.net`. From this build environment nos.lol and relay.primal.net answered; relay.damus.io refused the cloud machine's connection (it is widely reachable from phones and home networks). One reachable relay is enough. Public relays may prune data, so consider a paid or self-hosted relay for long-term durability. |
 | Custom domain | Optional | Records are per origin. Choose the production domain before users start recording, or ask them to back up and restore. |
 
 ## 2. Source gaps (shown honestly in the app)
@@ -70,7 +71,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 146 passing.** `npm test`
+**Unit (Vitest): 158 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -100,6 +101,14 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 - Backup and CSV: round trip, schema and unknown-ID validation, restore preview,
   RFC 4180 escaping, dated file names, copy formats; the passport round-trips, an
   invalid one is dropped with a warning, and older backups without it restore cleanly.
+- Sync (Nostr): first sync publishes the device; a second device keeps its own
+  countries but takes the account's settings; removals leave tombstones that beat
+  older copies and can be re-added later; concurrent edits merge per country and
+  per setting (order-independent, ties to the account copy); unchanged state
+  matches the last synced copy exactly; display settings exclude device-only
+  fields; malformed or foreign documents are rejected; `nsec`/hex/`ncryptsec`
+  parsing (wrong password explained, `npub` explained); relay URL rules; the `d`
+  tag is a hash; NIP-44 self-encryption round trips and signed events verify.
 - Visas: every Passport Index value encodes and decodes; badge and explanation
   wording; the dataset date is read from the README; the bundled table covers all
   197 destinations for every passport (plus Hong Kong and Macao) with no blanks;
@@ -120,7 +129,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 45 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 49 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -190,6 +199,22 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     focused, the choice survives a reload, and clearing it removes the badges.
 32. With no passport, the sheet's inline picker works offline (Germany → Thailand
     "Visa-free · 60 days", Cambodia visa on arrival).
+33. Sync with a new key, between two separate browser profiles and a local test
+    relay:
+    - Device A creates a key and adds Japan, Peru, a GB passport and Heathrow.
+    - The relay holds exactly one kind-30078 event, with a 64-hex `d` tag and a
+      NIP-44 v2 payload containing no readable data.
+    - Device B, which already had Kenya, pastes the `nsec`. It sees "2 visited,
+      1 want to visit", the passport and the home airport.
+    - Kenya reaches A, and B removing Japan reaches A live.
+    - Signing out keeps the map, or clears the device.
+34. A pasted hex key survives a reload and keeps syncing, and a pasted `npub` is
+    explained.
+35. A NIP-07 browser extension signs and encrypts. There is no "Show secret key",
+    and the published copy decrypts with the extension's key.
+36. A NIP-46 remote signer by `bunker://` link (connect, get_public_key,
+    sign_event, nip44_encrypt). A second device pairs by `nostrconnect://`, as
+    Amber would after scanning the QR code, and receives the map.
 
 ## 5. Device-testing limitations
 

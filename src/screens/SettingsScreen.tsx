@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CORE_IDS, DESTINATIONS, DEST_BY_ID, loadAirports } from '../data/reference';
 import {
@@ -22,6 +22,7 @@ import { fmtDateTime, fmtDayMonthYear } from '../lib/format';
 import { PassportSelect, useVisaFile } from '../components/Visa';
 
 const knownIds = new Set(DESTINATIONS.map((d) => d.id));
+const AccountPanel = lazy(() => import('../sync/AccountPanel'));
 
 function mb(n: number | null) {
   return n == null ? 'unknown' : `${(n / 1024 / 1024).toFixed(1)} MB`;
@@ -136,6 +137,11 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
         <p className="small muted">App {__APP_VERSION__} · built {fmtDateTime(__BUILD_TIME__)}</p>
       </section>
 
+      <section id="sync" aria-labelledby="sync-h">
+        <h2 id="sync-h">Sync across devices</h2>
+        <Suspense fallback={<p className="small muted">Loading…</p>}><AccountPanel /></Suspense>
+      </section>
+
       <section>
         <h2>Share your map</h2>
         <p className="small">Create a public link to your visited countries. It contains only the list of countries, nothing about you, and everyone with exactly the same countries gets the same link.</p>
@@ -148,7 +154,7 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
         <PassportSelect id="passport-select" />
         <p className="small muted">
           Tourist-visit rules from the <a href={visas?.source.url ?? 'https://github.com/imorte/passport-index-data'} target="_blank" rel="noopener noreferrer">Passport Index dataset</a>
-          {visas ? `, updated ${fmtDayMonthYear(visas.version)}` : ''}, bundled for offline use. Rules change: confirm with official sources before you travel. Your passport stays on this device and is never sent anywhere.
+          {visas ? `, updated ${fmtDayMonthYear(visas.version)}` : ''}, bundled for offline use. Rules change: confirm with official sources before you travel. Your passport stays on this device; if you turn on sync it is encrypted before it leaves.
         </p>
       </section>
 
@@ -189,7 +195,7 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
 
       <section>
         <h2>Your travel records</h2>
-        <p className="small">Your records are stored only on this device, in this browser, for this website address. They are not uploaded anywhere. Clearing browser data, using another browser, or opening the app at a different address will not show them, so keep a backup.</p>
+        <p className="small">Your records are stored on this device, in this browser, for this website address. Nothing is uploaded unless you turn on Sync across devices, and then only encrypted. Without sync, clearing browser data, using another browser, or opening the app at a different address will not show them, so keep a backup.</p>
         <p className="small muted">
           Storage: {storage?.persisted ? 'persistent (protected from automatic cleanup)' : storage?.persisted === false ? 'best-effort (the browser may clear it under storage pressure)' : 'status unknown'} · used {mb(storage?.usage ?? null)} of {mb(storage?.quota ?? null)}
         </p>

@@ -261,6 +261,30 @@ export async function applyTravelImport(records: TravelRecord[], mode: 'merge' |
   }
 }
 
+/**
+ * Applies changes that arrived from another device (sync). Unlike a restore it
+ * keeps the undo history, since these aren't actions taken on this device.
+ */
+export function applyRemoteTravel(records: TravelRecord[]): void {
+  if (!records.length) return;
+  const travel = { ...state.travel };
+  for (const r of records) {
+    if (!DEST_BY_ID.has(r.id)) continue;
+    if (r.visited || r.wantToVisit) travel[r.id] = r;
+    else delete travel[r.id];
+  }
+  emit({ travel });
+  void persist(() => putTravelBatch(records));
+}
+
+export function applyRemotePrefs(patch: Partial<Prefs>): void {
+  const keys = Object.keys(patch) as (keyof Prefs)[];
+  if (!keys.length) return;
+  const prefs = mergePrefs({ ...state.prefs, ...patch });
+  emit({ prefs });
+  void persist(async () => { for (const k of keys) await putPref(k, prefs[k]); });
+}
+
 export async function applyPrefsImport(prefs: Partial<Prefs>): Promise<void> {
   const next = mergePrefs({ ...state.prefs, ...prefs });
   emit({ prefs: next });
