@@ -76,8 +76,9 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
   const bodyRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [dragDy, setDragDy] = useState(0);
-  // Clicks that end a drag (on a button the swipe started on) are swallowed.
-  const dragEndedAt = useRef(0);
+  // Clicks that end a drag (on a button the swipe started on) are swallowed. Starts at
+  // -Infinity: performance.now() counts from page load, so 0 would swallow early taps.
+  const dragEndedAt = useRef(Number.NEGATIVE_INFINITY);
   // Returning to Explore reopens the sub-view the person last used.
   const lastExplore = useRef<'sights' | 'heritage'>('sights');
   useEffect(() => { if (tab === 'sights' || tab === 'heritage') lastExplore.current = tab; }, [tab]);
