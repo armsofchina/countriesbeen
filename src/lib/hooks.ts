@@ -20,6 +20,13 @@ export function useReducedMotion(): boolean {
   return pref === 'reduce' || (pref === 'system' && system);
 }
 
+/** Whether the country pages use the dark palette (Settings › Display › Country pages). */
+export function useDarkSheet(): boolean {
+  const pref = useStore((s) => s.prefs.ui.sheetTheme);
+  const system = useMediaQuery('(prefers-color-scheme: dark)');
+  return pref === 'dark' || (pref === 'system' && system);
+}
+
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {

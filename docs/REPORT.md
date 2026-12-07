@@ -71,7 +71,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 158 passing.** `npm test`
+**Unit (Vitest): 159 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -106,7 +106,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   older copies and can be re-added later; concurrent edits merge per country and
   per setting (order-independent, ties to the account copy); unchanged state
   matches the last synced copy exactly; display settings exclude device-only
-  fields; malformed or foreign documents are rejected; `nsec`/hex/`ncryptsec`
+  fields; the country page colour syncs as its own field (so 1.1 clients ignore it
+  rather than re-publishing), and an account value wins over a device whose last
+  sync predates it; unknown colour values fall back to light; malformed or foreign documents are rejected; `nsec`/hex/`ncryptsec`
   parsing (wrong password explained, `npub` explained); relay URL rules; the `d`
   tag is a hash; NIP-44 self-encryption round trips and signed events verify.
 - Visas: every Passport Index value encodes and decodes; badge and explanation
@@ -129,7 +131,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 50 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 52 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -215,6 +217,16 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 36. A NIP-46 remote signer by `bunker://` link (connect, get_public_key,
     sign_event, nip44_encrypt). A second device pairs by `nostrconnect://`, as
     Amber would after scanning the QR code, and receives the map.
+37. Country sheet swipes, made of real touch events: on the half-open sheet, a swipe up
+    on the content expands the sheet without scrolling it; once expanded, the same
+    swipe scrolls the content; a pull down from the top collapses it; a swipe that
+    starts on **Mark as visited** expands the sheet without marking the country; a
+    swipe down on the header collapses and a long one closes. The globe's camera
+    and the page scroll position don't change, and a tap still marks a country.
+38. Settings → Display → **Country pages**: Light is the default even on a device in
+    dark mode. Dark makes the sheet slate (#111A23) with ivory text (#F5F1E8) and
+    survives a reload. Auto follows the device's colour scheme and switches live
+    when it changes.
 
 ## 5. Device-testing limitations
 
@@ -223,6 +235,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   software WebGL (SwiftShader). Real-device frame rates, pinch-zoom feel, Safari's
   Add-to-Home-Screen flow, iOS storage eviction and safe-area rendering on notched
   phones still need hands-on checks.
+- **Sheet gestures on iOS Safari** rely on `touch-action` and the root element's
+  `overscroll-behavior: none` (iOS 16 and later) to keep the page from bouncing
+  behind the sheet. They were tested with emulated touch in Chromium only.
 - **Pinch-to-zoom** is provided by three.js OrbitControls (two-pointer dolly).
   Wheel zoom and button zoom were tested; pinch was not tested with real touch
   hardware.

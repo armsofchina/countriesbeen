@@ -1,5 +1,15 @@
-/** Country details: ivory bottom sheet on mobile, side panel on desktop. */
-import { useEffect, useRef, useState } from 'react';
+/**
+ * Country details: a bottom sheet on mobile, a side panel on desktop. Ivory by
+ * default, or dark (Settings › Display › Country pages).
+ *
+ * The mobile sheet behaves like a native one: while it is half open, a vertical
+ * swipe anywhere on it moves the sheet (up expands, down collapses or closes)
+ * instead of scrolling a small strip of content or the page behind; once
+ * expanded, the content scrolls on its own and a pull down from the top
+ * collapses it again.
+ */
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useDarkSheet } from '../lib/hooks';
 import { DEST_BY_ID, STATS } from '../data/reference';
 import { statusOf, STATUS_LABEL } from '../lib/colors';
 import { useStore } from '../state/store';
@@ -25,6 +35,28 @@ const TABS: { id: TopTab; label: string }[] = [
 ];
 const topOf = (t: Tab): TopTab => (t === 'sights' || t === 'heritage' ? 'explore' : t);
 
+/* Sheet gesture thresholds (CSS pixels, and pixels per millisecond for flicks). */
+const DRAG_SLOP = 8;
+const EXPAND_AT = 40;
+const COLLAPSE_AT = 60;
+const CLOSE_AT = 110;
+const PULL_TO_COLLAPSE = 90;
+const FLICK = 0.5;
+
+interface Drag {
+  id: number;
+  x0: number;
+  y0: number;
+  /** Sheet height when the drag started, and the most it may grow to. */
+  h0: number;
+  maxH: number;
+  /** Past the slop: the sheet follows the finger and the pointer is captured. */
+  active: boolean;
+  lastY: number;
+  lastT: number;
+  vy: number;
+}
+
 interface Props {
   id: string;
   tab: Tab;
@@ -39,10 +71,13 @@ interface Props {
 export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, onClose, onShowOnGlobe }: Props) {
   const d = DEST_BY_ID.get(id);
   const rec = useStore((s) => s.travel[id]);
+  const dark = useDarkSheet();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const dragStart = useRef<number | null>(null);
+  const drag = useRef<Drag | null>(null);
   const [dragDy, setDragDy] = useState(0);
+  // Clicks that end a drag (on a button the swipe started on) are swallowed.
+  const dragEndedAt = useRef(0);
   // Returning to Explore reopens the sub-view the person last used.
   const lastExplore = useRef<'sights' | 'heritage'>('sights');
   useEffect(() => { if (tab === 'sights' || tab === 'heritage') lastExplore.current = tab; }, [tab]);
@@ -54,6 +89,31 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
   // A different tab starts at its top.
   const topTab = topOf(tab);
   useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [topTab]);
+  // Expanded: pulling down from the top of the content collapses the sheet. Touch events
+  // keep arriving while the browser scrolls natively, unlike pointer events.
+  useEffect(() => {
+    const b = bodyRef.current;
+    if (!b || desktop || !expanded) return;
+    let start: { x: number; y: number; top: number } | null = null;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      start = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, top: b.scrollTop } : null;
+    };
+    const onEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (!start || !t) return;
+      const dy = t.clientY - start.y;
+      const dx = t.clientX - start.x;
+      if (start.top <= 0 && b.scrollTop <= 0 && dy > PULL_TO_COLLAPSE && dy > Math.abs(dx) * 1.5) onExpanded(false);
+      start = null;
+    };
+    b.addEventListener('touchstart', onStart, { passive: true });
+    b.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      b.removeEventListener('touchstart', onStart);
+      b.removeEventListener('touchend', onEnd);
+    };
+  }, [desktop, expanded, onExpanded]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -66,11 +126,77 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
   const top = topTab;
   const pickTop = (t: TopTab) => onTab(t === 'explore' ? lastExplore.current : t);
 
+  /* Sheet dragging (mobile only). Expanded, the content area scrolls natively instead. */
+  const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (desktop || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('input, textarea, [contenteditable="true"]')) return;
+    if (expanded && bodyRef.current?.contains(target)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    drag.current = {
+      id: e.pointerId, x0: e.clientX, y0: e.clientY, h0: rect.height,
+      // As tall as the expanded sheet can get (7% of the screen stays visible above it).
+      maxH: Math.max(rect.height, rect.bottom - window.innerHeight * 0.07),
+      active: false, lastY: e.clientY, lastT: e.timeStamp, vy: 0,
+    };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const g = drag.current;
+    if (!g || e.pointerId !== g.id) return;
+    const dy = e.clientY - g.y0;
+    const dx = e.clientX - g.x0;
+    if (!g.active) {
+      if (Math.abs(dx) > DRAG_SLOP && Math.abs(dx) > Math.abs(dy)) { drag.current = null; return; }
+      if (Math.abs(dy) < DRAG_SLOP) return;
+      g.active = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    const dt = e.timeStamp - g.lastT;
+    if (dt > 0) g.vy = (e.clientY - g.lastY) / dt;
+    g.lastY = e.clientY;
+    g.lastT = e.timeStamp;
+    setDragDy(dy);
+  };
+  const endDrag = (e: ReactPointerEvent<HTMLElement>, cancelled: boolean) => {
+    const g = drag.current;
+    if (!g || e.pointerId !== g.id) return;
+    drag.current = null;
+    if (!g.active) return;
+    dragEndedAt.current = performance.now();
+    const dy = e.clientY - g.y0;
+    setDragDy(0);
+    if (cancelled) return;
+    const flickUp = g.vy < -FLICK;
+    const flickDown = g.vy > FLICK;
+    if (expanded) {
+      if (dy > COLLAPSE_AT || (flickDown && dy > DRAG_SLOP)) onExpanded(false);
+    } else if (dy < -EXPAND_AT || (flickUp && dy < -DRAG_SLOP)) {
+      onExpanded(true);
+    } else if (dy > CLOSE_AT || (flickDown && dy > EXPAND_AT)) {
+      onClose();
+    }
+  };
+  const onClickCapture = (e: ReactMouseEvent) => {
+    if (performance.now() - dragEndedAt.current < 400) { e.preventDefault(); e.stopPropagation(); }
+  };
+  // While dragging: up grows the half-open sheet (up to its expanded height); down slides it away.
+  let dragStyle: CSSProperties | undefined;
+  if (!desktop && dragDy && drag.current) {
+    const { h0, maxH } = drag.current;
+    if (dragDy < 0 && !expanded) dragStyle = { height: `${Math.min(maxH, h0 - dragDy)}px`, transition: 'none' };
+    else if (dragDy > 0) dragStyle = { transform: `translateY(${dragDy}px)`, transition: 'none' };
+  }
+
   return (
     <aside
-      className={`panel ivory ${desktop ? 'side' : 'sheet'} ${expanded ? 'expanded' : ''}`}
+      className={`panel ${dark ? 'slate' : 'ivory'} ${desktop ? 'side' : 'sheet'} ${expanded ? 'expanded' : ''}`}
       aria-labelledby="panel-title"
-      style={!desktop && dragDy ? { transform: `translateY(${Math.max(-40, dragDy)}px)` } : undefined}
+      style={dragStyle}
+      onPointerDown={desktop ? undefined : onPointerDown}
+      onPointerMove={desktop ? undefined : onPointerMove}
+      onPointerUp={desktop ? undefined : (e) => endDrag(e, false)}
+      onPointerCancel={desktop ? undefined : (e) => endDrag(e, true)}
+      onClickCapture={desktop ? undefined : onClickCapture}
     >
       {!desktop && (
         <button
@@ -79,17 +205,6 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
           aria-label={expanded ? 'Collapse details' : 'Expand details'}
           aria-expanded={expanded}
           onClick={() => onExpanded(!expanded)}
-          onPointerDown={(e) => { dragStart.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => { if (dragStart.current != null) setDragDy(e.clientY - dragStart.current); }}
-          onPointerUp={() => {
-            if (dragStart.current != null) {
-              if (dragDy < -40) onExpanded(true);
-              else if (dragDy > 120) (expanded ? onExpanded(false) : onClose());
-              else if (dragDy > 40) onExpanded(false);
-            }
-            dragStart.current = null;
-            setDragDy(0);
-          }}
         ><span /></button>
       )}
       <header className="panel-head">
@@ -132,7 +247,15 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
           >{t.label}</button>
         ))}
       </div>
-      <div className="panel-body" ref={bodyRef} role="tabpanel" id={`tabpanel-${top}`} aria-labelledby={`tab-${top}`}>
+      <div
+        className="panel-body"
+        ref={bodyRef}
+        role="tabpanel"
+        id={`tabpanel-${top}`}
+        aria-labelledby={`tab-${top}`}
+        // A wheel or keyboard scroll in the half-open sheet opens it fully first.
+        onScroll={desktop || expanded ? undefined : (e) => { if (e.currentTarget.scrollTop > 2) onExpanded(true); }}
+      >
         {top === 'overview' && <Overview id={id} />}
         {top === 'explore' && (
           <>

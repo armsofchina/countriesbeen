@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { encrypt as ncryptsecEncrypt } from 'nostr-tools/nip49';
 import { generateSecretKey, getPublicKey, verifyEvent } from 'nostr-tools/pure';
 import { decrypt as nip44Decrypt, getConversationKey } from 'nostr-tools/nip44';
-import { DEFAULT_PREFS, type Prefs } from '../../src/state/store';
+import { DEFAULT_PREFS, sanitizeUi, type Prefs, type UiPrefs } from '../../src/state/store';
 import type { TravelRecord } from '../../src/lib/db';
 import {
   buildLocalDoc, canonical, mergeDocs, parseDoc, prefChanges, travelChanges, type SyncDoc,
@@ -78,6 +78,28 @@ describe('sync document merge', () => {
     expect(d.prefs.display?.v).not.toHaveProperty('snapshotRetentionDays');
   });
 
+  it('the country page colour syncs as its own setting, and an account value wins over a device that never synced it', () => {
+    const dark = { ...DEFAULT_PREFS.ui, sheetTheme: 'dark' as const };
+    const fromA = buildLocalDoc({}, prefsWith({ ui: dark }), null, NOW);
+    expect(fromA.prefs.sheetTheme).toEqual({ v: 'dark', t: '' });
+    // Its own field, so versions that only know `display` don't see a changed display.
+    expect(fromA.prefs.display?.v).not.toHaveProperty('sheetTheme');
+    // A device whose last sync predates the setting: the account's value wins over its default.
+    const oldBase: SyncDoc = { ...fromA, prefs: { ...fromA.prefs } };
+    delete oldBase.prefs.sheetTheme;
+    const deviceB = buildLocalDoc({}, DEFAULT_PREFS, oldBase, T3);
+    expect(deviceB.prefs.sheetTheme).toEqual({ v: 'light', t: '' });
+    const remote: SyncDoc = { ...fromA, prefs: { ...fromA.prefs, sheetTheme: { v: 'dark', t: T2 } } };
+    const merged = mergeDocs(deviceB, remote);
+    expect(merged.prefs.sheetTheme?.v).toBe('dark');
+    expect(prefChanges(merged, DEFAULT_PREFS)).toEqual({ ui: { ...DEFAULT_PREFS.ui, sheetTheme: 'dark' } });
+    // Changed together with a display setting, both land in ui.
+    const both: SyncDoc = { ...merged, prefs: { ...merged.prefs, display: { v: { motion: 'reduce', showDisputed: false, showLabels: true }, t: T2 } } };
+    expect(prefChanges(both, DEFAULT_PREFS).ui).toMatchObject({ sheetTheme: 'dark', motion: 'reduce', showDisputed: false, showLabels: true });
+    // Unknown values from an old backup or a hand-edited copy fall back to light.
+    expect(sanitizeUi({ ...DEFAULT_PREFS.ui, sheetTheme: 'sepia' } as unknown as UiPrefs).sheetTheme).toBe('light');
+  });
+
   it('canonical JSON ignores key order', () => {
     expect(canonical({ b: 1, a: { d: 2, c: 3 } })).toBe(canonical({ a: { c: 3, d: 2 }, b: 1 }));
   });
@@ -92,6 +114,7 @@ describe('parsing documents from relays', () => {
       homeAirport: { v: { iata: 'LHR', ident: 'EGLL', name: 'Heathrow', city: 'London', country: 'GB', savedAt: T1 }, t: T1 },
       flight: { v: { ...DEFAULT_PREFS.flight, cabin: 'first' }, t: T1 },
       display: { v: { motion: 'reduce', showDisputed: false, showLabels: true }, t: T1 },
+      sheetTheme: { v: 'system', t: T1 },
     },
   };
 
@@ -102,13 +125,14 @@ describe('parsing documents from relays', () => {
     expect(d.prefs.homeAirport?.v?.iata).toBe('LHR');
     expect(d.prefs.flight?.v.cabin).toBe('first');
     expect(d.prefs.display?.v.motion).toBe('reduce');
+    expect(d.prefs.sheetTheme?.v).toBe('system');
   });
 
   it('rejects other apps’ data and bad settings', () => {
     expect(parseDoc({ ...good, app: 'other' }, known)).toBeNull();
     expect(parseDoc({ ...good, v: 2 }, known)).toBeNull();
     expect(parseDoc('nope', known)).toBeNull();
-    const bad = parseDoc({ ...good, prefs: { passport: { v: '<b>', t: T1 }, homeAirport: { v: { iata: 'lhr' }, t: T1 }, flight: { v: { cabin: 'yacht' }, t: T1 }, display: { v: { motion: 'wild' }, t: 'x' } } }, known)!;
+    const bad = parseDoc({ ...good, prefs: { passport: { v: '<b>', t: T1 }, homeAirport: { v: { iata: 'lhr' }, t: T1 }, flight: { v: { cabin: 'yacht' }, t: T1 }, display: { v: { motion: 'wild' }, t: 'x' }, sheetTheme: { v: 'neon', t: T1 } } }, known)!;
     expect(bad.prefs).toEqual({});
   });
 });

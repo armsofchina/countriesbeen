@@ -29,6 +29,22 @@ async function tapAt(page: Page, pt: { x: number; y: number }) {
   await page.mouse.up();
 }
 
+/**
+ * A one-finger swipe made of real touch events (Chromium only), released slowly so it isn't a flick.
+ * Each event waits for a frame, and SwiftShader renders the globe slowly, so keep steps few.
+ */
+async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, steps = 4) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }] });
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(80);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
 async function searchCountry(page: Page, q: string) {
   await page.getByRole('combobox', { name: 'Search countries' }).fill(q);
   await page.keyboard.press('Enter');
@@ -548,6 +564,59 @@ test.describe('first run and the country sheet', () => {
     await expect(page.getByRole('radio', { name: 'Sights' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  test('swipes on the country sheet move the sheet and scroll its content, never the globe or page', async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openGlobe(page);
+    await page.getByRole('button', { name: 'Hide the introduction' }).click();
+    await searchCountry(page, 'Japan');
+    const sheet = page.locator('.panel.sheet');
+    const body = sheet.locator('.panel-body');
+    await expect(sheet.getByRole('heading', { name: 'Japan' })).toBeVisible();
+    await expect(sheet).not.toHaveClass(/expanded/);
+    await page.waitForTimeout(800);
+    const before = await pov(page);
+    const pageScroll = () => page.evaluate(() => document.scrollingElement!.scrollTop);
+    const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+
+    // Half open: swiping up on the content opens the sheet fully instead of scrolling a small strip.
+    let b = await box('.panel-body');
+    await swipe(page, { x: 200, y: b.y + b.height - 20 }, { x: 200, y: b.y + 10 });
+    await expect(sheet).toHaveClass(/expanded/);
+    expect(await body.evaluate((el) => el.scrollTop)).toBe(0);
+    // Expanded: the same swipe scrolls the country's information.
+    await page.waitForTimeout(400);
+    b = await box('.panel-body');
+    await swipe(page, { x: 200, y: b.y + b.height - 40 }, { x: 200, y: b.y + 40 });
+    await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    // Pulling down from the top of the content collapses it again.
+    await body.evaluate((el) => el.scrollTo({ top: 0 }));
+    b = await box('.panel-body');
+    await swipe(page, { x: 200, y: b.y + 20 }, { x: 200, y: b.y + 200 });
+    await expect(sheet).not.toHaveClass(/expanded/);
+    // A swipe that starts on a button moves the sheet and doesn't press the button.
+    await page.waitForTimeout(400);
+    const btn = await box('.panel .act-visited');
+    await swipe(page, { x: btn.x + 40, y: btn.y + 20 }, { x: btn.x + 40, y: btn.y - 140 });
+    await expect(sheet).toHaveClass(/expanded/);
+    await expect(sheet.locator('.panel-status')).toHaveText('Not visited');
+    // Down on the header collapses; a long swipe down from half open closes.
+    await page.waitForTimeout(400);
+    let head = await box('.panel-head');
+    await swipe(page, { x: 200, y: head.y + 20 }, { x: 200, y: head.y + 160 });
+    await expect(sheet).not.toHaveClass(/expanded/);
+    expect(same(await pov(page), before)).toBe(true);
+    expect(await pageScroll()).toBe(0);
+    await page.waitForTimeout(400);
+    head = await box('.panel-head');
+    await swipe(page, { x: 200, y: head.y + 20 }, { x: 200, y: head.y + 240 });
+    await expect(page.locator('.panel')).toHaveCount(0);
+    // Taps still work as taps.
+    await searchCountry(page, 'Peru');
+    await sheet.getByRole('button', { name: 'Mark as visited' }).tap();
+    await expect(sheet.locator('.panel-status')).toHaveText('Visited');
+  });
+
   test('the country sheet is ivory with dark 16px text; tab screens share the globe\'s midnight', async ({ page }) => {
     await page.goto('/countries?country=jpn');
     const look = (sel: string) => page.locator(sel).first().evaluate((el) => {
@@ -561,6 +630,37 @@ test.describe('first run and the country sheet', () => {
     await page.goto('/settings');
     expect(await look('.screen-wrap')).toMatchObject({ bg: 'rgb(11, 17, 24)' });
     expect((await look('.bottom-nav')).bg).toBe('rgb(11, 17, 24)');
+  });
+});
+
+test.describe('country page colour', () => {
+  test('Settings › Display › Country pages switches the sheet between ivory, dark and the device setting', async ({ page }) => {
+    const look = () => page.locator('.panel').evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color }));
+    const IVORY = { bg: 'rgb(245, 241, 232)', color: 'rgb(29, 38, 43)' };
+    const SLATE = { bg: 'rgb(17, 26, 35)', color: 'rgb(245, 241, 232)' };
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/settings');
+    const pages = page.getByRole('group', { name: 'Country pages' });
+    // Ivory stays the default, even on a device in dark mode.
+    await expect(pages.getByRole('radio', { name: 'Light' })).toBeChecked();
+    await pages.getByRole('radio', { name: 'Dark' }).check();
+    await page.waitForTimeout(300);
+    await page.reload();
+    await expect(pages.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    await page.goto('/countries?country=jpn');
+    await expect(page.locator('.panel')).toHaveClass(/slate/);
+    expect(await look()).toEqual(SLATE);
+    await expect(page.locator('.panel .facts')).toContainText('Capital');
+
+    await page.goto('/settings');
+    await pages.getByRole('radio', { name: 'Auto' }).check();
+    await page.waitForTimeout(300);
+    await page.goto('/countries?country=jpn');
+    expect(await look()).toEqual(SLATE);
+    // Auto follows the device as it changes.
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('.panel')).toHaveClass(/ivory/);
+    expect(await look()).toEqual(IVORY);
   });
 });
 

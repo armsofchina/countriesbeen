@@ -8,7 +8,7 @@
  * Each synced preference is a single last-writer-wins field.
  */
 import type { TravelRecord } from '../lib/db';
-import type { FlightPrefs, HomeAirport, Prefs, UiPrefs } from '../state/store';
+import { isSheetTheme, type FlightPrefs, type HomeAirport, type Prefs, type SheetTheme, type UiPrefs } from '../state/store';
 import { isPassportId } from '../shared/visa';
 
 export const SYNC_DOC_VERSION = 1;
@@ -26,10 +26,12 @@ export interface SyncDoc {
     homeAirport?: Field<HomeAirport | null>;
     flight?: Field<FlightPrefs>;
     display?: Field<Display>;
+    /** Its own field (not part of display) so app versions that don't know it ignore it instead of re-publishing. */
+    sheetTheme?: Field<SheetTheme>;
   };
 }
 export type PrefKey = keyof SyncDoc['prefs'];
-export const PREF_KEYS: PrefKey[] = ['passport', 'homeAirport', 'flight', 'display'];
+export const PREF_KEYS: PrefKey[] = ['passport', 'homeAirport', 'flight', 'display', 'sheetTheme'];
 
 export function emptyDoc(): SyncDoc {
   return { app: 'country-tracker', v: SYNC_DOC_VERSION, travel: {}, prefs: {} };
@@ -42,6 +44,7 @@ export function localPrefValues(prefs: Prefs): { [K in PrefKey]: NonNullable<Syn
     homeAirport: prefs.homeAirport,
     flight: prefs.flight,
     display: { motion: prefs.ui.motion, showDisputed: prefs.ui.showDisputed, showLabels: prefs.ui.showLabels },
+    sheetTheme: prefs.ui.sheetTheme,
   };
 }
 
@@ -63,7 +66,8 @@ const sameValue = (a: unknown, b: unknown) => canonical(a ?? null) === canonical
  * - a country flagged in `base` but no longer stored locally was removed here → tombstone at `now`;
  * - a preference that differs from `base` changed here → stamped `now`;
  * - with no `base` yet (first sync on this device) preferences are stamped ''
- *   so values already in the account win over this device's defaults.
+ *   so values already in the account win over this device's defaults. The same
+ *   goes for a preference the base doesn't have yet (one added in a later version).
  */
 export function buildLocalDoc(travel: Record<string, TravelRecord>, prefs: Prefs, base: SyncDoc | null, now: string): SyncDoc {
   const doc = emptyDoc();
@@ -80,7 +84,7 @@ export function buildLocalDoc(travel: Record<string, TravelRecord>, prefs: Prefs
   for (const k of PREF_KEYS) {
     const b = base?.prefs[k];
     const v = values[k];
-    if (!base) (doc.prefs as Record<string, Field<unknown>>)[k] = { v, t: '' };
+    if (!base || !b) (doc.prefs as Record<string, Field<unknown>>)[k] = { v, t: '' };
     else if (b && sameValue(b.v, v)) (doc.prefs as Record<string, Field<unknown>>)[k] = b;
     else (doc.prefs as Record<string, Field<unknown>>)[k] = { v, t: now };
   }
@@ -126,6 +130,7 @@ export function prefChanges(doc: SyncDoc, prefs: Prefs): Partial<Prefs> {
   if (p.homeAirport && !sameValue(p.homeAirport.v, values.homeAirport)) out.homeAirport = p.homeAirport.v;
   if (p.flight && !sameValue(p.flight.v, values.flight)) out.flight = { ...prefs.flight, ...p.flight.v };
   if (p.display && !sameValue(p.display.v, values.display)) out.ui = { ...prefs.ui, ...p.display.v };
+  if (p.sheetTheme && p.sheetTheme.v !== values.sheetTheme) out.ui = { ...(out.ui ?? prefs.ui), sheetTheme: p.sheetTheme.v };
   return out;
 }
 
@@ -172,9 +177,11 @@ export function parseDoc(json: unknown, knownIds: Set<string>): SyncDoc | null {
   const homeAirport = field(p.homeAirport, isHomeAirport);
   const flight = field(p.flight, isFlight);
   const display = field(p.display, isDisplay);
+  const sheetTheme = field(p.sheetTheme, isSheetTheme);
   if (passport) doc.prefs.passport = passport;
   if (homeAirport) doc.prefs.homeAirport = homeAirport;
   if (flight) doc.prefs.flight = flight;
   if (display) doc.prefs.display = display;
+  if (sheetTheme) doc.prefs.sheetTheme = sheetTheme;
   return doc;
 }

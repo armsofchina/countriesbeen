@@ -10,7 +10,8 @@ comparison when a flight provider key is configured.
 - **Design ("Midnight Atlas")**: Instrument Serif for headlines and Inter Variable
   for the interface. The globe, navigation and the Countries, Settings and About
   screens share one midnight background, so switching tabs never flashes. The
-  country sheet and dialogs that slide up over them are warm ivory with dark text. The globe has a matte ocean, jade for visited and ochre for the wish
+  country sheet and dialogs that slide up over them are warm ivory with dark text
+  (or a dark slate sheet, set in Settings → Display → **Country pages**). The globe has a matte ocean, jade for visited and ochre for the wish
   list, and the selected country keeps its colour with a brass outline. Body text
   is 16 px, buttons have 12 px corners, focus rings are brass, and there are no
   glows.
@@ -329,6 +330,17 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
   people · Visited"*), one clear main button (**Mark as visited**, which becomes a
   quieter **Visited**) and a secondary **Want to visit** / **Want to return**.
   Marking shows *"Japan added · 10 of 197"* with **Undo**.
+- **Moving the sheet:** on phones it behaves like a native bottom sheet. While it's
+  half open, a vertical swipe anywhere on it moves the sheet, not the globe or the
+  page: up opens it fully, down collapses it, and a long swipe down closes it.
+  The sheet follows your finger, and a quick flick counts too. Once it's fully
+  open, the country's information scrolls on its own, and pulling down from the
+  top collapses it again. A swipe that starts on a button moves the sheet without
+  pressing the button. The page never scrolls or bounces behind the sheet, and
+  sheet heights use the dynamic viewport so browser toolbars don't hide its top.
+- **Colour:** Settings → Display → **Country pages** offers **Light** (ivory, the
+  default), **Dark** (slate) and **Auto**, which follows the device's dark mode as
+  it changes. The visa, Freedom House and UNESCO badges have dark-mode colours.
 - **Three tabs:** **Overview** (capital and UN status as rows, then population, GDP,
   PPP, Freedom House and religion, each with its source), **Explore** (a **Sights** /
   **Heritage** switch) and **Flights**. The view is in the URL (`tab=overview`,
@@ -362,7 +374,7 @@ same on every device you sign in on:
 - visited and want-to-visit countries;
 - passport and home airport;
 - flight preferences: cabin, currency, travellers, alliance, stops and trip type;
-- display settings: country names, motion and disputed areas.
+- display settings: country names, motion, disputed areas and the country page colour.
 
 Flight searches, saved fares, per-country arrival airports and storage settings
 stay on each device.
@@ -482,8 +494,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **158 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, sync merging, tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **159 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, sync merging (including the country page colour), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -494,14 +506,15 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **50 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **52 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
-the three-tab country sheet, old tab links, the ivory sheet, the midnight tab
-screens, the passport setting with visa badges (including offline), and Nostr sync
+the three-tab country sheet, sheet swipes (expand, scroll, collapse, close; the
+globe and page stay still), old tab links, the ivory sheet, the dark and Auto
+country page colours, the midnight tab screens, the passport setting with visa badges (including offline), and Nostr sync
 between two devices with a local test relay (new key, pasted key, browser
 extension, bunker link and signer-app pairing). If your
 Playwright browser differs from the pinned `@playwright/test` version, set
@@ -537,8 +550,13 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.1.0`, set with
-`npm version 1.2.0 --no-git-tag-version`). Settings shows it as *"App 1.1 · built …"*.
+It lives in `package.json` (`1.2.0`, set with
+`npm version 1.3.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.2 · built …"*.
+
+- **1.2:** the country sheet moves with swipes and scrolls its own content instead of
+  the globe; Settings → Display → Country pages (Light, Dark, Auto).
+- **1.1:** sync across devices with a Nostr key.
 
 ## Licences and attribution
 

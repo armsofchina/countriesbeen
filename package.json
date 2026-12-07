@@ -1,7 +1,7 @@
 {
   "name": "country-tracker",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Country Tracker — offline-first PWA for tracking visited countries, exploring a 3D globe, and comparing flights.",
   "type": "module",
   "engines": {

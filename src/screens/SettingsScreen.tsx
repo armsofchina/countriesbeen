@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CORE_IDS, DESTINATIONS, DEST_BY_ID, loadAirports } from '../data/reference';
 import {
-  applyPrefsImport, applyTravelImport, setPref, summarize, useStore, type HomeAirport,
+  applyPrefsImport, applyTravelImport, sanitizeUi, setPref, summarize, useStore, type HomeAirport, type SheetTheme,
 } from '../state/store';
 import { showToast } from '../state/toast';
 import { buildCsv, csvFilename, visitedText, type CsvScope } from '../lib/csv';
@@ -22,6 +22,11 @@ import { fmtDateTime, fmtDayMonthYear } from '../lib/format';
 import { PassportSelect, useVisaFile } from '../components/Visa';
 
 const knownIds = new Set(DESTINATIONS.map((d) => d.id));
+const SHEET_THEME_OPTIONS: { value: SheetTheme; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'Auto' },
+];
 const AccountPanel = lazy(() => import('../sync/AccountPanel'));
 
 function mb(n: number | null) {
@@ -107,7 +112,7 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
       ...(b.homeAirport !== undefined && (mode === 'replace' || !prefs.homeAirport) ? { homeAirport: b.homeAirport } : {}),
       ...(b.passport !== undefined && (mode === 'replace' || !prefs.passport) ? { passport: b.passport } : {}),
       ...(b.flightPrefs ? { flight: b.flightPrefs } : {}),
-      ...(b.uiPrefs ? { ui: { ...prefs.ui, ...b.uiPrefs } } : {}),
+      ...(b.uiPrefs ? { ui: sanitizeUi({ ...prefs.ui, ...b.uiPrefs }) } : {}),
       ...(b.destSelections ? { destSelections: mode === 'replace' ? b.destSelections : { ...b.destSelections, ...prefs.destSelections } } : {}),
       ...(b.savedForms ? { savedForms: mode === 'replace' ? b.savedForms : { ...b.savedForms, ...prefs.savedForms } } : {}),
     });
@@ -183,6 +188,25 @@ export function SettingsScreen({ onShare }: { onShare: () => void }) {
 
       <section>
         <h2>Display</h2>
+        <fieldset className="theme-pick">
+          <legend>Country pages</legend>
+          <div className="theme-options">
+            {SHEET_THEME_OPTIONS.map((o) => (
+              <label key={o.value} className={`theme-option${prefs.ui.sheetTheme === o.value ? ' on' : ''}`}>
+                <input
+                  type="radio"
+                  name="sheet-theme"
+                  value={o.value}
+                  checked={prefs.ui.sheetTheme === o.value}
+                  onChange={() => setPref('ui', { ...prefs.ui, sheetTheme: o.value })}
+                />
+                <span className={`swatch sw-${o.value}`} aria-hidden="true" />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <p className="small muted">The colour of a country’s details. Auto follows your device’s dark mode.</p>
+        </fieldset>
         <label>Motion
           <select value={prefs.ui.motion} onChange={(e) => setPref('ui', { ...prefs.ui, motion: e.target.value as 'system' | 'reduce' | 'full' })}>
             <option value="system">Follow system setting</option>

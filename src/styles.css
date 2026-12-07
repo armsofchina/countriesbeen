@@ -3,7 +3,8 @@
    Type: Instrument Serif (display) + Inter Variable (UI), self-hosted.
    Two surfaces: midnight for the globe, navigation and the tab screens
    (Countries, Settings, About), so moving between tabs never flashes; warm
-   ivory for the country sheet and dialogs that sit on top.
+   ivory for the country sheet and dialogs that sit on top. The country sheet
+   can be slate (dark) instead: Settings › Display › Country pages.
    Shape: buttons 12px, cards 20px, sheets 28px; pills only for filters,
    statuses and tags. Shadows only on sheets, menus, dialogs and toasts.
    ========================================================================== */
@@ -82,6 +83,45 @@
   color: var(--text);
 }
 
+/* Slate surface: the country sheet in dark mode. A step lighter than the
+   midnight globe so the sheet still reads as a layer on top of it. */
+.slate {
+  --bg: #111A23;
+  --bg-2: #16212C;
+  --surface: #17222D;
+  --surface-solid: #17222D;
+  --surface-2: #17222D;
+  --surface-3: #1C2834;
+  --popover: #1A2531;
+  --hairline: rgba(245, 241, 232, 0.10);
+  --hairline-strong: rgba(245, 241, 232, 0.20);
+  --fill-1: rgba(245, 241, 232, 0.045);
+  --fill-2: rgba(245, 241, 232, 0.09);
+  --text: #F5F1E8;
+  --text-2: #C9D1D9;
+  --muted: #A9B3BD;
+  --accent: #C8A86B;
+  --accent-ink: #1D262B;
+  --focus: #C8A86B;
+  --focus-ring: rgba(200, 168, 107, 0.28);
+  --visited: #69BFA0;
+  --want: #E3B66D;
+  --danger: #F09A9A;
+  --ok: #69BFA0;
+  --warn: #E3B66D;
+  --btn-bg: transparent;
+  --btn-hover: rgba(245, 241, 232, 0.07);
+  --primary-bg: #C8A86B;
+  --primary-hover: #D3B57D;
+  --primary-ink: #1D262B;
+  --seg-bg: rgba(245, 241, 232, 0.07);
+  --seg-on: rgba(245, 241, 232, 0.16);
+  --on-accent: #0B1118;
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
 :root {
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -115,6 +155,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
+/* The page itself never scrolls or bounces (iOS applies this from the root element). */
+html { overscroll-behavior: none; }
 body { overscroll-behavior: none; font-size: 1rem; letter-spacing: -0.006em; }
 #root { height: 100%; }
 ::selection { background: rgba(200, 168, 107, 0.32); }
@@ -180,6 +222,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .chip .count { font-size: 0.875rem; font-weight: 500; opacity: 0.72; }
 .badge { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--fill-2); color: var(--text-2); letter-spacing: 0.01em; }
 .badge.unesco { background: #EFE5CF; color: #6E5323; text-decoration: none; }
+.slate .badge.unesco { background: rgba(200, 168, 107, 0.16); color: #DCC08A; }
 .badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
 .flag { display: inline-flex; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--fill-2); color: var(--text-2); margin-left: 4px; }
 .flag.warn { background: rgba(227, 182, 109, 0.18); color: var(--warn); }
@@ -421,14 +464,24 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .panel { background: var(--bg); display: flex; flex-direction: column; z-index: 25; }
 .panel.side { width: min(500px, 46vw); height: 100%; padding-bottom: calc(var(--nav-h) + var(--safe-b)); box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7); }
 .panel.sheet {
-  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); height: calc(58vh - var(--nav-h)); min-height: 300px;
+  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b));
+  height: calc(58vh - var(--nav-h)); height: calc(58dvh - var(--nav-h)); min-height: 300px;
   border-radius: 28px 28px 0 0; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.38);
-  transition: height 0.28s var(--ease); padding-left: var(--safe-l); padding-right: var(--safe-r);
+  transition: height 0.28s var(--ease), transform 0.28s var(--ease); padding-left: var(--safe-l); padding-right: var(--safe-r);
+  /* Vertical swipes on the sheet move the sheet (CountryPanel), never the page or globe behind it. */
+  touch-action: pan-x; overscroll-behavior: contain;
 }
-.panel.sheet.expanded { height: calc(93vh - var(--nav-h) - var(--safe-t)); }
+.panel.sheet.expanded { height: calc(93vh - var(--nav-h) - var(--safe-t)); height: calc(93dvh - var(--nav-h) - var(--safe-t)); }
+/* Half open: a swipe on the content expands the sheet. Expanded: the content scrolls. */
+.panel.sheet .panel-body { touch-action: pan-x; }
+.panel.sheet.expanded .panel-body { touch-action: pan-x pan-y; }
 .sheet-handle { align-self: center; width: 100%; min-height: 22px; height: 22px; background: none; border: none; border-radius: 0; touch-action: none; }
 .sheet-handle:hover:not(:disabled) { background: none; }
 .sheet-handle span { display: block; width: 36px; height: 4px; border-radius: 2px; background: #CFC7B7; }
+.slate .sheet-handle span { background: rgba(245, 241, 232, 0.26); }
+/* A faint lit edge separates the dark sheet from the midnight globe behind it. */
+.panel.sheet.slate { box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(245, 241, 232, 0.09); }
+.panel.side.slate { box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7), inset 1px 0 0 rgba(245, 241, 232, 0.08); }
 .panel-head { padding: 4px 20px 14px; }
 .panel.side .panel-head { padding-top: calc(20px + var(--safe-t)); }
 .title-row { display: flex; align-items: center; gap: 12px; }
@@ -455,6 +508,9 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .act-want { flex: 1; color: var(--text); }
 .act-want.on { border-color: var(--want); color: var(--want); }
 .act-want.on:hover:not(:disabled) { background: rgba(145, 96, 31, 0.08); }
+.slate .act-visited:hover:not(:disabled) { background: #82CDB1; border-color: #82CDB1; }
+.slate .act-visited.on:hover:not(:disabled) { background: rgba(105, 191, 160, 0.12); }
+.slate .act-want.on:hover:not(:disabled) { background: rgba(227, 182, 109, 0.1); }
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px; border-bottom: 1px solid var(--hairline); flex: 0 0 auto; }
 .tabs button { background: transparent; border: none; border-radius: 0; min-height: 46px; padding: 0 8px; white-space: nowrap; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
 .tabs button:hover:not(:disabled) { background: transparent; color: var(--text); }
@@ -480,6 +536,11 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .v-evisa { color: #85460F; background: rgba(176, 96, 24, 0.14); }
 .v-required { color: #93334C; background: rgba(147, 51, 76, 0.11); }
 .v-none { color: #FBF9F4; background: #7A2A3E; }
+.slate .v-free { color: #8FD3A0; background: rgba(143, 211, 160, 0.14); }
+.slate .v-voa, .slate .v-eta { color: #93C5EE; background: rgba(147, 197, 238, 0.14); }
+.slate .v-evisa { color: #F0B27A; background: rgba(240, 178, 122, 0.14); }
+.slate .v-required { color: #F2A3B6; background: rgba(242, 163, 182, 0.14); }
+.slate .v-none { color: #FFF4F6; background: #9A3550; }
 .v-own { color: var(--text-2); background: var(--fill-2); }
 .visa-section .visa-row { margin: 8px 0 6px; }
 .visa-section .visa-row .visa-badge { font-size: 0.9375rem; line-height: 20px; padding: 5px 12px; }
@@ -509,6 +570,9 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .fh-free { color: #1F5A8A; background: rgba(31, 90, 138, 0.1); }
 .fh-partly { color: #5E4590; background: rgba(94, 69, 144, 0.1); }
 .fh-not { color: #93334C; background: rgba(147, 51, 76, 0.1); }
+.slate .fh-free { color: #93C5EE; background: rgba(147, 197, 238, 0.13); }
+.slate .fh-partly { color: #C4B2EE; background: rgba(196, 178, 238, 0.13); }
+.slate .fh-not { color: #F2A3B6; background: rgba(242, 163, 182, 0.13); }
 .related summary, .about details summary, .paste-review details summary, .method summary, .place-meta summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; }
 .related summary::-webkit-details-marker, .method summary::-webkit-details-marker, .place-meta summary::-webkit-details-marker { display: none; }
 .related summary { color: var(--accent); font-weight: 600; font-size: 0.9375rem; }
@@ -559,6 +623,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .compare thead th { font-size: 0.8125rem; color: var(--muted); font-weight: 600; background: var(--fill-1); }
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: none; }
 .compare tr.active { background: rgba(134, 103, 47, 0.08); }
+.slate .compare tr.active { background: rgba(200, 168, 107, 0.1); }
 .itinerary { background: var(--surface-solid); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px; margin: 10px 0; }
 .itinerary header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .itinerary .price, .booking .price { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 400; line-height: 1.05; }
@@ -665,8 +730,8 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 
 /* Landscape phones: keep the sheet usable */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 899px) {
-  .panel.sheet { height: calc(100vh - var(--nav-h) - 16px); left: 42%; border-radius: 22px 0 0 0; }
-  .panel.sheet.expanded { height: calc(100vh - var(--nav-h) - 8px); }
+  .panel.sheet { height: calc(100vh - var(--nav-h) - 16px); height: calc(100dvh - var(--nav-h) - 16px); left: 42%; border-radius: 22px 0 0 0; }
+  .panel.sheet.expanded { height: calc(100vh - var(--nav-h) - 8px); height: calc(100dvh - var(--nav-h) - 8px); }
   .app.mobile.panel-open .globe-stage .globe-controls { display: flex; bottom: calc(var(--nav-h) + 12px); right: calc(58% + 12px); }
   .app.mobile.first-run-on .globe-stage .globe-controls { top: auto; bottom: calc(var(--nav-h) + 12px); }
   .app.mobile.panel-open .toasts { bottom: calc(var(--nav-h) + 10px); }
@@ -807,3 +872,18 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .relay-add input { flex: 1; }
 .sync-privacy { margin-top: 12px; }
 button.danger { color: var(--danger); border-color: var(--danger); }
+
+/* Settings › Display › Country pages */
+.theme-pick { border: 0; padding: 0; margin: 2px 0 14px; min-width: 0; }
+.theme-pick legend { padding: 0; margin: 0 0 6px; font-size: 0.875rem; font-weight: 500; color: var(--text-2); }
+.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 12px; background: var(--seg-bg); }
+.theme-option { position: relative; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 9px; color: var(--muted); font-size: 0.9375rem; font-weight: 500; cursor: pointer; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+.theme-option:hover { color: var(--text); }
+.theme-option.on { background: var(--seg-on); color: var(--text); font-weight: 600; }
+.theme-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.theme-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.swatch { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(245, 241, 232, 0.35); }
+.sw-light { background: #F5F1E8; }
+.sw-dark { background: #17222D; }
+.sw-system { background: linear-gradient(135deg, #F5F1E8 50%, #17222D 50%); }
+.theme-pick .small { margin-top: 8px; }

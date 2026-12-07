@@ -30,8 +30,15 @@ export interface FlightPrefs {
   tripType: TripType;
 }
 
+/** Colour of the country pages (details sheet / side panel). */
+export type SheetTheme = 'light' | 'dark' | 'system';
+export const SHEET_THEMES: SheetTheme[] = ['light', 'dark', 'system'];
+export const isSheetTheme = (v: unknown): v is SheetTheme => typeof v === 'string' && (SHEET_THEMES as string[]).includes(v);
+
 export interface UiPrefs {
   motion: 'system' | 'reduce' | 'full';
+  /** Country pages: ivory (light), dark, or follow the device's dark mode. */
+  sheetTheme: SheetTheme;
   showDisputed: boolean;
   /** Country names on the globe (main-screen toggle). */
   showLabels: boolean;
@@ -65,7 +72,7 @@ export const DEFAULT_PREFS: Prefs = {
   homeAirport: null,
   passport: null,
   flight: { cabin: 'economy', currency: 'USD', adults: 1, children: 0, alliance: 'any', maxStops: 'any', tripType: 'round_trip' },
-  ui: { motion: 'system', showDisputed: true, showLabels: false, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
+  ui: { motion: 'system', sheetTheme: 'light', showDisputed: true, showLabels: false, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
   destSelections: {},
   savedForms: {},
   flags: {},
@@ -115,12 +122,17 @@ export function useStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
 }
 
+/** Drops values an older or hand-edited copy may hold that this version doesn't know. */
+export function sanitizeUi(ui: UiPrefs): UiPrefs {
+  return isSheetTheme(ui.sheetTheme) ? ui : { ...ui, sheetTheme: DEFAULT_PREFS.ui.sheetTheme };
+}
+
 function mergePrefs(stored: Record<string, unknown>): Prefs {
   return {
     homeAirport: (stored.homeAirport as HomeAirport | null) ?? null,
     passport: isPassportId(stored.passport) ? stored.passport : null,
     flight: { ...DEFAULT_PREFS.flight, ...(stored.flight as Partial<FlightPrefs> | undefined) },
-    ui: { ...DEFAULT_PREFS.ui, ...(stored.ui as Partial<UiPrefs> | undefined) },
+    ui: sanitizeUi({ ...DEFAULT_PREFS.ui, ...(stored.ui as Partial<UiPrefs> | undefined) }),
     destSelections: { ...(stored.destSelections as Record<string, string[]> | undefined) },
     savedForms: { ...(stored.savedForms as Record<string, SavedForm> | undefined) },
     flags: { ...(stored.flags as Record<string, boolean> | undefined) },
