@@ -330,14 +330,16 @@ antimeridian-crossing states (`data/manual/focus-overrides.json`).
   people · Visited"*), one clear main button (**Mark as visited**, which becomes a
   quieter **Visited**) and a secondary **Want to visit** / **Want to return**.
   Marking shows *"Japan added · 10 of 197"* with **Undo**.
-- **Moving the sheet:** on phones it behaves like a native bottom sheet. While it's
-  half open, a vertical swipe anywhere on it moves the sheet, not the globe or the
-  page: up opens it fully, down collapses it, and a long swipe down closes it.
-  The sheet follows your finger, and a quick flick counts too. Once it's fully
-  open, the country's information scrolls on its own, and pulling down from the
-  top collapses it again. A swipe that starts on a button moves the sheet without
-  pressing the button. The page never scrolls or bounces behind the sheet, and
-  sheet heights use the dynamic viewport so browser toolbars don't hide its top.
+- **Full-screen page:** on phones, tapping or searching for a country opens its page
+  full screen, from the top of the screen to the navigation bar. The whole page
+  scrolls as one with ordinary scrolling (no swipe gestures to learn). A slim bar
+  with the close button stays at the top and shows the country's name once the
+  big title has scrolled away, and the tabs stay pinned beneath it. Switching tabs
+  while they're pinned starts the new tab at its top. The globe behind stops
+  drawing while it's covered, so scrolling stays smooth, and the page itself never
+  bounces. **Show on globe** shrinks the page to a small bar (name, status,
+  **Details**, close) so the globe is visible; **Details** reopens it. On desktop
+  it's a side panel with the same layout.
 - **Colour:** Settings → Display → **Country pages** offers **Light** (ivory, the
   default), **Dark** (slate) and **Auto**, which follows the device's dark mode as
   it changes. The visa, Freedom House and UNESCO badges have dark-mode colours.
@@ -512,8 +514,9 @@ reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
-the three-tab country sheet, sheet swipes (expand, scroll, collapse, close; the
-globe and page stay still), old tab links, the ivory sheet, the dark and Auto
+the three-tab country sheet, the full-screen country page (a real finger swipe
+scrolls it, the bar and tabs stay pinned, the globe and page stay still, Show on
+globe and back), old tab links, the ivory sheet, the dark and Auto
 country page colours, the midnight tab screens, the passport setting with visa badges (including offline), and Nostr sync
 between two devices with a local test relay (new key, pasted key, browser
 extension, bunker link and signer-app pairing). If your
@@ -550,12 +553,15 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.2.0`, set with
-`npm version 1.3.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.2 · built …"*.
+It lives in `package.json` (`1.3.0`, set with
+`npm version 1.4.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.3 · built …"*.
 
-- **1.2:** the country sheet moves with swipes and scrolls its own content instead of
-  the globe; Settings → Display → Country pages (Light, Dark, Auto).
+- **1.3:** a chosen country opens as a full-screen page that scrolls as one, with
+  a pinned close bar and tabs; replaces 1.2's swipeable half-height sheet.
+
+- **1.2:** Settings → Display → Country pages (Light, Dark, Auto); a swipeable
+  half-height sheet (replaced in 1.3).
 - **1.1:** sync across devices with a Nostr key.
 
 ## Licences and attribution

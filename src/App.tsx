@@ -23,6 +23,8 @@ import { ShareDialog } from './components/ShareDialog';
 import { SharedScreen } from './screens/SharedScreen';
 
 const GlobeView = lazy(() => import('./components/GlobeView'));
+/** Share of the globe's height covered by the minimised country bar on phones. */
+const MINI_BAR_FRACTION = 0.12;
 
 function webglAvailable(): boolean {
   try {
@@ -49,7 +51,8 @@ export default function App() {
   const [geoError, setGeoError] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(() => (webglAvailable() ? null : 'WebGL is not available on this device or browser.'));
   const [focus, setFocus] = useState<FocusRequest | null>(null);
-  const [expanded, setExpanded] = useState(() => location.pathname !== '/');
+  // Phones: a chosen country opens as a full-screen page; "Show on globe" minimises it to a small bar.
+  const [expanded, setExpanded] = useState(true);
   const [territory, setTerritory] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [webgl] = useState(webglAvailable);
@@ -65,7 +68,7 @@ export default function App() {
   useEffect(() => {
     if (deepLinkDone.current || !features || !selectedId || !onGlobe) return;
     deepLinkDone.current = true;
-    const t = window.setTimeout(() => setFocus((f) => ({ id: selectedId, seq: (f?.seq ?? 0) + 1, sheetFraction: desktop ? 0 : 0.56 })), 300);
+    const t = window.setTimeout(() => setFocus((f) => ({ id: selectedId, seq: (f?.seq ?? 0) + 1, sheetFraction: 0 })), 300);
     return () => window.clearTimeout(t);
   }, [features, selectedId, onGlobe, desktop]);
 
@@ -83,11 +86,12 @@ export default function App() {
     if (opts.tab) next.set('tab', opts.tab);
     else if (next.get('country') !== selectedId) next.delete('tab');
     setTerritory(null);
-    // From the list or settings there is no globe to keep visible: open the sheet fully.
-    setExpanded(!opts.toGlobe && location.pathname !== '/');
+    // A full-screen page on phones, except "Show on globe", which keeps the globe in view.
+    setExpanded(!opts.toGlobe);
     if (opts.toGlobe && location.pathname !== '/') navigate({ pathname: '/', search: `?${next}` });
     else setParams(next);
-    if (opts.focus) setFocus((f) => ({ id, seq: (f?.seq ?? 0) + 1, sheetFraction: desktop ? 0 : 0.56 }));
+    // Centre the country; with the small bar showing, centre it in the space above the bar.
+    if (opts.focus) setFocus((f) => ({ id, seq: (f?.seq ?? 0) + 1, sheetFraction: desktop || !opts.toGlobe ? 0 : MINI_BAR_FRACTION }));
   }, [params, selectedId, setParams, navigate, location.pathname, desktop]);
 
   const close = useCallback(() => {
@@ -95,7 +99,7 @@ export default function App() {
     next.delete('country');
     next.delete('tab');
     setParams(next);
-    setExpanded(false);
+    setExpanded(true);
   }, [params, setParams]);
 
   const setTab = (t: Tab) => {
@@ -131,6 +135,7 @@ export default function App() {
             selectedId={selectedId}
             focus={focus}
             visible={onGlobe}
+            covered={panelOpen && expanded && !desktop}
             reducedMotion={reducedMotion}
             showDisputed={showDisputed}
             onSelect={(id) => select(id)}
@@ -141,10 +146,10 @@ export default function App() {
         </Suspense>
       </ErrorBoundary>
     );
-  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, reducedMotion, showDisputed, showLabels, select]);
+  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, panelOpen, expanded, desktop, reducedMotion, showDisputed, showLabels, select]);
 
   return (
-    <div className={`app ${panelOpen ? 'panel-open' : ''} ${desktop ? 'desktop' : 'mobile'}${showIntro ? ' first-run-on' : ''}`}>
+    <div className={`app ${panelOpen ? 'panel-open' : ''}${panelOpen && !expanded && !desktop ? ' panel-mini' : ''} ${desktop ? 'desktop' : 'mobile'}${showIntro ? ' first-run-on' : ''}`}>
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="layout">
         <main id="main" className="main">

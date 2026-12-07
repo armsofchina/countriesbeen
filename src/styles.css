@@ -461,35 +461,50 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .bottom-nav a:focus-visible { outline-color: #C8A86B; outline-offset: -4px; border-radius: 12px; }
 
 /* Country panel ------------------------------------------------------------ */
-.panel { background: var(--bg); display: flex; flex-direction: column; z-index: 25; }
-.panel.side { width: min(500px, 46vw); height: 100%; padding-bottom: calc(var(--nav-h) + var(--safe-b)); box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7); }
+/* Phones: a full-screen page above the navigation bar. Desktop: a side panel.
+   Either way the whole panel scrolls as one, with the top bar and tabs pinned. */
+.panel { --bar-h: 56px; --pad-t: calc(6px + var(--safe-t)); background: var(--bg); display: flex; flex-direction: column; z-index: 25; }
+.panel.side { --pad-t: calc(14px + var(--safe-t)); width: min(500px, 46vw); height: 100%; padding-bottom: calc(var(--nav-h) + var(--safe-b)); box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7); }
 .panel.sheet {
-  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b));
-  height: calc(58vh - var(--nav-h)); height: calc(58dvh - var(--nav-h)); min-height: 300px;
-  border-radius: 28px 28px 0 0; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.38);
-  transition: height 0.28s var(--ease), transform 0.28s var(--ease); padding-left: var(--safe-l); padding-right: var(--safe-r);
-  /* Vertical swipes on the sheet move the sheet (CountryPanel), never the page or globe behind it. */
-  touch-action: pan-x; overscroll-behavior: contain;
+  position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--nav-h) + var(--safe-b));
+  padding-left: var(--safe-l); padding-right: var(--safe-r);
+  animation: page-in 0.22s var(--ease);
 }
-.panel.sheet.expanded { height: calc(93vh - var(--nav-h) - var(--safe-t)); height: calc(93dvh - var(--nav-h) - var(--safe-t)); }
-/* Half open: a swipe on the content expands the sheet. Expanded: the content scrolls. */
-.panel.sheet .panel-body { touch-action: pan-x; }
-.panel.sheet.expanded .panel-body { touch-action: pan-x pan-y; }
-.sheet-handle { align-self: center; width: 100%; min-height: 22px; height: 22px; background: none; border: none; border-radius: 0; touch-action: none; }
-.sheet-handle:hover:not(:disabled) { background: none; }
-.sheet-handle span { display: block; width: 36px; height: 4px; border-radius: 2px; background: #CFC7B7; }
-.slate .sheet-handle span { background: rgba(245, 241, 232, 0.26); }
-/* A faint lit edge separates the dark sheet from the midnight globe behind it. */
-.panel.sheet.slate { box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(245, 241, 232, 0.09); }
+@keyframes page-in { from { transform: translateY(18px); opacity: 0; } }
+.panel-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; container-type: size; }
+/* Pinned bar: transparent over the big title; once that scrolls away it turns solid and shows the name. */
+.panel-bar {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  height: calc(var(--bar-h) + var(--pad-t)); padding: var(--pad-t) 16px 0 20px;
+  margin-bottom: calc(-1 * (var(--bar-h) + var(--pad-t))); pointer-events: none;
+  transition: background-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.panel-bar > * { pointer-events: auto; }
+.panel-bar.compact { background: var(--bg); }
+.panel-bar-title {
+  flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-serif); font-size: 1.375rem; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(4px); transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.panel-bar.compact .panel-bar-title { opacity: 1; transform: none; }
+.panel-bar-flag { font-family: var(--font-sans); font-size: 1.25rem; }
+.panel .close { width: 40px; height: 40px; min-width: 0; min-height: 0; flex: 0 0 auto; background: var(--fill-2); border-radius: 12px; color: var(--text); }
+.panel-head { padding: calc(var(--pad-t) + 8px) 20px 14px; }
+.panel-head .title-row { padding-right: 52px; min-height: 40px; }
+/* Minimised (phones, after "Show on globe"): a small bar above the navigation. */
+.panel.sheet.minimised { top: auto; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35); }
+.panel.sheet.minimised.slate { box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(245, 241, 232, 0.09); }
+.mini-bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; cursor: pointer; }
+.mini-bar .panel-flag { font-size: 1.75rem; }
+.mini-bar h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.625rem; line-height: 1.05; outline: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-bar .panel-region { font-size: 0.8125rem; }
+.mini-open { min-height: 40px; padding: 0 10px 0 14px; gap: 4px; flex: 0 0 auto; }
+.mini-open svg { transform: rotate(-90deg); }
 .panel.side.slate { box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7), inset 1px 0 0 rgba(245, 241, 232, 0.08); }
-.panel-head { padding: 4px 20px 14px; }
-.panel.side .panel-head { padding-top: calc(20px + var(--safe-t)); }
 .title-row { display: flex; align-items: center; gap: 12px; }
 .panel-flag { font-size: 2.1rem; line-height: 1; flex: 0 0 auto; }
 .title-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .title-row h2 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(2rem, 9vw, 2.375rem); line-height: 1; letter-spacing: -0.01em; outline: none; overflow-wrap: anywhere; }
 .panel-region { margin: 0; font-size: 0.8125rem; line-height: 16px; color: var(--muted); }
-.title-row .close { width: 40px; height: 40px; min-width: 0; min-height: 0; flex: 0 0 auto; background: var(--fill-2); border-radius: 12px; color: var(--text); }
 .panel-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; font-size: 0.875rem; line-height: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .panel-meta .link { font-size: 0.875rem; min-height: 28px; }
 .panel-status.s-visited, .panel-status.s-both { color: var(--visited); font-weight: 600; }
@@ -511,12 +526,17 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .slate .act-visited:hover:not(:disabled) { background: #82CDB1; border-color: #82CDB1; }
 .slate .act-visited.on:hover:not(:disabled) { background: rgba(105, 191, 160, 0.12); }
 .slate .act-want.on:hover:not(:disabled) { background: rgba(227, 182, 109, 0.1); }
-.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px; border-bottom: 1px solid var(--hairline); flex: 0 0 auto; }
+.tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px; border-bottom: 1px solid var(--hairline); flex: 0 0 auto;
+  position: sticky; top: calc(var(--bar-h) + var(--pad-t)); z-index: 2; background: var(--bg);
+}
 .tabs button { background: transparent; border: none; border-radius: 0; min-height: 46px; padding: 0 8px; white-space: nowrap; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
 .tabs button:hover:not(:disabled) { background: transparent; color: var(--text); }
 .tabs button.on { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
 .tabs button:focus-visible { outline-offset: -3px; }
-.panel-body { flex: 1; overflow-y: auto; padding: 4px 20px 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.panel-body { padding: 4px 20px 32px; }
+/* At least a screen of room below the pinned tabs, so switching to a shorter tab keeps them pinned. */
+.panel-scroll .panel-body { min-height: calc(100cqh - var(--bar-h) - var(--pad-t) - 47px); }
 .panel-body > .seg-control { display: grid; width: 100%; margin: 14px 0 6px; }
 
 /* List-row status toggles (icon buttons) */
@@ -701,7 +721,7 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 .toast button.icon:hover:not(:disabled) { color: #F5F1E8; background: rgba(245, 241, 232, 0.08); }
 .toast :focus-visible { outline-color: #C8A86B; }
 @keyframes toast-in { from { transform: translateY(10px); opacity: 0; } }
-.app.mobile.panel-open .toasts { bottom: calc(58vh + 10px); }
+.app.mobile.panel-mini .toasts { bottom: calc(var(--nav-h) + var(--safe-b) + 88px); }
 
 /* Desktop ------------------------------------------------------------------- */
 @media (min-width: 900px) {
@@ -730,11 +750,11 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 
 /* Landscape phones: keep the sheet usable */
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 899px) {
-  .panel.sheet { height: calc(100vh - var(--nav-h) - 16px); height: calc(100dvh - var(--nav-h) - 16px); left: 42%; border-radius: 22px 0 0 0; }
-  .panel.sheet.expanded { height: calc(100vh - var(--nav-h) - 8px); height: calc(100dvh - var(--nav-h) - 8px); }
+  .panel.sheet { left: 42%; }
+  .panel.sheet:not(.minimised) { box-shadow: -18px 0 44px -24px rgba(0, 0, 0, 0.7); }
   .app.mobile.panel-open .globe-stage .globe-controls { display: flex; bottom: calc(var(--nav-h) + 12px); right: calc(58% + 12px); }
   .app.mobile.first-run-on .globe-stage .globe-controls { top: auto; bottom: calc(var(--nav-h) + 12px); }
-  .app.mobile.panel-open .toasts { bottom: calc(var(--nav-h) + 10px); }
+  .app.mobile.panel-mini .toasts { bottom: calc(var(--nav-h) + 88px); }
   .globe-top { max-width: 42%; padding-bottom: 12px; gap: 6px; }
   .brand-row { display: none; }
   .globe-bottom { display: none; }

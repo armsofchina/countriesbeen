@@ -564,57 +564,57 @@ test.describe('first run and the country sheet', () => {
     await expect(page.getByRole('radio', { name: 'Sights' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('swipes on the country sheet move the sheet and scroll its content, never the globe or page', async ({ page }) => {
+  test('a chosen country opens a full-screen page that scrolls as one; the globe stays still', async ({ page }) => {
     test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGlobe(page);
     await page.getByRole('button', { name: 'Hide the introduction' }).click();
     await searchCountry(page, 'Japan');
-    const sheet = page.locator('.panel.sheet');
-    const body = sheet.locator('.panel-body');
-    await expect(sheet.getByRole('heading', { name: 'Japan' })).toBeVisible();
-    await expect(sheet).not.toHaveClass(/expanded/);
+    const panel = page.locator('.panel.sheet');
+    const scroller = panel.locator('.panel-scroll');
+    await expect(panel.getByRole('heading', { name: 'Japan' })).toBeVisible();
+    // Full screen: from the top of the screen down to the navigation bar.
+    const vp = page.viewportSize()!;
+    const navTop = (await page.locator('.bottom-nav').boundingBox())!.y;
+    const pb = (await panel.boundingBox())!;
+    expect(pb.y).toBe(0);
+    expect(Math.abs(pb.y + pb.height - navTop)).toBeLessThan(2);
+    expect(pb.width).toBe(vp.width);
     await page.waitForTimeout(800);
     const before = await pov(page);
-    const pageScroll = () => page.evaluate(() => document.scrollingElement!.scrollTop);
-    const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
 
-    // Half open: swiping up on the content opens the sheet fully instead of scrolling a small strip.
-    let b = await box('.panel-body');
-    await swipe(page, { x: 200, y: b.y + b.height - 20 }, { x: 200, y: b.y + 10 });
-    await expect(sheet).toHaveClass(/expanded/);
-    expect(await body.evaluate((el) => el.scrollTop)).toBe(0);
-    // Expanded: the same swipe scrolls the country's information.
-    await page.waitForTimeout(400);
-    b = await box('.panel-body');
-    await swipe(page, { x: 200, y: b.y + b.height - 40 }, { x: 200, y: b.y + 40 });
-    await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
-    // Pulling down from the top of the content collapses it again.
-    await body.evaluate((el) => el.scrollTo({ top: 0 }));
-    b = await box('.panel-body');
-    await swipe(page, { x: 200, y: b.y + 20 }, { x: 200, y: b.y + 200 });
-    await expect(sheet).not.toHaveClass(/expanded/);
-    // A swipe that starts on a button moves the sheet and doesn't press the button.
-    await page.waitForTimeout(400);
-    const btn = await box('.panel .act-visited');
-    await swipe(page, { x: btn.x + 40, y: btn.y + 20 }, { x: btn.x + 40, y: btn.y - 140 });
-    await expect(sheet).toHaveClass(/expanded/);
-    await expect(sheet.locator('.panel-status')).toHaveText('Not visited');
-    // Down on the header collapses; a long swipe down from half open closes.
-    await page.waitForTimeout(400);
-    let head = await box('.panel-head');
-    await swipe(page, { x: 200, y: head.y + 20 }, { x: 200, y: head.y + 160 });
-    await expect(sheet).not.toHaveClass(/expanded/);
+    // A real finger swipe scrolls the country's information, header included.
+    const facts = (await panel.locator('.facts').boundingBox())!;
+    await swipe(page, { x: 200, y: facts.y + 300 }, { x: 200, y: facts.y - 150 });
+    await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+    // The close button and the tabs stay pinned at the top; the bar shows the name.
+    const bar = panel.locator('.panel-bar');
+    await expect(bar).toHaveClass(/compact/);
+    await expect(bar.locator('.panel-bar-title')).toHaveText(/Japan/);
+    await expect(panel.getByRole('button', { name: 'Close details' })).toBeInViewport();
+    const barH = (await bar.boundingBox())!.height;
+    const tabsTop = async () => (await panel.locator('.tabs').boundingBox())!.y;
+    expect(Math.abs((await tabsTop()) - barH)).toBeLessThan(2);
+    // Switching tabs while they're pinned starts the new tab at its top, tabs still pinned.
+    await panel.getByRole('tab', { name: 'Explore' }).click();
+    await expect(panel.getByRole('radio', { name: 'Sights' })).toBeInViewport();
+    expect(Math.abs((await tabsTop()) - barH)).toBeLessThan(2);
+    // Nothing behind the page moved.
     expect(same(await pov(page), before)).toBe(true);
-    expect(await pageScroll()).toBe(0);
-    await page.waitForTimeout(400);
-    head = await box('.panel-head');
-    await swipe(page, { x: 200, y: head.y + 20 }, { x: 200, y: head.y + 240 });
+    expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
+
+    // "Show on globe" shrinks the page to a small bar so the globe is visible; Details reopens it.
+    await panel.getByRole('tab', { name: 'Overview' }).click();
+    await scroller.evaluate((el) => el.scrollTo({ top: 0 }));
+    await panel.getByRole('button', { name: 'Show on globe' }).click();
+    const mini = page.locator('.panel.minimised');
+    await expect(mini.getByRole('heading', { name: 'Japan' })).toBeVisible();
+    expect((await mini.boundingBox())!.height).toBeLessThan(110);
+    await mini.getByRole('button', { name: 'Details', exact: true }).click();
+    await expect(page.locator('.panel.sheet:not(.minimised)')).toBeVisible();
+    await expect(page.locator('.panel .facts')).toContainText('Capital');
+    await page.getByRole('button', { name: 'Close details' }).click();
     await expect(page.locator('.panel')).toHaveCount(0);
-    // Taps still work as taps.
-    await searchCountry(page, 'Peru');
-    await sheet.getByRole('button', { name: 'Mark as visited' }).tap();
-    await expect(sheet.locator('.panel-status')).toHaveText('Visited');
   });
 
   test('the country sheet is ivory with dark 16px text; tab screens share the globe\'s midnight', async ({ page }) => {

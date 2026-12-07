@@ -217,12 +217,12 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 36. A NIP-46 remote signer by `bunker://` link (connect, get_public_key,
     sign_event, nip44_encrypt). A second device pairs by `nostrconnect://`, as
     Amber would after scanning the QR code, and receives the map.
-37. Country sheet swipes, made of real touch events: on the half-open sheet, a swipe up
-    on the content expands the sheet without scrolling it; once expanded, the same
-    swipe scrolls the content; a pull down from the top collapses it; a swipe that
-    starts on **Mark as visited** expands the sheet without marking the country; a
-    swipe down on the header collapses and a long one closes. The globe's camera
-    and the page scroll position don't change, and a tap still marks a country.
+37. Searching for a country on a phone opens a full-screen page (top of the screen to
+    the navigation bar). A real touch swipe scrolls the whole page; the close
+    button and tabs stay pinned and the bar shows the name; switching tabs while
+    pinned keeps them pinned and starts the tab at its top. The globe's camera and
+    the page scroll position don't change. **Show on globe** shrinks the page to a
+    small bar, **Details** reopens it, and close removes it.
 38. Settings → Display → **Country pages**: Light is the default even on a device in
     dark mode. Dark makes the sheet slate (#111A23) with ivory text (#F5F1E8) and
     survives a reload. Auto follows the device's colour scheme and switches live
@@ -235,9 +235,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   software WebGL (SwiftShader). Real-device frame rates, pinch-zoom feel, Safari's
   Add-to-Home-Screen flow, iOS storage eviction and safe-area rendering on notched
   phones still need hands-on checks.
-- **Sheet gestures on iOS Safari** rely on `touch-action` and the root element's
-  `overscroll-behavior: none` (iOS 16 and later) to keep the page from bouncing
-  behind the sheet. They were tested with emulated touch in Chromium only.
+- **The full-screen country page on iOS Safari** uses ordinary scrolling, with the
+  root element's `overscroll-behavior: none` (iOS 16 and later) keeping the page
+  from bouncing behind it. It was tested with emulated touch in Chromium only.
 - **Pinch-to-zoom** is provided by three.js OrbitControls (two-pointer dolly).
   Wheel zoom and button zoom were tested; pinch was not tested with real touch
   hardware.

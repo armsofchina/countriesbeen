@@ -31,6 +31,8 @@ interface Props {
   selectedId: string | null;
   focus: FocusRequest | null;
   visible: boolean;
+  /** A full-screen page covers the globe: stop drawing it once the camera has settled. */
+  covered?: boolean;
   reducedMotion: boolean;
   showDisputed: boolean;
   onSelect: (id: string) => void;
@@ -53,6 +55,9 @@ interface MarkerDatum {
 }
 
 // Deep, slightly glossy ocean: a soft specular sheen gives the sphere visible depth.
+/** Covered by a page, keep drawing this long so a camera move (900 ms) can finish first. */
+const COVERED_PAUSE_MS = 1400;
+
 /** Destinations ordered by land area: big countries get names first when zoomed out. */
 const BY_AREA = Object.entries(GEO_META.destinations).sort((a, b) => b[1].areaKm2 - a[1].areaKm2).map(([id]) => id);
 const AREA_RANK = new Map(BY_AREA.map((id, i) => [id, i]));
@@ -86,7 +91,7 @@ function escapeHtml(s: string): string {
 }
 
 export default function GlobeView(props: Props) {
-  const { features, travel, selectedId, focus, visible, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true, showLabels = false, onToggleLabels } = props;
+  const { features, travel, selectedId, focus, visible, covered = false, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true, showLabels = false, onToggleLabels } = props;
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -112,18 +117,28 @@ export default function GlobeView(props: Props) {
     return () => ro.disconnect();
   }, []);
 
-  // Suspend rendering when hidden (other screen, background tab).
+  // Suspend rendering when hidden (other screen, background tab) or covered by a full-screen
+  // page, so scrolling that page stays smooth. Covered, it waits for camera moves to finish.
   useEffect(() => {
     const g = globeRef.current;
     if (!g) return;
+    let timer = 0;
     const apply = () => {
-      if (visible && document.visibilityState === 'visible') g.resumeAnimation();
-      else g.pauseAnimation();
+      window.clearTimeout(timer);
+      if (!visible || document.visibilityState !== 'visible') g.pauseAnimation();
+      else if (!covered) g.resumeAnimation();
+      else {
+        g.resumeAnimation();
+        timer = window.setTimeout(() => g.pauseAnimation(), COVERED_PAUSE_MS);
+      }
     };
     apply();
     document.addEventListener('visibilitychange', apply);
-    return () => document.removeEventListener('visibilitychange', apply);
-  }, [visible]);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', apply);
+    };
+  }, [visible, covered, focus]);
 
   const onReady = useCallback(() => {
     const g = globeRef.current;
