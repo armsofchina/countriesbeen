@@ -8,7 +8,7 @@ window is the 60 days before that date. The Freedom House edition is fixed at
 
 | Item | Status | What to do |
 | --- | --- | --- |
-| Flight provider key | **Not configured** (none supplied) | Add `SEARCHAPI_API_KEY` (or `FLIGHT_PROVIDER=serpapi` + `SERPAPI_API_KEY`) in Vercel. Until then the Flights tab shows Google Flights links and a copyable summary. No fares are shown. |
+| Flight provider key | **Not configured** (none supplied) | Add `SEARCHAPI_API_KEY` (or `FLIGHT_PROVIDER=serpapi` + `SERPAPI_API_KEY`) in Vercel. Until then the Flights tab opens the search in Google Flights with airports, dates and travellers filled in. No fares are shown in the app. |
 | Live provider verification | **Not run against a real key** | Request mapping, error handling and normalisation are tested against the providers' documented parameters and response shapes (fixtures in `tests/fixtures/`). Run one search after adding a key to confirm the account works. |
 | Freedom House redistribution permission | **Needs your decision** | Freedom House data is "free for personal, academic, governmental, nonprofit, and other limited uses". Commercial use or redistribution needs written permission ([data-request](https://freedomhouse.org/data-request)). The 2025 scores are bundled with attribution and links. For a public or commercial deployment, request permission, or remove the Freedom House block by emptying `freedomHouse` in `data/manual/mappings.json` and rerunning `npm run data:stats`. |
 | Provider terms for saved results | Your account's terms apply | Snapshots are user-controlled. They are kept 14 days by default (3–30 configurable), can be deleted from Settings, and are excluded from backups unless opted in. Check your SearchApi/SerpApi plan's retention terms; SearchApi's `zero_retention` is enterprise-only. |
@@ -65,13 +65,15 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   (updated 17 Feb 2026), which is community-maintained and covers tourist visits
   only. Run `npm run data:visas` with `REFRESH=1` to pick up a newer release. The app
   shows the dataset date and asks people to confirm with official sources.
-- **Google Flights link:** only route, dates and trip type are encoded. The app
-  lists the passengers, cabin, alliance, stops and duration filters to finish on
-  Google Flights.
+- **Google Flights link:** the search is encoded in Google's undocumented `tfs`
+  parameter (route, dates, trip type, travellers, cabin, stops, alliance), checked
+  against the live site in December 2026. Google could change the format; the link
+  would still open Google Flights, perhaps without every field filled in. Maximum
+  journey time and layover length can't be passed and are listed to set there.
 
 ## 4. Tests completed
 
-**Unit (Vitest): 159 passing.** `npm test`
+**Unit (Vitest): 161 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -125,13 +127,15 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   nonstop and multi-stop itineraries, layovers, totals, overnight, airport change,
   self-transfer, separate tickets, operating carrier, provisional round-trip
   price; tz-aware duration calculation including DST and date-line crossings;
-  Google Flights link and filters-to-finish.
+  the Google Flights `tfs` encoding (byte-exact against links checked on the live
+  site: several airports, one way, round trip with stops and alliance) and
+  filters-to-finish.
 - Deployment: SPA rewrite excludes `/api` and assets; cache headers; env example
   has no `VITE_` secrets; the API entry point returns JSON (never HTML) and does
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 52 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 53 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -155,8 +159,9 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 11. A search works without a saved home airport. Layover durations and totals are
     shown; Paris CDG + ORY are grouped into one comparison row.
 12. Round trip: a provisional "from" price, return selection, then booking options.
-13. Missing credentials show the Google Flights fallback with a correct `q=` link
-    and a copyable summary, and no prices.
+13. When the provider reports missing credentials, the page shows filled-in Google
+    Flights links (the decoded `tfs` holds SFO, HND and NRT), a copyable summary,
+    and no prices; the button then becomes **Search on Google Flights ↗**.
 14. Saved results offline are labelled "Saved results · checked …" and are not
     presented as current.
 15. Desktop shows a side panel with no horizontal overflow.
@@ -227,6 +232,10 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     dark mode. Dark makes the sheet slate (#111A23) with ivory text (#F5F1E8) and
     survives a reload. Auto follows the device's colour scheme and switches live
     when it changes.
+39. With no flight-provider key, **Search on Google Flights ↗** opens a new tab on
+    Google Flights (stubbed in the test) whose `tfs` holds SFO, HND, NRT, both
+    chosen dates, round trip and business class, with `curr=USD`. No
+    `/api/flights` POST is made.
 
 ## 5. Device-testing limitations
 

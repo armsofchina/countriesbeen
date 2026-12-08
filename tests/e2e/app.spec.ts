@@ -364,7 +364,7 @@ test.describe('flights', () => {
     await expect(page.getByRole('link', { name: /Continue to booking/ })).toHaveAttribute('href', 'https://example.com/book');
   });
 
-  test('missing credentials show Google Flights fallback and a copyable summary, without fabricated fares', async ({ page }) => {
+  test('missing credentials show filled-in Google Flights links and a copyable summary, without fabricated fares', async ({ page }) => {
     await openFlights(page, 'jpn');
     await page.route('**/api/flights', async (route) => {
       if (route.request().method() !== 'POST') return route.fulfill({ json: { ok: true, configured: false } });
@@ -373,11 +373,51 @@ test.describe('flights', () => {
     await page.getByLabel('Origin airport').fill('SFO');
     await page.getByRole('option', { name: /SFO/ }).click();
     await page.getByRole('button', { name: 'Find cheapest flights' }).click();
-    await expect(page.getByText('Embedded live results are unavailable.').first()).toBeVisible();
+    await expect(page.getByText('Live fares aren’t set up on this deployment.').first()).toBeVisible();
     const link = page.getByRole('link', { name: /Open Tokyo in Google Flights/ });
-    await expect(link).toHaveAttribute('href', /https:\/\/www\.google\.com\/travel\/flights\?q=Flights%20to%20HND%2CNRT%20from%20SFO/);
+    const href = (await link.getAttribute('href'))!;
+    expect(href).toMatch(/^https:\/\/www\.google\.com\/travel\/flights\/search\?tfs=[\w-]+&hl=en&curr=USD$/);
+    const tfs = Buffer.from(new URL(href).searchParams.get('tfs')!, 'base64url').toString('latin1');
+    for (const code of ['SFO', 'HND', 'NRT']) expect(tfs).toContain(code);
     await expect(page.getByRole('textbox', { name: 'Search summary' })).toHaveValue(/Flights from .*\(SFO\) to Japan/);
     await expect(page.locator('.price')).toHaveCount(0);
+    // The server said there's no key: the button now goes straight to Google Flights.
+    await expect(page.getByRole('button', { name: 'Search on Google Flights ↗' })).toBeVisible();
+  });
+
+  test('without live fares the button opens Google Flights with where from, where to and both dates filled in', async ({ page, context }) => {
+    let posts = 0;
+    await page.route('**/api/flights', async (route) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: { ok: true, configured: false } });
+      posts++;
+      return route.fulfill({ status: 503, json: { ok: false, error: { code: 'CREDENTIALS_MISSING', message: 'Not configured.' } } });
+    });
+    // Stand-in for Google Flights, so the test never leaves this machine.
+    await context.route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Google Flights</title>' }));
+    await page.goto('/countries?country=jpn&tab=flights');
+    await expect(page.getByLabel('Origin airport')).toBeEnabled({ timeout: 20_000 });
+    await expect(page.getByText(/Live fares aren’t set up on this deployment, so your search opens in Google Flights/)).toBeVisible();
+    await page.getByLabel('Origin airport').fill('SFO');
+    await page.getByRole('option', { name: /SFO/ }).click();
+    await page.getByLabel('Cabin').selectOption('business');
+    const depart = await page.getByLabel('Departure date').inputValue();
+    const ret = await page.getByLabel('Return date').inputValue();
+    const [tab] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('button', { name: 'Search on Google Flights ↗' }).click(),
+    ]);
+    await tab.waitForLoadState();
+    const url = new URL(tab.url());
+    expect(url.origin + url.pathname).toBe('https://www.google.com/travel/flights/search');
+    expect(url.searchParams.get('curr')).toBe('USD');
+    const tfs = Buffer.from(url.searchParams.get('tfs')!, 'base64url');
+    const text = tfs.toString('latin1');
+    for (const part of ['SFO', 'HND', 'NRT', depart, ret]) expect(text).toContain(part);
+    // Round trip (field 19 = 1) in business (field 9 = 3).
+    expect(text.endsWith('\x48\x03\x98\x01\x01')).toBe(true);
+    expect(posts).toBe(0);
+    await expect(page.getByText('Google Flights opened in a new tab with your search.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Open Tokyo in Google Flights/ })).toHaveAttribute('href', /tfs=/);
   });
 
   test('saved results are labelled with their check time when offline', async ({ page, context }) => {

@@ -4,7 +4,7 @@ import roundtrip from '../fixtures/serpapi-roundtrip.json';
 import { searchApi, serpApi, selectProvider } from '../../server/flights/providers';
 import { clearFlightCache, handleFlightRequest } from '../../server/flights/handler';
 import {
-  cacheKey, filtersToFinishOnGoogle, googleFlightsSearchUrl, validateFlightRequest, type FlightSearchRequest,
+  cacheKey, filtersToFinishOnGoogle, googleFlightsSearchUrl, googleFlightsTfs, validateFlightRequest, type FlightSearchRequest,
 } from '../../src/shared/flights';
 import { fillMissingDurations, normalizeGoogleFlights, sortItineraries } from '../../src/shared/normalize';
 import { minutesBetween, zonedTimeToUtc } from '../../src/shared/time';
@@ -239,16 +239,33 @@ describe('time zones', () => {
   });
 });
 
-describe('Google Flights fallback link', () => {
-  it('encodes only route, dates and trip type, and lists filters to finish on Google Flights', () => {
-    const rt = googleFlightsSearchUrl({ origin: 'JFK', destinationAirports: ['CDG', 'ORY'], departDate: '2027-01-20', returnDate: '2027-01-27', tripType: 'round_trip' });
-    expect(decodeURIComponent(rt)).toBe('https://www.google.com/travel/flights?q=Flights to CDG,ORY from JFK on 2027-01-20 through 2027-01-27&hl=en');
-    const ow = googleFlightsSearchUrl({ origin: 'JFK', destinationAirports: ['CDG'], departDate: '2027-01-20', tripType: 'one_way' });
-    expect(decodeURIComponent(ow)).toContain('on 2027-01-20 one way');
-    const todo = filtersToFinishOnGoogle({ ...base, adults: 2, cabin: 'business', alliance: 'skyteam', maxStops: '0' });
-    expect(todo.join('|')).toMatch(/Passengers: 2 adults/);
-    expect(todo.join('|')).toMatch(/Cabin: Business/);
-    expect(todo.join('|')).toMatch(/Airlines: SkyTeam/);
-    expect(todo.join('|')).toMatch(/Stops: Nonstop only/);
+describe('Google Flights links', () => {
+  // These tfs values were opened on google.com/travel/flights (December 2026) and showed the
+  // expected airports, dates, trip type, travellers, cabin, stops and alliance.
+  it('fill in route, dates, trip type, travellers and cabin, with several destination airports', () => {
+    const url = googleFlightsSearchUrl({
+      origin: 'JFK', destinationAirports: ['CDG', 'ORY'], departDate: '2027-03-10', returnDate: '2027-03-17', tripType: 'round_trip',
+      adults: 2, children: 1, cabin: 'business', currency: 'EUR',
+    });
+    expect(url).toBe('https://www.google.com/travel/flights/search?tfs=GicSCjIwMjctMDMtMTBqBwgBEgNKRktyBwgBEgNDREdyBwgBEgNPUlkaJxIKMjAyNy0wMy0xN2oHCAESA0NER2oHCAESA09SWXIHCAESA0pGS0ABQAFAAkgDmAEB&hl=en&curr=EUR');
+  });
+
+  it('encode one-way trips, stops and alliances', () => {
+    expect(googleFlightsTfs({ origin: 'LHR', destinationAirports: ['HND'], departDate: '2027-04-02', tripType: 'one_way' }))
+      .toBe('Gh4SCjIwMjctMDQtMDJqBwgBEgNMSFJyBwgBEgNITkRAAUgBmAEC');
+    // A return date is ignored for one-way trips.
+    expect(googleFlightsTfs({ origin: 'LHR', destinationAirports: ['HND'], departDate: '2027-04-02', returnDate: '2027-04-09', tripType: 'one_way' }))
+      .toBe('Gh4SCjIwMjctMDQtMDJqBwgBEgNMSFJyBwgBEgNITkRAAUgBmAEC');
+    expect(googleFlightsTfs({ origin: 'JFK', destinationAirports: ['NRT'], departDate: '2027-03-10', returnDate: '2027-03-20', tripType: 'round_trip', maxStops: '1', alliance: 'star_alliance' }))
+      .toBe('Gi8SCjIwMjctMDMtMTAoATINU1RBUl9BTExJQU5DRWoHCAESA0pGS3IHCAESA05SVBovEgoyMDI3LTAzLTIwKAEyDVNUQVJfQUxMSUFOQ0VqBwgBEgNOUlRyBwgBEgNKRktAAUgBmAEB');
+  });
+
+  it('drop anything that is not an airport code or date, and list the filters Google Flights must set', () => {
+    const clean = googleFlightsTfs({ origin: 'LHR', destinationAirports: ['HND'], departDate: '2027-04-02', tripType: 'one_way' });
+    expect(googleFlightsTfs({ origin: 'LHR', destinationAirports: ['HND', 'hnd', '<x>', 'HND'], departDate: '2027-04-02', tripType: 'one_way' })).toBe(clean);
+    expect(googleFlightsSearchUrl({ origin: 'LHR', destinationAirports: ['HND'], departDate: '2027-04-02', tripType: 'one_way', currency: 'usd&x=1' })).not.toContain('curr=');
+    expect(filtersToFinishOnGoogle({})).toEqual([]);
+    const todo = filtersToFinishOnGoogle({ maxDurationMinutes: 720, layoverMinMinutes: 60 });
+    expect(todo).toEqual(['Max journey duration: 12 h', 'Layover: 1 h – any']);
   });
 });

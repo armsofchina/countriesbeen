@@ -82,7 +82,8 @@ need to run the data pipeline to build the app.
    the build command, the output directory (`dist`) and the function settings.
 2. Optional: add the flight-provider environment variables (below) under
    **Project → Settings → Environment Variables**. The app deploys and works fully
-   without them; live fares are simply replaced by "Open in Google Flights" links.
+   without them; the Flights tab then opens your search in Google Flights, already
+   filled in.
 3. Deploy.
 
 What `vercel.json` configures:
@@ -143,12 +144,21 @@ with `VITE_`: anything with that prefix is bundled into the public client.
 - Errors are mapped to `CREDENTIALS_MISSING`, `CREDENTIALS_INVALID`, `QUOTA`,
   `TIMEOUT`, `PROVIDER_ERROR` and `NO_RESULTS`. Partial failures are shown as
   partial coverage. **Fares are never fabricated.**
-- **Fallback:** if the key is missing or the provider fails, the app shows
-  *Open in Google Flights* links, a copyable search summary, and the list of filters
-  you must finish on Google Flights. The link uses the `q=` query, which was tested
-  to carry the route (including several airports), the dates, and one-way vs round
-  trip. No undocumented URL parameters are used. When the provider returns its own
-  Google Flights URL, that URL is preferred.
+- **Without a key:** the button reads *Search on Google Flights ↗* and opens a new
+  tab on Google Flights with the search filled in: where from, where to (every
+  airport for the country, e.g. Tokyo HND + NRT), departure and return dates, one way
+  or round trip, adults and children, cabin, stops, airline alliance and currency.
+  No request goes to `/api/flights`.
+- **Fallback:** if the provider fails, the app shows the same filled-in *Open … in
+  Google Flights* links (one for all cities and one per city), a copyable search
+  summary, and any filters Google Flights can't take from a link (maximum journey
+  time and layover length). When the provider returns its own Google Flights URL,
+  that URL is preferred.
+- **How the link is filled in:** Google Flights reads the search from its `tfs`
+  parameter, a small protocol-buffer message encoded as base64url
+  (`src/shared/flights.ts`, `googleFlightsTfs`). This format isn't documented by
+  Google. It was checked against the live site in December 2026; if Google changes
+  it, the link still opens Google Flights but may not fill in every field.
 - **Round trips:** outbound options show a provisional "Round-trip total, from"
   price. *Choose return flight* calls the provider with the `departure_token`, and
   return options show round-trip totals (never added to the outbound price).
@@ -496,7 +506,7 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **159 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+That runs **161 unit tests** (Vitest): coverage, data joins, ranking, persistence,
 restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, sync merging (including the country page colour), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
@@ -508,7 +518,7 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **52 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **53 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
@@ -553,10 +563,13 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.3.0`, set with
-`npm version 1.4.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.3 · built …"*.
+It lives in `package.json` (`1.4.0`, set with
+`npm version 1.5.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.4 · built …"*.
 
+- **1.4:** Google Flights opens with where from, where to, departure and return
+  dates (and travellers, cabin, stops, alliance, currency) filled in. Without a
+  flight-provider key, the Flights button goes straight there.
 - **1.3:** a chosen country opens as a full-screen page that scrolls as one, with
   a pinned close bar and tabs; replaces 1.2's swipeable half-height sheet.
 

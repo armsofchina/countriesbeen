@@ -22,6 +22,14 @@ import type { Airport } from '../../data/types';
 import { AirportPicker } from './AirportPicker';
 import { BookingOptions, ComparisonTable, ItineraryCard, SortControl } from './FlightResults';
 
+/** A filled-in Google Flights search for this form and the given destination airports. */
+function googleFlightsLink(req: FlightSearchRequest, airports: string[]): string {
+  return googleFlightsSearchUrl({
+    origin: req.origin, destinationAirports: airports, departDate: req.departDate, returnDate: req.returnDate, tripType: req.tripType,
+    adults: req.adults, children: req.children, cabin: req.cabin, maxStops: req.maxStops, alliance: req.alliance, currency: req.currency,
+  });
+}
+
 const MAX_GROUPS = 6;
 
 function addDays(iso: string, n: number): string {
@@ -49,6 +57,8 @@ export function groupAirports(codes: string[], dir: AirportDirectory, gatewayCod
 interface ErrorState {
   code: FlightErrorCode | 'NETWORK' | 'OFFLINE';
   message: string;
+  /** Google Flights was opened in a new tab for this search. */
+  opened?: boolean;
 }
 
 const ERROR_TEXT: Record<string, string> = {
@@ -193,6 +203,14 @@ export function FlightsTab({ id }: { id: string }) {
       setError({ code: 'OFFLINE', message: ERROR_TEXT.OFFLINE });
       return;
     }
+    // No live fares on this deployment: open the search on Google Flights, filled in. This runs
+    // before any await so it still counts as the tap (popup blockers allow it).
+    if (configured === false) {
+      window.open(googleFlightsLink(req, req.destinations.flatMap((g) => g.airports)), '_blank', 'noopener,noreferrer');
+      setPhase('error');
+      setError({ code: 'CREDENTIALS_MISSING', message: ERROR_TEXT.CREDENTIALS_MISSING, opened: true });
+      return;
+    }
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -210,6 +228,7 @@ export function FlightsTab({ id }: { id: string }) {
     } catch (e) {
       if ((e as Error).name === 'AbortError' || seq !== seqRef.current) return;
       const code = ((e as { code?: string }).code ?? 'NETWORK') as ErrorState['code'];
+      if (code === 'CREDENTIALS_MISSING') setConfigured(false);
       setError({ code, message: ERROR_TEXT[code] ?? (e as Error).message });
       setPhase('error');
     }
@@ -236,17 +255,20 @@ export function FlightsTab({ id }: { id: string }) {
   const shownGroup = shownResponse?.groups.find((g) => g.key === (activeGroup ?? shownResponse.groups.find((x) => x.itineraries.length)?.key));
   const homeDiffers = !!(home && origin && home.iata !== origin.iata);
   const reqForLinks = lastReq ?? buildRequest();
-  const fallbackLinks = (reqForLinks.destinations.length ? reqForLinks.destinations : groups).map((g) => ({
-    label: g.label,
-    url: googleFlightsSearchUrl({ origin: reqForLinks.origin || origin?.iata || '', destinationAirports: g.airports, departDate: reqForLinks.departDate, returnDate: reqForLinks.returnDate, tripType: reqForLinks.tripType }),
-  }));
+  const linkGroups = reqForLinks.destinations.length ? reqForLinks.destinations : groups;
+  const fallbackLinks = [
+    // Several cities: one search with all their airports first, then each city on its own.
+    ...(linkGroups.length > 1 ? [{ label: `all ${linkGroups.length} cities`, url: googleFlightsLink(reqForLinks, linkGroups.flatMap((g) => g.airports)) }] : []),
+    ...linkGroups.map((g) => ({ label: g.label, url: googleFlightsLink(reqForLinks, g.airports) })),
+  ];
+  const finishOnGoogle = filtersToFinishOnGoogle(reqForLinks);
   const summary = searchSummaryText({ ...reqForLinks, destinations: reqForLinks.destinations.length ? reqForLinks.destinations : groups }, { origin: origin?.name ?? reqForLinks.origin, destination: dest.name });
   const issueFor = (f: string) => issues.filter((i) => i.field === f).map((i) => <p key={i.message} className="field-error" role="alert">{i.message}</p>);
 
   return (
     <div className="flights">
       {!online && <p className="banner warn" role="status">{ERROR_TEXT.OFFLINE} Your home airport, airport directory, saved forms and saved results still work.</p>}
-      {online && configured === false && <p className="banner" role="status">Embedded live results are unavailable on this deployment. You can still open your search in Google Flights.</p>}
+      {online && configured === false && <p className="banner" role="status">Live fares aren’t set up on this deployment, so your search opens in Google Flights with your airports, dates and travellers filled in.</p>}
 
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate>
         <fieldset>
@@ -350,23 +372,29 @@ export function FlightsTab({ id }: { id: string }) {
         </fieldset>
 
         <button type="submit" className="primary wide" disabled={phase === 'loading'}>
-          {phase === 'loading' ? 'Searching…' : 'Find cheapest flights'}
+          {phase === 'loading' ? 'Searching…' : configured === false ? 'Search on Google Flights ↗' : 'Find cheapest flights'}
         </button>
-        <p className="small muted">Live fares need an internet connection. Results: Google Flights via the server’s configured provider.</p>
+        <p className="small muted">{configured === false
+          ? 'Opens Google Flights in a new tab. Needs an internet connection.'
+          : 'Live fares need an internet connection. Results: Google Flights via the server’s configured provider.'}</p>
       </form>
 
       {phase === 'loading' && <p role="status" className="muted">Searching {groups.length} destination {groups.length === 1 ? 'city' : 'cities'}…</p>}
 
       {phase === 'error' && error && (
-        <div className="fallback" role="alert">
-          <p><b>Embedded live results are unavailable.</b> {error.message}</p>
+        <div className="fallback" role={error.code === 'CREDENTIALS_MISSING' ? 'status' : 'alert'}>
+          {error.code === 'CREDENTIALS_MISSING'
+            ? (error.opened
+              ? <p><b>Google Flights opened in a new tab with your search.</b> If nothing opened, use a link below.</p>
+              : <p><b>Live fares aren’t set up on this deployment.</b> Open your search on Google Flights instead:</p>)
+            : <p><b>Embedded live results are unavailable.</b> {error.message}</p>}
           {error.code !== 'OFFLINE' && (
             <>
               <ul className="links">
                 {fallbackLinks.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">Open {l.label} in Google Flights ↗</a></li>)}
               </ul>
-              <p className="small">Google Flights opens with the route and dates (and one-way/round-trip). Finish selecting there:</p>
-              <ul className="small">{filtersToFinishOnGoogle(reqForLinks).map((f) => <li key={f}>{f}</li>)}</ul>
+              <p className="small">Google Flights opens with where from, where to, the dates, one way or round trip, travellers, cabin, stops, airline alliance and currency filled in.{finishOnGoogle.length ? ' Set these there:' : ''}</p>
+              {finishOnGoogle.length > 0 && <ul className="small">{finishOnGoogle.map((f) => <li key={f}>{f}</li>)}</ul>}
             </>
           )}
           <label className="small">Search summary<textarea readOnly rows={6} value={summary} onFocus={(e) => e.currentTarget.select()} /></label>

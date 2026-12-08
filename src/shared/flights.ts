@@ -262,44 +262,93 @@ export function cacheKey(provider: string, req: FlightSearchRequest, group: Dest
 }
 
 /* ------------------------------------------------------------------ */
-/* Google Flights fallback link                                         */
+/* Google Flights links                                                 */
 /* ------------------------------------------------------------------ */
 
-/**
- * Builds a Google Flights search link using the `q=` natural-language query,
- * which Google Flights parses into route, dates and trip type (tested: route with
- * one or several comma-separated airports, departure/return dates, one-way).
- * Passengers, cabin, alliance, stops and duration filters are NOT encoded —
- * the UI lists them as filters the user must finish selecting on Google Flights.
+/*
+ * Google Flights keeps its search in the `tfs` URL parameter: a base64url-encoded
+ * protocol buffer. Writing it directly opens Google Flights with the form filled in.
+ * Fields (checked against google.com/travel/flights, December 2026):
+ *   3  leg, repeated (outbound, then return):
+ *        2 date (YYYY-MM-DD) · 5 max stops (0 nonstop, 1, 2) · 6 airline or alliance, repeated
+ *        13 from airport, repeated · 14 to airport, repeated (airport = {1: 1, 2: IATA code})
+ *   8  traveller, repeated (1 adult, 2 child) · 9 cabin (1 economy … 4 first)
+ *   19 trip (1 round trip, 2 one way)
  */
-export function googleFlightsSearchUrl(p: {
+const pbVarint = (n: number): number[] => {
+  const out: number[] = [];
+  let v = n >>> 0;
+  do {
+    let b = v & 0x7f;
+    v >>>= 7;
+    if (v) b |= 0x80;
+    out.push(b);
+  } while (v);
+  return out;
+};
+const pbInt = (field: number, n: number) => [...pbVarint((field << 3) | 0), ...pbVarint(n)];
+const pbBytes = (field: number, bytes: number[]) => [...pbVarint((field << 3) | 2), ...pbVarint(bytes.length), ...bytes];
+const pbStr = (field: number, s: string) => pbBytes(field, Array.from(new TextEncoder().encode(s)));
+const base64url = (bytes: number[]) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+const GF_CABIN: Record<Cabin, number> = { economy: 1, premium_economy: 2, business: 3, first: 4 };
+const GF_ALLIANCE: Record<Exclude<Alliance, 'any'>, string> = { star_alliance: 'STAR_ALLIANCE', oneworld: 'ONEWORLD', skyteam: 'SKYTEAM' };
+/** Google Flights accepts a handful of airports per field; more are dropped. */
+export const GOOGLE_FLIGHTS_MAX_AIRPORTS = 7;
+
+export interface GoogleFlightsSearch {
   origin: string;
   destinationAirports: string[];
   departDate: string;
   returnDate?: string;
   tripType: TripType;
-}): string {
-  const to = p.destinationAirports.join(',');
-  const when = p.tripType === 'round_trip' && p.returnDate
-    ? `on ${p.departDate} through ${p.returnDate}`
-    : `on ${p.departDate} one way`;
-  const q = `Flights to ${to} from ${p.origin} ${when}`;
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&hl=en`;
+  adults?: number;
+  children?: number;
+  cabin?: Cabin;
+  maxStops?: MaxStops;
+  alliance?: Alliance;
+  currency?: string;
 }
 
-/** Filters the q= link does not carry, for display as "finish on Google Flights". */
-export function filtersToFinishOnGoogle(req: Pick<FlightSearchRequest, 'adults' | 'children' | 'cabin' | 'alliance' | 'maxStops' | 'maxDurationMinutes' | 'layoverMinMinutes' | 'layoverMaxMinutes' | 'currency'>): string[] {
+/** The `tfs` value for a search: airports, dates, trip type, travellers, cabin, stops and alliance. */
+export function googleFlightsTfs(p: GoogleFlightsSearch): string {
+  const iata = (codes: string[]) => [...new Set(codes.filter((c) => /^[A-Z]{3}$/.test(c)))].slice(0, GOOGLE_FLIGHTS_MAX_AIRPORTS);
+  const from = iata([p.origin]);
+  const to = iata(p.destinationAirports);
+  const roundTrip = p.tripType === 'round_trip' && !!p.returnDate;
+  const airport = (code: string) => [...pbInt(1, 1), ...pbStr(2, code)];
+  const leg = (date: string | undefined, a: string[], b: string[]) => [
+    ...(date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? pbStr(2, date) : []),
+    ...(p.maxStops && p.maxStops !== 'any' ? pbInt(5, Number(p.maxStops)) : []),
+    ...(p.alliance && p.alliance !== 'any' ? pbStr(6, GF_ALLIANCE[p.alliance]) : []),
+    ...a.flatMap((c) => pbBytes(13, airport(c))),
+    ...b.flatMap((c) => pbBytes(14, airport(c))),
+  ];
+  const adults = Math.min(9, Math.max(1, Math.round(p.adults ?? 1)));
+  const children = Math.min(8, Math.max(0, Math.round(p.children ?? 0)));
+  return base64url([
+    ...pbBytes(3, leg(p.departDate, from, to)),
+    ...(roundTrip ? pbBytes(3, leg(p.returnDate, to, from)) : []),
+    ...Array.from({ length: adults }, () => pbInt(8, 1)).flat(),
+    ...Array.from({ length: children }, () => pbInt(8, 2)).flat(),
+    ...pbInt(9, GF_CABIN[p.cabin ?? 'economy']),
+    ...pbInt(19, roundTrip ? 1 : 2),
+  ]);
+}
+
+/** A Google Flights search link that opens with the form already filled in. */
+export function googleFlightsSearchUrl(p: GoogleFlightsSearch): string {
+  const curr = p.currency && /^[A-Z]{3}$/.test(p.currency) ? `&curr=${p.currency}` : '';
+  return `https://www.google.com/travel/flights/search?tfs=${googleFlightsTfs(p)}&hl=en${curr}`;
+}
+
+/** Filters a Google Flights link can't carry, listed so people can set them there. */
+export function filtersToFinishOnGoogle(req: Pick<FlightSearchRequest, 'maxDurationMinutes' | 'layoverMinMinutes' | 'layoverMaxMinutes'>): string[] {
   const out: string[] = [];
-  const pax = req.adults + req.children;
-  if (pax !== 1) out.push(`Passengers: ${req.adults} adult${req.adults === 1 ? '' : 's'}${req.children ? `, ${req.children} child${req.children === 1 ? '' : 'ren'}` : ''}`);
-  if (req.cabin !== 'economy') out.push(`Cabin: ${CABIN_LABELS[req.cabin]}`);
-  if (req.alliance !== 'any') out.push(`Airlines: ${ALLIANCE_LABELS[req.alliance]}`);
-  if (req.maxStops !== 'any') out.push(`Stops: ${STOPS_LABELS[req.maxStops]}`);
   if (req.maxDurationMinutes) out.push(`Max journey duration: ${formatMinutes(req.maxDurationMinutes)}`);
   if (req.layoverMinMinutes || req.layoverMaxMinutes) {
     out.push(`Layover: ${req.layoverMinMinutes ? formatMinutes(req.layoverMinMinutes) : 'any'} – ${req.layoverMaxMinutes ? formatMinutes(req.layoverMaxMinutes) : 'any'}`);
   }
-  out.push(`Currency: ${req.currency}`);
   return out;
 }
 
