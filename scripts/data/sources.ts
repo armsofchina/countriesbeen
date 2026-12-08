@@ -112,6 +112,13 @@ export const SOURCES = {
     home: 'https://github.com/imorte/passport-index-data',
     license: 'MIT License (imorte/passport-index-data).',
   },
+  geonamesCities: {
+    name: 'GeoNames — cities with a population of 500 or more (cities500)',
+    url: 'https://download.geonames.org/export/dump/cities500.zip',
+    file: 'geonames-cities500.zip',
+    home: 'https://www.geonames.org/',
+    license: 'CC BY 4.0 (GeoNames, geonames.org).',
+  },
   wikidataSparql: {
     name: 'Wikidata Query Service',
     url: 'https://query.wikidata.org/sparql',

@@ -193,6 +193,7 @@ test.describe('offline', () => {
     await page.getByRole('button', { name: /^Bhutan/ }).click();
     await expect(page.getByText(/Population rank: \d+ of 197 destinations · 2025/)).toBeVisible();
     await expect(page.getByText('2025 edition · assesses 2024')).toBeVisible();
+    await expect(page.getByRole('region', { name: /^Biggest cit/ })).toContainText('Thimphu');
     await page.getByRole('tab', { name: 'Explore' }).click();
     await expect(page.locator('.places li, .gap').first()).toBeVisible();
     await page.getByRole('radio', { name: 'Heritage' }).click();
@@ -446,6 +447,17 @@ test('desktop layout uses a side panel @desktop', async ({ page }) => {
   await expect(page.locator('.panel.side')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
+});
+
+test('the cities menu opens clear of the side navigation on desktop @desktop', async ({ page }) => {
+  await openGlobe(page);
+  await page.getByRole('button', { name: /^Cities on the globe/ }).click();
+  const menu = page.getByRole('dialog', { name: 'Cities on the globe' });
+  const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+  expect((await menu.boundingBox())!.x).toBeGreaterThanOrEqual(nav.x + nav.width);
+  await menu.getByRole('radio', { name: /^Capitals/ }).click();
+  await expect(page.getByRole('button', { name: 'Cities on the globe: capitals' })).toBeVisible();
+  await expect.poll(() => page.locator('.globe-city.cap').count(), { timeout: 15_000 }).toBeGreaterThan(5);
 });
 
 test.describe('paste a list', () => {
@@ -787,6 +799,59 @@ test.describe('share placement, country names and share image', () => {
     await expect(page.getByRole('button', { name: 'Country names' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Country names' }).click();
     await expect(page.locator('.globe-label')).toHaveCount(0);
+  });
+
+  test('cities on the globe: capitals, then biggest cities, remembered after reload; the Overview lists them', async ({ page }) => {
+    await openGlobe(page);
+    const button = page.getByRole('button', { name: /^Cities on the globe/ });
+    await expect(button).toHaveAccessibleName('Cities on the globe: off');
+    await expect(page.locator('.globe-city')).toHaveCount(0);
+    await button.click();
+    const menu = page.getByRole('dialog', { name: 'Cities on the globe' });
+    await expect(menu.getByRole('radio')).toHaveCount(3);
+    await expect(menu.getByRole('radio', { name: /^Off/ })).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await button.click();
+    await menu.getByRole('radio', { name: /^Capitals/ }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(button).toHaveAccessibleName('Cities on the globe: capitals');
+    await expect.poll(() => page.locator('.globe-city.cap').count(), { timeout: 15_000 }).toBeGreaterThan(5);
+    await expect(page.locator('.globe-city:not(.cap):not(.seat)')).toHaveCount(0);
+    // With country names on too, no two names on the globe overlap.
+    await page.getByRole('button', { name: 'Country names' }).click();
+    await expect.poll(() => page.locator('.globe-label').count()).toBeGreaterThan(5);
+    await page.waitForTimeout(400);
+    const boxes = await page.locator('.globe-label, .globe-city span').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]; const b = boxes[j];
+      expect(a.x < b.x + b.w - 1 && a.x + a.w - 1 > b.x && a.y < b.y + b.h - 1 && a.y + a.h - 1 > b.y, `labels ${i} and ${j} overlap`).toBe(false);
+    }
+    await page.getByRole('button', { name: 'Country names' }).click();
+
+    await button.click();
+    await page.getByRole('radio', { name: /^Biggest cities/ }).click();
+    await expect(button).toHaveAccessibleName('Cities on the globe: biggest cities');
+    await expect.poll(() => page.locator('.globe-city:not(.cap):not(.seat)').count(), { timeout: 15_000 }).toBeGreaterThan(0);
+    await page.reload();
+    await page.waitForFunction(() => !!(window as unknown as { __countryTracker?: unknown }).__countryTracker);
+    await expect(page.getByRole('button', { name: 'Cities on the globe: biggest cities' })).toBeVisible();
+    await expect.poll(() => page.locator('.globe-city').count(), { timeout: 15_000 }).toBeGreaterThan(5);
+
+    // Overview: the biggest cities, with a capital outside them added below.
+    await page.goto('/countries?country=aus');
+    const aus = page.getByRole('region', { name: 'Biggest cities' });
+    await expect(aus.getByRole('listitem')).toHaveCount(5);
+    await expect(aus.getByRole('listitem').first()).toContainText('Sydney');
+    await expect(aus).toContainText(/Canberra · capital · \d+(st|nd|rd|th) biggest city · [\d,]+/);
+    await expect(aus).toContainText('GeoNames (CC BY 4.0) and Wikidata (CC0)');
+    await page.goto('/countries?country=ind');
+    await expect(page.getByRole('region', { name: 'Biggest cities' })).toContainText('New Delhi · capital · part of Delhi');
+    await page.goto('/countries?country=nld');
+    await expect(page.getByRole('region', { name: 'Biggest cities' }).getByRole('listitem').nth(1)).toContainText(/Rotterdam|The Hague/);
+    await expect(page.getByRole('region', { name: 'Biggest cities' }).getByRole('listitem').filter({ hasText: 'The Hague' })).toContainText('seat of government');
   });
 
   test('compact summary chip opens details, and globe controls stay small', async ({ page }) => {

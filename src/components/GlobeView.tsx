@@ -9,12 +9,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { MeshPhongMaterial, Color } from 'three';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
-import { GEO_META, DEST_BY_ID } from '../data/reference';
+import { GEO_META, DEST_BY_ID, loadCities } from '../data/reference';
 import { TRACK, fillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
 import { LabelToggle } from './LabelToggle';
+import { CitiesToggle } from './CitiesToggle';
+import { TOP_CITIES, cityRanksForAltitude, globeCities, type CapitalKind, type City, type CityMode } from '../shared/cities';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
 
@@ -45,6 +47,9 @@ interface Props {
   /** Show country names (HTML labels that hide behind the globe). */
   showLabels?: boolean;
   onToggleLabels?: () => void;
+  /** Cities on the globe: off, capitals, or each country's biggest cities. */
+  cityMode?: CityMode;
+  onCityMode?: (mode: CityMode) => void;
 }
 
 interface MarkerDatum {
@@ -61,16 +66,22 @@ const COVERED_PAUSE_MS = 1400;
 /** Destinations ordered by land area: big countries get names first when zoomed out. */
 const BY_AREA = Object.entries(GEO_META.destinations).sort((a, b) => b[1].areaKm2 - a[1].areaKm2).map(([id]) => id);
 const AREA_RANK = new Map(BY_AREA.map((id, i) => [id, i]));
-interface LabelDatum { id: string; lat: number; lng: number; name: string; big: boolean; sel: boolean }
+interface LabelDatum {
+  id: string; lat: number; lng: number; name: string; big: boolean; sel: boolean;
+  /** Set for a city: 0 = city, 1 = capital, 2 = other official seat. */
+  city?: CapitalKind;
+}
+/** Most city labels placed at once (the overlap check usually stops well before). */
+const MAX_CITY_LABELS = 160;
 const measureCtx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
 const widthCache = new Map<string, number>();
 /** Rendered width of a label, measured with the same font as the CSS. */
-function measureLabel(text: string, px: number): number {
-  const key = `${px}|${text}`;
+function measureLabel(text: string, px: number, weight = 600): number {
+  const key = `${px}|${weight}|${text}`;
   let w = widthCache.get(key);
   if (w == null) {
     if (measureCtx) {
-      measureCtx.font = `600 ${px}px "Inter Variable", Inter, system-ui, sans-serif`;
+      measureCtx.font = `${weight} ${px}px "Inter Variable", Inter, system-ui, sans-serif`;
       w = measureCtx.measureText(text).width + text.length * 0.2;
     } else w = text.length * px * 0.6;
     widthCache.set(key, w);
@@ -91,7 +102,7 @@ function escapeHtml(s: string): string {
 }
 
 export default function GlobeView(props: Props) {
-  const { features, travel, selectedId, focus, visible, covered = false, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true, showLabels = false, onToggleLabels } = props;
+  const { features, travel, selectedId, focus, visible, covered = false, reducedMotion, showDisputed, onSelect, onTerritory, onFailure, reservedHeight, exposeTestHook = true, showLabels = false, onToggleLabels, cityMode = 'off', onCityMode } = props;
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -303,32 +314,42 @@ export default function GlobeView(props: Props) {
 
   const paths = showDisputed ? GEO_META.disputedPaths : [];
 
-  // Country names: after the camera settles, keep only names that face the
-  // camera, fit on screen and do not overlap (bigger countries win; the
-  // selected country always wins).
+  // Cities (capitals or biggest cities), loaded the first time they're turned on.
+  const [cities, setCities] = useState<Map<string, City[]> | null>(null);
+  useEffect(() => {
+    if (cityMode === 'off' || cities) return;
+    let live = true;
+    loadCities().then((d) => { if (live) setCities(d.byCountry); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [cityMode, cities]);
+
+  // Country names and cities: after the camera settles, keep only labels that
+  // face the camera, fit on screen and do not overlap (the selected country
+  // wins, then bigger countries, then cities by importance).
   const [labels, setLabels] = useState<LabelDatum[]>([]);
   const labelTimer = useRef<number | null>(null);
-  const labelState = useRef({ showLabels, selectedId });
-  labelState.current = { showLabels, selectedId };
+  const labelState = useRef({ showLabels, selectedId, cityMode, cities });
+  labelState.current = { showLabels, selectedId, cityMode, cities };
   const computeLabels = useCallback(() => {
     const g = globeRef.current;
-    const { showLabels: on, selectedId: sel } = labelState.current;
-    if (!on || !g || !readyRef.current) {
+    const { showLabels: on, selectedId: sel, cityMode: mode, cities: cityData } = labelState.current;
+    const citiesOn = mode !== 'off' && !!cityData;
+    if ((!on && !citiesOn) || !g || !readyRef.current) {
       setLabels((cur) => (cur.length ? [] : cur));
       return;
     }
     const { w, h } = sizeRef.current;
     const cam = g.camera().position;
     const alt = g.pointOfView().altitude;
-    const candidates = BY_AREA.slice(0, labelCount(alt));
-    if (sel && GEO_META.destinations[sel]) candidates.unshift(sel);
+    const candidates = on ? BY_AREA.slice(0, labelCount(alt)) : [];
+    if (on && sel && GEO_META.destinations[sel]) candidates.unshift(sel);
     // Keep names clear of on-screen UI (search, summary, controls, legend, sheet, nav).
     const avoid: { x: number; y: number; w: number; h: number }[] = [];
     const wrapRect = wrapRef.current?.getBoundingClientRect();
     if (wrapRect) {
       const els = [
-        ...Array.from(wrapRef.current!.querySelectorAll('.globe-controls, .marker-chooser, .label-toggle')),
-        ...Array.from(document.querySelectorAll('.globe-top .brand-row, .globe-top .searchbox, .globe-top .summary, .globe-top .label-toggle, .globe-bottom .legend, .panel.sheet, .bottom-nav, .territory-card')),
+        ...Array.from(wrapRef.current!.querySelectorAll('.globe-controls, .marker-chooser, .label-toggle, .cities-pop')),
+        ...Array.from(document.querySelectorAll('.globe-top .brand-row, .globe-top .searchbox, .globe-top .summary, .globe-top .label-toggle, .globe-top .cities-pop, .globe-bottom .legend, .panel.sheet, .bottom-nav, .territory-card')),
       ];
       for (const el of els) {
         const r = el.getBoundingClientRect();
@@ -365,21 +386,60 @@ export default function GlobeView(props: Props) {
       boxes.push(box);
       out.push({ id, lat: m.focus[1], lng: m.focus[0], name, big, sel: isSel });
     }
+    if (citiesOn) {
+      // The selected country's cities first, then everyone's by importance.
+      const ranked = globeCities(cityData, mode, cityRanksForAltitude(alt));
+      const own = sel ? globeCities(new Map([[sel, cityData.get(sel) ?? []]]), mode, TOP_CITIES) : [];
+      const placed = new Set<string>();
+      let n = 0;
+      for (const c of [...own, ...ranked]) {
+        if (n >= MAX_CITY_LABELS) break;
+        const key = `${c.country}|${c.name}`;
+        if (placed.has(key)) continue;
+        placed.add(key);
+        const p = g.getCoords(c.lat, c.lon, 0.012);
+        const len = Math.hypot(p.x, p.y, p.z) || 1;
+        const vx = cam.x - p.x;
+        const vy = cam.y - p.y;
+        const vz = cam.z - p.z;
+        if ((p.x * vx + p.y * vy + p.z * vz) / (len * (Math.hypot(vx, vy, vz) || 1)) < 0.25) continue;
+        const sc = g.getScreenCoords(c.lat, c.lon, 0.012);
+        const capital = c.cap > 0;
+        // Marker (left) and name (right of it), as one box.
+        const bw = 12 + measureLabel(c.name, capital ? 11 : 10.5, capital ? 600 : 500);
+        const box = { x: sc.x - 6, y: sc.y - 8, w: bw, h: 16 };
+        if (box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6) continue;
+        if (hits(box, avoid, 0, 0) || hits(box, boxes, 4, 2)) continue;
+        boxes.push(box);
+        out.push({ id: `city:${key}`, lat: c.lat, lng: c.lon, name: c.name, big: c.rank === 1, sel: c.country === sel, city: c.cap });
+        n++;
+      }
+    }
     setLabels(out);
   }, []);
   const scheduleLabels = useCallback((delay = 160) => {
     if (labelTimer.current) window.clearTimeout(labelTimer.current);
     labelTimer.current = window.setTimeout(computeLabels, delay);
   }, [computeLabels]);
-  labelHook.current = () => { if (labelState.current.showLabels) scheduleLabels(); };
-  useEffect(() => { scheduleLabels(selectedId ? 350 : 0); }, [showLabels, selectedId, size.w, size.h, scheduleLabels]);
+  labelHook.current = () => { if (labelState.current.showLabels || labelState.current.cityMode !== 'off') scheduleLabels(); };
+  useEffect(() => { scheduleLabels(selectedId ? 350 : 0); }, [showLabels, cityMode, cities, selectedId, size.w, size.h, scheduleLabels]);
   useEffect(() => () => { if (labelTimer.current) window.clearTimeout(labelTimer.current); }, []);
   const labelElement = useCallback((d: object) => {
     const l = d as LabelDatum;
     const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    if (l.city != null) {
+      // A zero-size anchor at the city: marker centred on it, name to its right.
+      el.className = `globe-city${l.city === 1 ? ' cap' : l.city === 2 ? ' seat' : ''}${l.big ? ' big' : ''}${l.sel ? ' sel' : ''}`;
+      el.dataset.city = l.name;
+      const mark = document.createElement('i');
+      const name = document.createElement('span');
+      name.textContent = l.name;
+      el.append(mark, name);
+      return el;
+    }
     el.className = `globe-label${l.big ? ' big' : ''}${l.sel ? ' sel' : ''}`;
     el.textContent = l.name;
-    el.setAttribute('aria-hidden', 'true');
     return el;
   }, []);
 
@@ -458,7 +518,12 @@ export default function GlobeView(props: Props) {
         <span className="ctl-sep" aria-hidden="true" />
         <button type="button" onClick={reset} aria-label="Reset globe" title="Reset globe" className="reset"><IconReset size={16} /></button>
       </div>
-      {onToggleLabels && <LabelToggle on={showLabels} onToggle={onToggleLabels} className="floating" />}
+      {(onToggleLabels || onCityMode) && (
+        <div className="layer-toggles floating">
+          {onCityMode && <CitiesToggle mode={cityMode} onChange={onCityMode} />}
+          {onToggleLabels && <LabelToggle on={showLabels} onToggle={onToggleLabels} />}
+        </div>
+      )}
     </div>
   );
 }

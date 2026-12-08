@@ -10,6 +10,8 @@ import { FirstRun } from './components/FirstRun';
 import { SearchBox } from './components/SearchBox';
 import { Legend, SummaryBar } from './components/Summary';
 import { LabelToggle } from './components/LabelToggle';
+import { CitiesToggle } from './components/CitiesToggle';
+import type { CityMode } from './shared/cities';
 import { OfflineBadge } from './components/OfflineBadge';
 import { Toasts } from './components/Toasts';
 import { CountriesScreen } from './screens/CountriesScreen';
@@ -45,6 +47,8 @@ export default function App() {
   const showDisputed = useStore((s) => s.prefs.ui.showDisputed);
   const showLabels = useStore((s) => s.prefs.ui.showLabels);
   const toggleLabels = useCallback(() => updatePref('ui', (ui) => ({ ...ui, showLabels: !ui.showLabels })), []);
+  const cityMode = useStore((s) => s.prefs.ui.cities);
+  const setCityMode = useCallback((cities: CityMode) => updatePref('ui', (ui) => ({ ...ui, cities })), []);
   const ready = useStore((s) => s.ready);
   const introDone = useStore((s) => !!s.prefs.flags.introDone);
   const [features, setFeatures] = useState<CountryFeature[] | null>(null);
@@ -142,11 +146,12 @@ export default function App() {
             onTerritory={setTerritory}
             onFailure={(r) => setFallback(r)}
             showLabels={showLabels}
+            cityMode={cityMode}
           />
         </Suspense>
       </ErrorBoundary>
     );
-  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, panelOpen, expanded, desktop, reducedMotion, showDisputed, showLabels, select]);
+  }, [geoError, features, fallback, travel, selectedId, focus, onGlobe, panelOpen, expanded, desktop, reducedMotion, showDisputed, showLabels, cityMode, select]);
 
   return (
     <div className={`app ${panelOpen ? 'panel-open' : ''}${panelOpen && !expanded && !desktop ? ' panel-mini' : ''} ${desktop ? 'desktop' : 'mobile'}${showIntro ? ' first-run-on' : ''}`}>
@@ -165,7 +170,12 @@ export default function App() {
               <SearchBox inputId="globe-search" onPick={(id) => select(id, { focus: true })} />
               <div className="summary-row">
                 {!showIntro && <SummaryBar />}
-                {features && !fallback && !geoError && <LabelToggle on={showLabels} onToggle={toggleLabels} />}
+                {features && !fallback && !geoError && (
+                  <div className="layer-toggles">
+                    <CitiesToggle mode={cityMode} onChange={setCityMode} />
+                    <LabelToggle on={showLabels} onToggle={toggleLabels} />
+                  </div>
+                )}
               </div>
             </div>
             {stage}

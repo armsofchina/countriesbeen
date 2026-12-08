@@ -2,6 +2,7 @@ import { DEST_BY_ID, STATS } from '../../data/reference';
 import { fmtInt, fmtIntlDollars, fmtMoney } from '../../lib/format';
 import type { FhRecord } from '../../data/types';
 import { VisaSection } from '../Visa';
+import { CitiesSection } from './CitiesSection';
 
 const STATUS_TEXT = { 'un-member': 'UN member state', 'un-observer': 'UN observer state', other: 'Not a UN member' } as const;
 
@@ -54,6 +55,8 @@ export function Overview({ id }: { id: string }) {
           </>
         ) : <p className="gap">Not available in {pop.source}.</p>}
       </section>
+
+      <CitiesSection id={id} />
 
       <section aria-labelledby="gdp-h">
         <h3 id="gdp-h">GDP per capita <span className="muted small">nominal, current US$</span></h3>

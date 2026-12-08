@@ -40,6 +40,10 @@ export const IconInfo = (p: P) => <Svg {...p}><circle cx="12" cy="12" r="9" /><p
 export const IconPin = (p: P) => (
   <Svg {...p}><path d="M12 21s-6.5-6.1-6.5-11.2A6.5 6.5 0 0 1 18.5 9.8C18.5 14.9 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></Svg>
 );
+/** A small skyline: the cities layer on the globe. */
+export const IconCity = (p: P) => (
+  <Svg {...p}><path d="M3 20h18" /><path d="M5 20V10.5l4-2.5V20" /><path d="M9 20V5.5L15 3v17" /><path d="M15 20v-9l4 2v7" /><path d="M11.5 8h1M11.5 11.5h1M11.5 15h1" /></Svg>
+);
 export const IconPlane = (p: P) => (
   <Svg {...p}><path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4a2 2 0 0 1 3 3l-4 4 .5 7L14.5 21.5 12 15l-3 3v2.5L7.5 22 6 18l-4-1.5L3.5 15H6z" /></Svg>
 );

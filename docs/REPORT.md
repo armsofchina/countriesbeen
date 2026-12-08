@@ -65,6 +65,13 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   (updated 17 Feb 2026), which is community-maintained and covers tourist visits
   only. Run `npm run data:visas` with `REFRESH=1` to pick up a newer release. The app
   shows the dataset date and asks people to confirm with official sources.
+- **City populations:** figures are for city limits, which countries draw very
+  differently (Chongqing and Chengdu count whole municipalities; Thai cities count
+  only the municipality). Wikidata updates GeoNames only when the two roughly
+  agree, so some figures are several years old (Doha's GeoNames figure puts it
+  behind Ar Rayyan). Rankings within most countries are right; the app calls the
+  figures approximate. Places whose GeoNames figure covers a whole province are
+  listed in `data/manual/capital-cities.json` and left out.
 - **Google Flights link:** the search is encoded in Google's undocumented `tfs`
   parameter (route, dates, trip type, travellers, cabin, stops, alliance), checked
   against the live site in December 2026. Google could change the format; the link
@@ -73,7 +80,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 161 passing.** `npm test`
+**Unit (Vitest): 174 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -130,12 +137,17 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   the Google Flights `tfs` encoding (byte-exact against links checked on the live
   site: several airports, one way, round trip with stops and alliance) and
   filters-to-finish.
+- Cities: every destination has a capital (Nauru: government offices), rows are
+  biggest first with ranks 1–5, Canberra/New Delhi/The Hague/Ramallah are described
+  correctly, Amsterdam, Karachi and Riyadh rank first, Bangkok's districts are
+  folded in, names are English; population formatting, ordinals, distance,
+  place merging and globe ordering. Sync of the cities setting.
 - Deployment: SPA rewrite excludes `/api` and assets; cache headers; env example
   has no `VITE_` secrets; the API entry point returns JSON (never HTML) and does
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 53 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 55 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -236,6 +248,13 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     Google Flights (stubbed in the test) whose `tfs` holds SFO, HND, NRT, both
     chosen dates, round trip and business class, with `curr=USD`. No
     `/api/flights` POST is made.
+40. **Cities on the globe:** the menu offers Off, Capitals and Biggest cities and
+    closes with Escape. Capitals shows only stars; with country names on too, no
+    two labels overlap. Biggest cities adds white dots and survives a reload.
+    Australia's Overview lists five cities (Sydney first) and *"Canberra · capital ·
+    Nth biggest city"*; India's says *"New Delhi · capital · part of Delhi"*; The
+    Hague is marked *seat of government*. Offline, Bhutan's Overview lists Thimphu.
+41. On desktop the cities menu opens clear of the side navigation and works.
 
 ## 5. Device-testing limitations
 

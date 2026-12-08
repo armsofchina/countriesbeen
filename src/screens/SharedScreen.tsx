@@ -39,6 +39,7 @@ export function SharedScreen({ features, reducedMotion, showDisputed, webgl }: {
   const navigate = useNavigate();
   const myTravel = useStore((s) => s.travel);
   const showLabels = useStore((s) => s.prefs.ui.showLabels);
+  const cityMode = useStore((s) => s.prefs.ui.cities);
   const [selected, setSelected] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(webgl ? null : 'WebGL is not available on this device or browser.');
 
@@ -119,6 +120,8 @@ export function SharedScreen({ features, reducedMotion, showDisputed, webgl }: {
                 exposeTestHook={false}
                 showLabels={showLabels}
                 onToggleLabels={() => updatePref('ui', (ui) => ({ ...ui, showLabels: !ui.showLabels }))}
+                cityMode={cityMode}
+                onCityMode={(cities) => updatePref('ui', (ui) => ({ ...ui, cities }))}
               />
             </Suspense>
           </ErrorBoundary>

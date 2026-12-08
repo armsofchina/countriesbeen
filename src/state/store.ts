@@ -9,6 +9,7 @@ import {
 } from '../lib/db';
 import type { Alliance, Cabin, MaxStops, TripType } from '../shared/flights';
 import { isPassportId } from '../shared/visa';
+import { CITY_MODES, type CityMode } from '../shared/cities';
 import { CORE_IDS, DEST_BY_ID } from '../data/reference';
 
 export interface HomeAirport {
@@ -34,6 +35,7 @@ export interface FlightPrefs {
 export type SheetTheme = 'light' | 'dark' | 'system';
 export const SHEET_THEMES: SheetTheme[] = ['light', 'dark', 'system'];
 export const isSheetTheme = (v: unknown): v is SheetTheme => typeof v === 'string' && (SHEET_THEMES as string[]).includes(v);
+export const isCityMode = (v: unknown): v is CityMode => typeof v === 'string' && (CITY_MODES as string[]).includes(v);
 
 export interface UiPrefs {
   motion: 'system' | 'reduce' | 'full';
@@ -42,6 +44,8 @@ export interface UiPrefs {
   showDisputed: boolean;
   /** Country names on the globe (main-screen toggle). */
   showLabels: boolean;
+  /** Cities on the globe: off, capitals, or each country's biggest cities. */
+  cities: CityMode;
   snapshotRetentionDays: number;
   includeSnapshotsInBackup: boolean;
 }
@@ -72,7 +76,7 @@ export const DEFAULT_PREFS: Prefs = {
   homeAirport: null,
   passport: null,
   flight: { cabin: 'economy', currency: 'USD', adults: 1, children: 0, alliance: 'any', maxStops: 'any', tripType: 'round_trip' },
-  ui: { motion: 'system', sheetTheme: 'light', showDisputed: true, showLabels: false, snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
+  ui: { motion: 'system', sheetTheme: 'light', showDisputed: true, showLabels: false, cities: 'off', snapshotRetentionDays: 14, includeSnapshotsInBackup: false },
   destSelections: {},
   savedForms: {},
   flags: {},
@@ -124,7 +128,10 @@ export function useStore<T>(selector: (s: State) => T): T {
 
 /** Drops values an older or hand-edited copy may hold that this version doesn't know. */
 export function sanitizeUi(ui: UiPrefs): UiPrefs {
-  return isSheetTheme(ui.sheetTheme) ? ui : { ...ui, sheetTheme: DEFAULT_PREFS.ui.sheetTheme };
+  let out = ui;
+  if (!isSheetTheme(out.sheetTheme)) out = { ...out, sheetTheme: DEFAULT_PREFS.ui.sheetTheme };
+  if (!isCityMode(out.cities)) out = { ...out, cities: DEFAULT_PREFS.ui.cities };
+  return out;
 }
 
 function mergePrefs(stored: Record<string, unknown>): Prefs {

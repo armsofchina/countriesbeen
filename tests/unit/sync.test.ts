@@ -100,6 +100,24 @@ describe('sync document merge', () => {
     expect(sanitizeUi({ ...DEFAULT_PREFS.ui, sheetTheme: 'sepia' } as unknown as UiPrefs).sheetTheme).toBe('light');
   });
 
+  it('cities on the globe sync as their own setting', () => {
+    const caps = { ...DEFAULT_PREFS.ui, cities: 'capitals' as const };
+    const fromA = buildLocalDoc({}, prefsWith({ ui: caps }), null, NOW);
+    expect(fromA.prefs.cities).toEqual({ v: 'capitals', t: '' });
+    expect(fromA.prefs.display?.v).not.toHaveProperty('cities');
+    // A device that last synced before the setting existed takes the account's value.
+    const oldBase: SyncDoc = { ...fromA, prefs: { ...fromA.prefs } };
+    delete oldBase.prefs.cities;
+    const deviceB = buildLocalDoc({}, DEFAULT_PREFS, oldBase, T3);
+    expect(deviceB.prefs.cities).toEqual({ v: 'off', t: '' });
+    const merged = mergeDocs(deviceB, { ...fromA, prefs: { ...fromA.prefs, cities: { v: 'largest', t: T2 } } });
+    expect(prefChanges(merged, DEFAULT_PREFS)).toEqual({ ui: { ...DEFAULT_PREFS.ui, cities: 'largest' } });
+    // Changing it later on this device stamps it now.
+    const later = buildLocalDoc({}, prefsWith({ ui: { ...DEFAULT_PREFS.ui, cities: 'off' } }), merged, NOW);
+    expect(later.prefs.cities).toEqual({ v: 'off', t: NOW });
+    expect(sanitizeUi({ ...DEFAULT_PREFS.ui, cities: 'villages' } as unknown as UiPrefs).cities).toBe('off');
+  });
+
   it('canonical JSON ignores key order', () => {
     expect(canonical({ b: 1, a: { d: 2, c: 3 } })).toBe(canonical({ a: { c: 3, d: 2 }, b: 1 }));
   });
@@ -115,6 +133,7 @@ describe('parsing documents from relays', () => {
       flight: { v: { ...DEFAULT_PREFS.flight, cabin: 'first' }, t: T1 },
       display: { v: { motion: 'reduce', showDisputed: false, showLabels: true }, t: T1 },
       sheetTheme: { v: 'system', t: T1 },
+      cities: { v: 'largest', t: T1 },
     },
   };
 
@@ -126,13 +145,14 @@ describe('parsing documents from relays', () => {
     expect(d.prefs.flight?.v.cabin).toBe('first');
     expect(d.prefs.display?.v.motion).toBe('reduce');
     expect(d.prefs.sheetTheme?.v).toBe('system');
+    expect(d.prefs.cities?.v).toBe('largest');
   });
 
   it('rejects other apps’ data and bad settings', () => {
     expect(parseDoc({ ...good, app: 'other' }, known)).toBeNull();
     expect(parseDoc({ ...good, v: 2 }, known)).toBeNull();
     expect(parseDoc('nope', known)).toBeNull();
-    const bad = parseDoc({ ...good, prefs: { passport: { v: '<b>', t: T1 }, homeAirport: { v: { iata: 'lhr' }, t: T1 }, flight: { v: { cabin: 'yacht' }, t: T1 }, display: { v: { motion: 'wild' }, t: 'x' }, sheetTheme: { v: 'neon', t: T1 } } }, known)!;
+    const bad = parseDoc({ ...good, prefs: { passport: { v: '<b>', t: T1 }, homeAirport: { v: { iata: 'lhr' }, t: T1 }, flight: { v: { cabin: 'yacht' }, t: T1 }, display: { v: { motion: 'wild' }, t: 'x' }, sheetTheme: { v: 'neon', t: T1 }, cities: { v: 'towns', t: T1 } } }, known)!;
     expect(bad.prefs).toEqual({});
   });
 });

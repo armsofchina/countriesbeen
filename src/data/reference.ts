@@ -11,8 +11,10 @@ import airportsUrl from './generated/airports.json?url';
 import attractionsUrl from './generated/attractions.json?url';
 import sourcesUrl from './generated/sources.json?url';
 import visasUrl from './generated/visas.json?url';
+import citiesUrl from './generated/cities.json?url';
 import type { Airport, AirportsFile, AttractionsFile, Destination, GeoMeta, SourcesFile, StatsFile } from './types';
 import type { VisaFile } from '../shared/visa';
+import { decodeCities, type CitiesFile, type City } from '../shared/cities';
 
 export const DESTINATIONS = (destinationsFile as { destinations: Destination[] }).destinations;
 export const CORE_COUNT = (destinationsFile as { coreCount: number }).coreCount;
@@ -23,7 +25,7 @@ export const DEST_BY_ID = new Map(DESTINATIONS.map((d) => [d.id, d]));
 export const CORE_IDS = DESTINATIONS.filter((d) => d.core).map((d) => d.id);
 
 /** URLs that must be in the offline cache before the app reports "Ready for offline use". */
-export const CRITICAL_DATA_URLS = [geometryUrl, airportsUrl, attractionsUrl, sourcesUrl, visasUrl];
+export const CRITICAL_DATA_URLS = [geometryUrl, airportsUrl, attractionsUrl, sourcesUrl, visasUrl, citiesUrl];
 
 const cache = new Map<string, Promise<unknown>>();
 function loadJson<T>(url: string): Promise<T> {
@@ -43,6 +45,16 @@ export const loadGeometry = () => loadJson<import('topojson-specification').Topo
 export const loadAttractions = () => loadJson<AttractionsFile>(attractionsUrl);
 export const loadSources = () => loadJson<SourcesFile>(sourcesUrl);
 export const loadVisas = () => loadJson<VisaFile>(visasUrl);
+
+export interface CityDirectory { file: CitiesFile; byCountry: Map<string, City[]> }
+let cityIndex: Promise<CityDirectory> | null = null;
+export function loadCities(): Promise<CityDirectory> {
+  if (!cityIndex) {
+    cityIndex = loadJson<CitiesFile>(citiesUrl).then((file) => ({ file, byCountry: decodeCities(file) }));
+    cityIndex.catch(() => { cityIndex = null; });
+  }
+  return cityIndex;
+}
 
 let airportIndex: Promise<AirportDirectory> | null = null;
 export interface AirportDirectory {

@@ -1,7 +1,7 @@
 {
   "name": "country-tracker",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Country Tracker — offline-first PWA for tracking visited countries, exploring a 3D globe, and comparing flights.",
   "type": "module",
   "engines": {
@@ -22,6 +22,7 @@
     "data:attractions": "tsx scripts/data/build-attractions.ts",
     "data:airports": "tsx scripts/data/build-airports.ts",
     "data:visas": "tsx scripts/data/build-visas.ts",
+    "data:cities": "tsx scripts/data/build-cities.ts",
     "data:bundle": "tsx scripts/data/bundle.ts",
     "icons": "node scripts/make-icons.mjs"
   },

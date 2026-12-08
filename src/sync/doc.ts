@@ -8,7 +8,8 @@
  * Each synced preference is a single last-writer-wins field.
  */
 import type { TravelRecord } from '../lib/db';
-import { isSheetTheme, type FlightPrefs, type HomeAirport, type Prefs, type SheetTheme, type UiPrefs } from '../state/store';
+import { isCityMode, isSheetTheme, type FlightPrefs, type HomeAirport, type Prefs, type SheetTheme, type UiPrefs } from '../state/store';
+import type { CityMode } from '../shared/cities';
 import { isPassportId } from '../shared/visa';
 
 export const SYNC_DOC_VERSION = 1;
@@ -28,10 +29,12 @@ export interface SyncDoc {
     display?: Field<Display>;
     /** Its own field (not part of display) so app versions that don't know it ignore it instead of re-publishing. */
     sheetTheme?: Field<SheetTheme>;
+    /** Cities on the globe; its own field for the same reason. */
+    cities?: Field<CityMode>;
   };
 }
 export type PrefKey = keyof SyncDoc['prefs'];
-export const PREF_KEYS: PrefKey[] = ['passport', 'homeAirport', 'flight', 'display', 'sheetTheme'];
+export const PREF_KEYS: PrefKey[] = ['passport', 'homeAirport', 'flight', 'display', 'sheetTheme', 'cities'];
 
 export function emptyDoc(): SyncDoc {
   return { app: 'country-tracker', v: SYNC_DOC_VERSION, travel: {}, prefs: {} };
@@ -45,6 +48,7 @@ export function localPrefValues(prefs: Prefs): { [K in PrefKey]: NonNullable<Syn
     flight: prefs.flight,
     display: { motion: prefs.ui.motion, showDisputed: prefs.ui.showDisputed, showLabels: prefs.ui.showLabels },
     sheetTheme: prefs.ui.sheetTheme,
+    cities: prefs.ui.cities,
   };
 }
 
@@ -131,6 +135,7 @@ export function prefChanges(doc: SyncDoc, prefs: Prefs): Partial<Prefs> {
   if (p.flight && !sameValue(p.flight.v, values.flight)) out.flight = { ...prefs.flight, ...p.flight.v };
   if (p.display && !sameValue(p.display.v, values.display)) out.ui = { ...prefs.ui, ...p.display.v };
   if (p.sheetTheme && p.sheetTheme.v !== values.sheetTheme) out.ui = { ...(out.ui ?? prefs.ui), sheetTheme: p.sheetTheme.v };
+  if (p.cities && p.cities.v !== values.cities) out.ui = { ...(out.ui ?? prefs.ui), cities: p.cities.v };
   return out;
 }
 
@@ -178,10 +183,12 @@ export function parseDoc(json: unknown, knownIds: Set<string>): SyncDoc | null {
   const flight = field(p.flight, isFlight);
   const display = field(p.display, isDisplay);
   const sheetTheme = field(p.sheetTheme, isSheetTheme);
+  const cities = field(p.cities, isCityMode);
   if (passport) doc.prefs.passport = passport;
   if (homeAirport) doc.prefs.homeAirport = homeAirport;
   if (flight) doc.prefs.flight = flight;
   if (display) doc.prefs.display = display;
   if (sheetTheme) doc.prefs.sheetTheme = sheetTheme;
+  if (cities) doc.prefs.cities = cities;
   return doc;
 }

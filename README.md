@@ -187,6 +187,44 @@ only names that face the camera, fit on screen, stay clear of the interface and
 don't overlap are shown. Larger countries come first and the selected country
 always gets its name, so more names appear as you zoom in.
 
+## Cities: capitals and biggest cities
+
+The skyline button next to **Aa** opens *Cities on the globe*:
+
+- **Off** (the default).
+- **Capitals:** a gold star on every country's capital. Countries with more than
+  one official seat show the others as a gold ring (The Hague, Cotonou, Putrajaya…).
+- **Biggest cities:** a white dot on each country's biggest cities, up to five,
+  plus the capital. At world view you see each country's biggest city and its
+  capital; zoom in and the second, third and further cities appear. So it's easy
+  to spot countries whose capital isn't the biggest city: Canberra and Sydney,
+  Ankara and Istanbul, Washington and New York.
+
+Labels go through the same overlap check as country names, and the selected
+country's cities come first. The choice is remembered and syncs across devices.
+Each country's **Overview** lists its biggest cities with approximate populations,
+marks the capital, and adds the capital below when it isn't among them
+(*"Canberra · capital · 9th biggest city"*, *"New Delhi · capital · part of Delhi"*).
+The data is about 18 KB and works offline.
+
+**How the cities are chosen** (`npm run data:cities`, `scripts/data/build-cities.ts`):
+
+- Places, coordinates and capitals come from GeoNames (`cities500`, CC BY 4.0).
+  Populations come from Wikidata (CC0, the latest dated figure, matched on GeoNames
+  id) when it roughly agrees with GeoNames (within 2.5×), otherwise from GeoNames.
+  Figures are for city limits; sources and years vary by country, so the app calls
+  them approximate.
+- Places within 25 km of a bigger one count as part of it (Brooklyn in New York),
+  except capitals, which always count as their own city. A capital inside a city
+  of 500,000+ (within 10 km, at least three times its size) is described as part
+  of it, as New Delhi is of Delhi. Places below 15,000 people aren't ranked.
+- Capitals follow the app's own capital wording. Countries with several seats or
+  a disputed status are listed by hand in `data/manual/capital-cities.json`, with
+  their roles (*seat of government*, *legislative capital*…). The same file lists
+  the few GeoNames places left out because their figure covers a whole province,
+  folds Bangkok's districts into Bangkok, and gives English names where GeoNames
+  uses a local form or a transliteration (Cologne, Mecca, Herat).
+
 ## How offline works
 
 - The Workbox service worker precaches the app shell, JS/CSS, icons, the manifest
@@ -491,6 +529,7 @@ cached in `data/raw/`, which is git-ignored.
 | `npm run data:airports` | `src/data/generated/airports.json` (OurAirports, scheduled passenger airports with IATA codes, IANA time zones, metro areas, curated major airports, documented gateways) |
 | `npm run data:attractions` | `src/data/generated/attractions.json` |
 | `npm run data:visas` | `src/data/generated/visas.json` (Passport Index: entry requirement per passport and destination, as compact tokens decoded by `src/shared/visa.ts`) |
+| `npm run data:cities` | `src/data/generated/cities.json` (GeoNames and Wikidata: each destination's capitals and biggest cities, decoded by `src/shared/cities.ts`) |
 | `npm run data:bundle` | `destinations.json`, `sources.json` (source manifest, licences, computed data-gap report) |
 | `npm run data:all` | all of the above, in order |
 
@@ -506,8 +545,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **161 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, sync merging (including the country page colour), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **174 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -518,11 +557,12 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **53 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **55 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
-PPP display, share links, the country-names toggle, the progress chip details, the
+PPP display, share links, the country-names toggle, the cities layer (capitals,
+biggest cities, the Overview list, the menu on desktop), the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
 the three-tab country sheet, the full-screen country page (a real finger swipe
 scrolls it, the bar and tabs stay pinned, the globe and page stay still, Show on
@@ -563,9 +603,12 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.4.0`, set with
-`npm version 1.5.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.4 · built …"*.
+It lives in `package.json` (`1.5.0`, set with
+`npm version 1.6.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.5 · built …"*.
+
+- **1.5:** cities on the globe (Off, Capitals, Biggest cities) and a biggest-cities
+  list in each country's Overview.
 
 - **1.4:** Google Flights opens with where from, where to, departure and return
   dates (and travellers, cabin, stops, alliance, currency) filled in. Without a
@@ -586,5 +629,5 @@ Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
 and they are precached for offline use. Icons are inline SVGs drawn for this app.
 Libraries for sync: `nostr-tools` (Unlicense) and `uqr` (MIT, QR codes). Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
-(attribution), Wikidata and Wikimedia page views (CC0), OurAirports (public domain),
+(attribution), Wikidata and Wikimedia page views (CC0), GeoNames (CC BY 4.0), OurAirports (public domain),
 the Passport Index dataset (MIT), and Freedom House (see the redistribution note in `docs/REPORT.md`).
