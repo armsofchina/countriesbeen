@@ -9,8 +9,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
 import { MeshPhongMaterial, Color } from 'three';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
-import { GEO_META, DEST_BY_ID, loadCities } from '../data/reference';
-import { TRACK, fillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
+import { feature as topoFeature } from 'topojson-client';
+import { GEO_META, DEST_BY_ID, loadCities, loadPlaces, loadProvinceShapes } from '../data/reference';
+import { TRACK, fillFor, partFillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
+import { placeCountry, provinceVisited, type CountryPlaces } from '../shared/places';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
@@ -19,6 +21,10 @@ import { CitiesToggle } from './CitiesToggle';
 import { TOP_CITIES, cityRanksForAltitude, globeCities, type CapitalKind, type City, type CityMode } from '../shared/cities';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
+/** A province drawn over its country; clicks and hovers act on the country (gid). */
+type ProvinceFeature = Feature<Polygon | MultiPolygon, { gid: string; province?: string }>;
+/** Hong Kong and Macau are drawn as territories; they are also China's SARs in the Provinces tab. */
+const TERRITORY_PROVINCE: Record<string, string> = { 't:HKG': 'CN-HK', 't:MAC': 'CN-MO' };
 
 export interface FocusRequest {
   id: string;
@@ -228,31 +234,67 @@ export default function GlobeView(props: Props) {
   };
   const reset = () => globeRef.current?.pointOfView(homePov(sizeRef.current.w, sizeRef.current.h, reservedHeight), reducedMotion ? 0 : 600);
 
+  // --- Provinces: drawn over China once any province or city there is ticked ---
+  const hasPlaces = useMemo(() => Object.values(travel).some((r) => r.visited && placeCountry(r.id) === 'chn'), [travel]);
+  const [provinces, setProvinces] = useState<{ features: ProvinceFeature[]; places: CountryPlaces } | null>(null);
+  useEffect(() => {
+    if (!hasPlaces || provinces) return;
+    let live = true;
+    Promise.all([loadProvinceShapes(), loadPlaces('chn')]).then(([topo, places]) => {
+      if (!live || !places) return;
+      const fc = topoFeature(topo, topo.objects.provinces) as unknown as { features: Feature<Polygon | MultiPolygon, { id: string }>[] };
+      setProvinces({ features: fc.features.map((f) => ({ ...f, properties: { gid: places.country, province: f.properties.id } })), places });
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [hasPlaces, provinces]);
+  const showProvinces = hasPlaces && !!provinces;
+  const polygons = useMemo(() => (showProvinces ? [...features, ...provinces!.features] : features), [features, provinces, showProvinces]);
+  const provinceOn = useCallback((pid: string) => {
+    const p = provinces?.places.provinceById.get(pid);
+    return p ? provinceVisited(p, (x) => !!travel[x]?.visited) : !!travel[pid]?.visited;
+  }, [provinces, travel]);
+
   // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
   const capColor = useCallback((f: object) => {
-    const gid = (f as CountryFeature).properties.gid;
-    if (gid === selectedId) return selectedFillFor(statusOf(travel[gid]));
+    const { gid, province } = (f as ProvinceFeature).properties;
+    const sel = gid === selectedId;
+    if (province) return provinceOn(province) ? (sel ? selectedFillFor('visited') : TRACK.visited) : partFillFor(statusOf(travel[gid]), sel);
+    // Under its provinces the country takes the "not this province" shade, so gaps between them blend in.
+    if (showProvinces && gid === provinces!.places.country) return partFillFor(statusOf(travel[gid]), sel);
+    if (sel) return selectedFillFor(statusOf(travel[gid]));
+    if (TERRITORY_PROVINCE[gid] && travel[TERRITORY_PROVINCE[gid]]?.visited) return TRACK.visited;
     if (gid.startsWith('t:')) return gid === 't:ATA' ? TRACK.antarctica : TRACK.territory;
     return fillFor(statusOf(travel[gid]));
-  }, [travel, selectedId]);
+  }, [travel, selectedId, provinceOn, showProvinces, provinces]);
 
   const strokeColor = useCallback((f: object) => {
-    const gid = (f as CountryFeature).properties.gid;
+    const { gid, province } = (f as ProvinceFeature).properties;
+    if (province) return gid === selectedId ? TRACK.selectedProvince : TRACK.provinceStroke;
     if (gid === selectedId) return TRACK.selected;
     return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
   }, [travel, selectedId]);
 
-  const polyAltitude = useCallback((f: object) => ((f as CountryFeature).properties.gid === selectedId ? 0.03 : 0.008), [selectedId]);
+  // Provinces sit just above their country so they never flicker into it.
+  const polyAltitude = useCallback((f: object) => {
+    const { gid, province } = (f as ProvinceFeature).properties;
+    return (gid === selectedId ? 0.03 : 0.008) + (province ? 0.0008 : 0);
+  }, [selectedId]);
 
   const polyLabel = useCallback((f: object) => {
-    const gid = (f as CountryFeature).properties.gid;
+    const { gid, province } = (f as ProvinceFeature).properties;
+    if (province) {
+      const p = provinces?.places.provinceById.get(province);
+      return `<div class="globe-tip"><b>${escapeHtml(p?.name ?? province)}</b><br/>${escapeHtml(DEST_BY_ID.get(gid)?.name ?? '')} · ${provinceOn(province) ? 'Visited' : 'Not visited yet'}</div>`;
+    }
     if (gid.startsWith('t:')) {
       const t = GEO_META.territories[gid];
+      const sar = TERRITORY_PROVINCE[gid];
+      if (sar && travel[sar]?.visited) return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Visited · counted in China’s provinces</div>`;
       return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Not one of the 197 destinations</div>`;
     }
     const d = DEST_BY_ID.get(gid);
     return `<div class="globe-tip"><b>${escapeHtml(d?.name ?? gid)}</b><br/>${STATUS_LABEL[statusOf(travel[gid])]}</div>`;
-  }, [travel]);
+  }, [travel, provinces, provinceOn]);
 
   const markers = useMemo<MarkerDatum[]>(() => {
     const out: MarkerDatum[] = [];
@@ -444,7 +486,7 @@ export default function GlobeView(props: Props) {
   }, []);
 
   return (
-    <div className="globe-wrap" ref={wrapRef}>
+    <div className="globe-wrap" ref={wrapRef} data-provinces={showProvinces ? provinces!.features.filter((f) => provinceOn(f.properties.province!)).length : undefined}>
       {size.w > 0 && (
         <Globe
           ref={globeRef}
@@ -461,7 +503,7 @@ export default function GlobeView(props: Props) {
           onGlobeReady={onReady}
           onZoom={handleZoom}
           onGlobeClick={() => setChooser(null)}
-          polygonsData={features}
+          polygonsData={polygons}
           polygonCapColor={capColor}
           polygonSideColor={() => 'rgba(6, 12, 18, 0.75)'}
           polygonStrokeColor={strokeColor}

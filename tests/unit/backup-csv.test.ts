@@ -55,6 +55,13 @@ describe('backup and restore', () => {
     expect(v.warnings).toEqual([]);
   });
 
+  it('round-trips provinces and cities', () => {
+    const withPlaces = { ...travel, 'CN-SC': { id: 'CN-SC', visited: true, wantToVisit: false, updatedAt: '2026-02-01T00:00:00Z' }, 'CN-SC-510100': { id: 'CN-SC-510100', visited: true, wantToVisit: false, updatedAt: '2026-02-01T00:00:00Z' } };
+    const v = validateBackup(JSON.parse(JSON.stringify(createBackup(withPlaces, prefs))), known);
+    expect(v.travel.map((r) => r.id)).toEqual(expect.arrayContaining(['CN-SC', 'CN-SC-510100']));
+    expect(v.unknownIds).toEqual([]);
+  });
+
   it('round-trips the passport and drops an invalid one with a warning', () => {
     const v = validateBackup(JSON.parse(JSON.stringify(createBackup(travel, { ...prefs, passport: 'gbr' }))), known);
     expect(v.backup.passport).toBe('gbr');

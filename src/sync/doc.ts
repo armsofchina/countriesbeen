@@ -11,6 +11,7 @@ import type { TravelRecord } from '../lib/db';
 import { isCityMode, isSheetTheme, type FlightPrefs, type HomeAirport, type Prefs, type SheetTheme, type UiPrefs } from '../state/store';
 import type { CityMode } from '../shared/cities';
 import { isPassportId } from '../shared/visa';
+import { isPlaceId } from '../shared/places';
 
 export const SYNC_DOC_VERSION = 1;
 
@@ -168,13 +169,14 @@ const isDisplay = (v: unknown): v is Display =>
 
 /**
  * Parse a decrypted document. Unknown countries and malformed entries are
- * dropped; anything that isn't a Country Tracker document returns null.
+ * dropped (provinces and cities, CN-GD, are kept by their id's shape);
+ * anything that isn't a Country Tracker document returns null.
  */
 export function parseDoc(json: unknown, knownIds: Set<string>): SyncDoc | null {
   if (!isObj(json) || json.app !== 'country-tracker' || json.v !== SYNC_DOC_VERSION || !isObj(json.travel)) return null;
   const doc = emptyDoc();
   for (const [id, e] of Object.entries(json.travel)) {
-    if (!knownIds.has(id) || !isObj(e) || typeof e.v !== 'boolean' || typeof e.w !== 'boolean' || !isTime(e.t)) continue;
+    if (!(knownIds.has(id) || isPlaceId(id)) || !isObj(e) || typeof e.v !== 'boolean' || typeof e.w !== 'boolean' || !isTime(e.t)) continue;
     doc.travel[id] = { v: e.v, w: e.w, t: e.t };
   }
   const p = isObj(json.prefs) ? json.prefs : {};

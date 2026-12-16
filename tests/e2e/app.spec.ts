@@ -212,6 +212,9 @@ test.describe('offline', () => {
     await page.getByRole('radio', { name: /^All/ }).click();
     await page.getByLabel('Sort').selectOption('pop-desc');
     await expect(page.locator('.country-list li').first()).toContainText('India');
+    // China's provinces open offline too.
+    await page.goto('/countries?country=chn&tab=provinces');
+    await expect(page.getByRole('checkbox', { name: 'Visited Yunnan' })).toBeVisible();
   });
 
   test('copy, CSV export, backup and restore work offline', async ({ page, context, browserName }) => {
@@ -542,6 +545,62 @@ test.describe('sharing', () => {
     await expect(page.getByText(/newer version of the app/)).toBeVisible();
     await page.goto('/shared');
     await expect(page.getByText(/has no map in it/)).toBeVisible();
+  });
+});
+
+test.describe('China’s provinces and cities', () => {
+  test('a Provinces tab ticks off provinces and cities; a city ticks its province and China; it survives a reload and undoes in one step', async ({ page }) => {
+    await page.goto('/?country=chn');
+    const panel = page.locator('.panel');
+    await expect(panel.getByRole('tab')).toHaveText(['Overview', 'Provinces', 'Explore', 'Flights']);
+    const tabs = await panel.getByRole('tab').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tabs).size, 'the four tabs share one row').toBe(1);
+    await panel.getByRole('tab', { name: 'Provinces' }).click();
+    await expect(page).toHaveURL(/tab=provinces/);
+    const progress = panel.locator('.pv-progress');
+    await expect(progress).toContainText('0 of 33 provinces');
+    await expect(progress).toContainText('0 of 372 cities');
+    await expect(panel.getByRole('checkbox', { name: /^Visited / })).toHaveCount(33);
+
+    await panel.getByRole('button', { name: /^Sichuan/ }).click();
+    const chengdu = panel.getByRole('checkbox', { name: 'Visited Chengdu' });
+    await expect(panel.getByRole('list', { name: 'Cities in Sichuan' }).getByRole('checkbox')).toHaveCount(21);
+    await chengdu.click();
+    await expect(chengdu).toHaveAttribute('aria-checked', 'true');
+    await expect(panel.getByRole('checkbox', { name: 'Visited Sichuan' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByText('Chengdu visited · 1 of 21 in Sichuan · China marked as visited')).toBeVisible();
+    await expect(panel.locator('.panel-status').first()).toHaveText('Visited');
+    await panel.getByRole('checkbox', { name: 'Visited Beijing' }).click();
+    await expect(progress).toContainText('2 of 33 provinces');
+    await expect(progress).toContainText('2 of 372 cities');
+    // The globe shades the two visited provinces.
+    await expect(page.locator('.globe-wrap').first()).toHaveAttribute('data-provinces', '2', { timeout: 15_000 });
+
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Provinces' })).toHaveAttribute('aria-selected', 'true');
+    await expect(progress).toContainText('2 of 33 provinces');
+    // Unticking a province clears its cities; Undo brings both back.
+    await panel.getByRole('checkbox', { name: 'Visited Sichuan' }).click();
+    await expect(page.getByText('Sichuan and its 1 city removed')).toBeVisible();
+    await expect(progress).toContainText('1 of 33 provinces');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(progress).toContainText('2 of 33 provinces');
+    await panel.getByRole('button', { name: /^Sichuan/ }).click();
+    await expect(chengdu).toHaveAttribute('aria-checked', 'true');
+
+    // Search finds cities by English name without the apostrophe, or by Chinese name.
+    const search = panel.getByRole('searchbox', { name: 'Find a province or city' });
+    await search.fill('xian');
+    await expect(panel.getByRole('list', { name: 'Matching cities' }).getByRole('checkbox').first()).toHaveAccessibleName("Visited Xi'an");
+    await search.fill('桂林');
+    await expect(panel.getByRole('list', { name: 'Matching cities' }).getByRole('listitem')).toHaveCount(1);
+    await expect(panel.getByRole('list', { name: 'Matching cities' })).toContainText('Guangxi');
+  });
+
+  test('countries without provinces have no Provinces tab, even from a link', async ({ page }) => {
+    await page.goto('/countries?country=jpn&tab=provinces');
+    await expect(page.getByRole('tab')).toHaveText(['Overview', 'Explore', 'Flights']);
+    await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
   });
 });
 

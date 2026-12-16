@@ -10,7 +10,11 @@ import {
 import type { Alliance, Cabin, MaxStops, TripType } from '../shared/flights';
 import { isPassportId } from '../shared/visa';
 import { CITY_MODES, type CityMode } from '../shared/cities';
+import { isPlaceId, type FlagChange } from '../shared/places';
 import { CORE_IDS, DEST_BY_ID } from '../data/reference';
+
+/** A destination, or a province or city inside one (CN-GD), stored the same way. */
+export const isTrackedId = (id: string) => DEST_BY_ID.has(id) || isPlaceId(id);
 
 export interface HomeAirport {
   iata: string;
@@ -88,6 +92,8 @@ export interface UndoEntry {
   after: TravelRecord;
   label: string;
   at: number;
+  /** Other records the same action changed (a city's province and country), as they were before. */
+  more?: TravelRecord[];
 }
 
 interface State {
@@ -150,7 +156,7 @@ export async function initStore(): Promise<void> {
   try {
     const [records, prefs] = await Promise.all([getAllTravel(), getAllPrefs()]);
     const travel: Record<string, TravelRecord> = {};
-    for (const r of records) if (DEST_BY_ID.has(r.id)) travel[r.id] = r;
+    for (const r of records) if (isTrackedId(r.id)) travel[r.id] = r;
     emit({ ready: true, travel, prefs: mergePrefs(prefs) });
   } catch (e) {
     emit({
@@ -196,13 +202,41 @@ function describeChange(name: string, before: TravelRecord, after: TravelRecord)
 export function undoLast(): UndoEntry | null {
   const [last, ...rest] = state.undo;
   if (!last) return null;
-  const restored = { ...last.before, updatedAt: new Date().toISOString() };
+  const now = new Date().toISOString();
+  const restored = [last.before, ...(last.more ?? [])].map((r) => ({ ...r, updatedAt: now }));
   const travel = { ...state.travel };
-  if (restored.visited || restored.wantToVisit) travel[last.id] = restored;
-  else delete travel[last.id];
+  for (const r of restored) {
+    if (r.visited || r.wantToVisit) travel[r.id] = r;
+    else delete travel[r.id];
+  }
   emit({ travel, undo: rest });
-  void persist(() => putTravel(restored));
+  void persist(() => (restored.length === 1 ? putTravel(restored[0]) : putTravelBatch(restored)));
   return last;
+}
+
+/**
+ * Sets "visited" on several records as one action with one undo step
+ * (ticking a city also ticks its province and country). Wish-list flags are kept.
+ */
+export function setVisitedTogether(changes: FlagChange[], label: string): void {
+  const now = new Date().toISOString();
+  const travel = { ...state.travel };
+  const before: TravelRecord[] = [];
+  const after: TravelRecord[] = [];
+  for (const c of changes) {
+    if (!isTrackedId(c.id)) continue;
+    const prev = getRecord(c.id);
+    if (prev.visited === c.visited) continue;
+    const next: TravelRecord = { ...prev, id: c.id, visited: c.visited, updatedAt: now };
+    if (next.visited || next.wantToVisit) travel[c.id] = next;
+    else delete travel[c.id];
+    before.push(prev);
+    after.push(next);
+  }
+  if (!after.length) return;
+  const entry: UndoEntry = { id: after[0].id, before: before[0], after: after[0], label, at: Date.now(), more: before.slice(1) };
+  emit({ travel, undo: [entry, ...state.undo].slice(0, 10) });
+  void persist(() => putTravelBatch(after));
 }
 
 /**
@@ -288,7 +322,7 @@ export function applyRemoteTravel(records: TravelRecord[]): void {
   if (!records.length) return;
   const travel = { ...state.travel };
   for (const r of records) {
-    if (!DEST_BY_ID.has(r.id)) continue;
+    if (!isTrackedId(r.id)) continue;
     if (r.visited || r.wantToVisit) travel[r.id] = r;
     else delete travel[r.id];
   }

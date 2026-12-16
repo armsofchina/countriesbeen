@@ -28,6 +28,13 @@ export const SOURCES = {
     home: 'https://www.naturalearthdata.com/about/disputed-boundaries-policy/',
     license: 'Public domain (Natural Earth).',
   },
+  ne50admin1: {
+    name: `Natural Earth 1:50m Admin 1 – States, provinces (${NE_TAG})`,
+    url: `${NE}/ne_50m_admin_1_states_provinces.geojson`,
+    file: `ne_50m_admin_1_states_provinces_${NE_TAG}.geojson`,
+    home: 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/',
+    license: 'Public domain (Natural Earth).',
+  },
   worldBankCountries: {
     name: 'World Bank API country list',
     url: 'https://api.worldbank.org/v2/country?format=json&per_page=400',

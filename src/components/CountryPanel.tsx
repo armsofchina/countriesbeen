@@ -16,22 +16,27 @@ import { VisaLine } from './Visa';
 import { Overview } from './tabs/Overview';
 import { HistoryReligion, TopAttractions } from './tabs/Places';
 import { FlightsTab } from './flights/FlightsTab';
+import { ProvincesTab } from './tabs/Provinces';
+import { PLACE_COUNTRIES } from '../shared/places';
 import { fmtPeople } from '../lib/format';
 import { IconChevron, IconClose, IconPin, flagEmoji } from './Icons';
 
 /** URL-level view: Explore has two sub-views (Sights, Heritage) so each can be linked. */
-export type Tab = 'overview' | 'sights' | 'heritage' | 'flights';
-export const TAB_VALUES: Tab[] = ['overview', 'sights', 'heritage', 'flights'];
+export type Tab = 'overview' | 'provinces' | 'sights' | 'heritage' | 'flights';
+export const TAB_VALUES: Tab[] = ['overview', 'provinces', 'sights', 'heritage', 'flights'];
 /** Older links used separate tabs for attractions and history. */
 export const LEGACY_TABS: Record<string, Tab> = { attractions: 'sights', history: 'heritage' };
 
-type TopTab = 'overview' | 'explore' | 'flights';
-const TABS: { id: TopTab; label: string }[] = [
+type TopTab = 'overview' | 'provinces' | 'explore' | 'flights';
+const ALL_TABS: { id: TopTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'provinces', label: 'Provinces' },
   { id: 'explore', label: 'Explore' },
   { id: 'flights', label: 'Flights' },
 ];
-const topOf = (t: Tab): TopTab => (t === 'sights' || t === 'heritage' ? 'explore' : t);
+/** Provinces only for countries with provinces to tick off (China). */
+const tabsFor = (id: string) => ALL_TABS.filter((t) => t.id !== 'provinces' || id in PLACE_COUNTRIES);
+const topOf = (t: Tab, id: string): TopTab => (t === 'sights' || t === 'heritage' ? 'explore' : t === 'provinces' && !(id in PLACE_COUNTRIES) ? 'overview' : t);
 
 interface Props {
   id: string;
@@ -90,7 +95,8 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
   if (!d) return null;
   const pop = STATS.countries[id]?.pop;
   const status = statusOf(rec);
-  const top = topOf(tab);
+  const top = topOf(tab, id);
+  const TABS = tabsFor(id);
   const pickTop = (t: TopTab) => onTab(t === 'explore' ? lastExplore.current : t);
   const theme = dark ? 'slate' : 'ivory';
   const closeButton = <button type="button" className="icon close" onClick={onClose} aria-label="Close details"><IconClose size={18} /></button>;
@@ -138,7 +144,7 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
           <VisaLine id={id} />
           <StatusActions id={id} />
         </header>
-        <div className="tabs" role="tablist" aria-label="Country details" ref={tabsRef}>
+        <div className={`tabs${TABS.length > 3 ? ' four' : ''}`} role="tablist" aria-label="Country details" ref={tabsRef}>
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -163,6 +169,7 @@ export function CountryPanel({ id, tab, desktop, expanded, onExpanded, onTab, on
         </div>
         <div className="panel-body" role="tabpanel" id={`tabpanel-${top}`} aria-labelledby={`tab-${top}`}>
           {top === 'overview' && <Overview id={id} />}
+          {top === 'provinces' && <ProvincesTab id={id} />}
           {top === 'explore' && (
             <>
               <div className="seg-control" role="radiogroup" aria-label="Explore">

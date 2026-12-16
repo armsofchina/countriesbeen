@@ -148,6 +148,11 @@ describe('parsing documents from relays', () => {
     expect(d.prefs.cities?.v).toBe('largest');
   });
 
+  it('keeps provinces and cities (they are tracked by id shape, not the country list)', () => {
+    const d = parseDoc({ ...good, travel: { ...good.travel, 'CN-GD': { v: true, w: false, t: T1 }, 'CN-GD-440300': { v: true, w: false, t: T1 }, 'cn-gd': { v: true, w: false, t: T1 } } }, known)!;
+    expect(Object.keys(d.travel).sort()).toEqual(['CN-GD', 'CN-GD-440300', 'jpn']);
+  });
+
   it('rejects other apps’ data and bad settings', () => {
     expect(parseDoc({ ...good, app: 'other' }, known)).toBeNull();
     expect(parseDoc({ ...good, v: 2 }, known)).toBeNull();

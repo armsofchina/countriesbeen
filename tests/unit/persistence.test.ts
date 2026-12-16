@@ -39,6 +39,29 @@ describe('IndexedDB persistence', () => {
     expect(s.getRecord('fra').visited).toBe(false);
   });
 
+  it('saves provinces and cities, and undoes a city with its province and country in one step', async () => {
+    const s1 = await freshStore();
+    s1.setVisitedTogether([{ id: 'CN-SC-510100', visited: true }, { id: 'CN-SC', visited: true }, { id: 'chn', visited: true }], 'Marked Chengdu as visited');
+    expect(s1.summarize(s1.getState().travel).visited).toBe(1);
+    await new Promise((r) => setTimeout(r, 50));
+    const s2 = await freshStore();
+    expect(['CN-SC-510100', 'CN-SC', 'chn'].map((id) => s2.getRecord(id).visited)).toEqual([true, true, true]);
+    s2.setVisitedTogether([{ id: 'CN-SC-511100', visited: true }], 'Marked Leshan as visited');
+    expect(s2.undoLast()?.label).toBe('Marked Leshan as visited');
+    expect(s2.getRecord('CN-SC-511100').visited).toBe(false);
+    expect(s2.getRecord('CN-SC').visited).toBe(true);
+    s2.setVisitedTogether([{ id: 'CN-SC', visited: false }, { id: 'CN-SC-510100', visited: false }], 'Removed Sichuan from visited');
+    expect(s2.getRecord('CN-SC-510100').visited).toBe(false);
+    s2.undoLast();
+    expect(['CN-SC-510100', 'CN-SC', 'chn'].map((id) => s2.getRecord(id).visited)).toEqual([true, true, true]);
+    await new Promise((r) => setTimeout(r, 50));
+    const s3 = await freshStore();
+    expect(s3.getRecord('CN-SC-510100').visited).toBe(true);
+    // Unknown ids that look like nothing the app tracks are ignored.
+    s3.setVisitedTogether([{ id: 'zzz', visited: true }], 'nothing');
+    expect(s3.getRecord('zzz').visited).toBe(false);
+  });
+
   it('persists the home airport separately from search origin choices', async () => {
     const s1 = await freshStore();
     s1.setPref('homeAirport', { iata: 'JFK', ident: 'KJFK', name: 'John F Kennedy International Airport', city: 'New York', country: 'US', savedAt: '2026-01-01T00:00:00Z' });

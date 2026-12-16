@@ -72,6 +72,15 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   behind Ar Rayyan). Rankings within most countries are right; the app calls the
   figures approximate. Places whose GeoNames figure covers a whole province are
   listed in `data/manual/capital-cities.json` and left out.
+- **China's cities:** the list is China's prefecture-level divisions as Wikidata
+  records them (checked against the official count per province, 333 in all, at
+  build time), plus the 33 places governed directly by a province. Caohu, a
+  Xinjiang corps city created in 2025, has no division code in Wikidata yet, so
+  its id uses its Wikidata id. A future reform (a merger like Laiwu into Jinan in
+  2019) makes the build fail until the manual counts are updated; a city removed
+  that way keeps its saved record, which no longer shows in the list.
+- **Provinces are not in share links** or the CSV export; they are in backups and
+  sync.
 - **Google Flights link:** the search is encoded in Google's undocumented `tfs`
   parameter (route, dates, trip type, travellers, cabin, stops, alliance), checked
   against the live site in December 2026. Google could change the format; the link
@@ -80,7 +89,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 174 passing.** `npm test`
+**Unit (Vitest): 192 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -142,12 +151,18 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   correctly, Amsterdam, Karachi and Riyadh rank first, Bangkok's districts are
   folded in, names are English; population formatting, ordinals, distance,
   place merging and globe ordering. Sync of the cities setting.
+- China's provinces: 33 tracked divisions without Taiwan, the official count of
+  prefecture-level divisions in every province (333), the places governed directly
+  by Hainan, Hubei, Henan and Xinjiang, capitals first, unique ids, Chinese names,
+  a globe shape for every province, no Laiwu. Tick rules (a city ticks its province
+  and China; unticking a province clears its cities), progress counts, search
+  folding, place ids in sync documents and backups, and one-step undo.
 - Deployment: SPA rewrite excludes `/api` and assets; cache headers; env example
   has no `VITE_` secrets; the API entry point returns JSON (never HTML) and does
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 55 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 57 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -255,6 +270,14 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     Nth biggest city"*; India's says *"New Delhi · capital · part of Delhi"*; The
     Hague is marked *seat of government*. Offline, Bhutan's Overview lists Thimphu.
 41. On desktop the cities menu opens clear of the side navigation and works.
+42. **China's Provinces tab:** four tabs on one row; 33 provinces and 0 of 372
+    cities to start. Sichuan opens to its 21 cities; ticking Chengdu ticks Sichuan
+    and China (*"Chengdu visited · 1 of 21 in Sichuan · China marked as visited"*).
+    Beijing counts as a province and a city. The globe shades the two provinces.
+    After a reload the tab and counts are kept; unticking Sichuan clears Chengdu
+    and one Undo brings both back. Search finds Xi'an from *xian* and Guilin from
+    桂林. Offline, the tab opens with every province.
+43. Japan has no Provinces tab, even from a link that asks for it.
 
 ## 5. Device-testing limitations
 

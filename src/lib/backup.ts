@@ -2,6 +2,7 @@
 import type { FlightSnapshot, TravelRecord } from './db';
 import type { Prefs } from '../state/store';
 import { isPassportId } from '../shared/visa';
+import { isPlaceId } from '../shared/places';
 
 export const BACKUP_APP = 'country-tracker';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -61,7 +62,7 @@ export function validateBackup(json: unknown, knownIds: Set<string>): ValidatedB
       warnings.push('Skipped a malformed travel record.');
       continue;
     }
-    if (!knownIds.has(r.id)) {
+    if (!knownIds.has(r.id) && !isPlaceId(r.id)) {
       unknownIds.push(r.id);
       continue;
     }

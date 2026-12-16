@@ -28,18 +28,19 @@ search, sorting, the airport directory, copying, CSV export and backup/restore.
 1. [Quick start](#quick-start)
 2. [Deploying to Vercel](#deploying-to-vercel)
 3. [Flight search configuration](#flight-search-configuration)
-4. [How offline works](#how-offline-works)
-5. [Your data, backup and restore](#your-data-backup-and-restore)
-6. [Country list and counting convention](#country-list-and-counting-convention)
-7. [Map and boundary conventions](#map-and-boundary-conventions)
-8. [Statistics sources](#statistics-sources)
-9. [Passport and entry requirements](#passport-and-entry-requirements)
-10. [Sync across devices (Nostr)](#sync-across-devices-nostr)
-11. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
-12. [Reference-data pipeline](#reference-data-pipeline)
-13. [Testing](#testing)
-14. [Project layout](#project-layout)
-15. [Installing on phones](#installing-on-phones)
+4. [China: provinces and cities](#china-provinces-and-cities)
+5. [How offline works](#how-offline-works)
+6. [Your data, backup and restore](#your-data-backup-and-restore)
+7. [Country list and counting convention](#country-list-and-counting-convention)
+8. [Map and boundary conventions](#map-and-boundary-conventions)
+9. [Statistics sources](#statistics-sources)
+10. [Passport and entry requirements](#passport-and-entry-requirements)
+11. [Sync across devices (Nostr)](#sync-across-devices-nostr)
+12. [Attractions: sources and ranking method](#attractions-sources-and-ranking-method)
+13. [Reference-data pipeline](#reference-data-pipeline)
+14. [Testing](#testing)
+15. [Project layout](#project-layout)
+16. [Installing on phones](#installing-on-phones)
 
 See [`docs/REPORT.md`](docs/REPORT.md) for missing data, external dependencies,
 the test summary and device-testing limitations.
@@ -224,6 +225,35 @@ The data is about 18 KB and works offline.
   the few GeoNames places left out because their figure covers a whole province,
   folds Bangkok's districts into Bangkok, and gives English names where GeoNames
   uses a local form or a transliteration (Cologne, Mecca, Herat).
+
+## China: provinces and cities
+
+China's page has a fourth tab, **Provinces**, to tick off where you've been:
+
+- **33 provinces:** 22 provinces, 5 autonomous regions, 4 municipalities and
+  Hong Kong and Macau. Taiwan stays its own destination, as in the country list.
+- **372 cities:** all 333 prefecture-level divisions (cities, prefectures,
+  autonomous prefectures and leagues), the 33 cities and counties governed
+  directly by a province (Hainan's counties, Hubei's Xiantao, Xinjiang's corps
+  cities…), and the four municipalities and two SARs, which count as one city each.
+- Each province opens to its cities, the capital first. Names are in English and
+  Chinese, and search finds either (*xian* finds Xi'an; 桂林 finds Guilin).
+- Ticking a city ticks its province, and China if it isn't marked yet. Unticking a
+  province unticks its cities. Each change is one step for **Undo**.
+- On the globe, once you've ticked a province or city, China is drawn by province:
+  visited provinces in jade, the rest in a muted jade (or the country's own colour
+  if China isn't marked visited).
+- Provinces and cities are saved, backed up, restored and synced like countries
+  (records with ids such as `CN-SC` and `CN-SC-510100`). The country count and
+  share links still count countries only.
+
+**Data** (`npm run data:provinces`, `scripts/data/build-provinces.ts`): the province
+list is `data/manual/china-provinces.json`, and cities come from Wikidata (CC0)
+through each province's list of subdivisions. The build fails if any province's
+count of prefecture-level divisions differs from the official count in that file.
+Province shapes are Natural Earth 1:50m (public domain), simplified like the
+country shapes and clipped to China's outline. Both files are about 14 KB
+gzipped and work offline.
 
 ## How offline works
 
@@ -530,6 +560,7 @@ cached in `data/raw/`, which is git-ignored.
 | `npm run data:attractions` | `src/data/generated/attractions.json` |
 | `npm run data:visas` | `src/data/generated/visas.json` (Passport Index: entry requirement per passport and destination, as compact tokens decoded by `src/shared/visa.ts`) |
 | `npm run data:cities` | `src/data/generated/cities.json` (GeoNames and Wikidata: each destination's capitals and biggest cities, decoded by `src/shared/cities.ts`) |
+| `npm run data:provinces` | `src/data/generated/provinces.json`, `provinces.topo.json` (Wikidata and Natural Earth: China's provinces and cities and the province shapes, decoded by `src/shared/places.ts`) |
 | `npm run data:bundle` | `destinations.json`, `sources.json` (source manifest, licences, computed data-gap report) |
 | `npm run data:all` | all of the above, in order |
 
@@ -545,8 +576,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **174 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **192 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport and provinces), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, China's provinces and cities (official counts per province, capitals, ids, shapes) and the tick rules, one-step undo of a city with its province, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -557,12 +588,14 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **55 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **57 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the cities layer (capitals,
-biggest cities, the Overview list, the menu on desktop), the progress chip details, the
+biggest cities, the Overview list, the menu on desktop), China's Provinces tab (ticking
+a city ticks its province and China, reload, undo, search, the globe shading, no tab
+elsewhere, offline), the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
 the three-tab country sheet, the full-screen country page (a real finger swipe
 scrolls it, the bar and tabs stay pinned, the globe and page stay still, Show on
@@ -603,10 +636,12 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.5.0`, set with
-`npm version 1.6.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.5 · built …"*.
+It lives in `package.json` (`1.6.0`, set with
+`npm version 1.7.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.6 · built …"*.
 
+- **1.6:** China's provinces and cities to tick off (a Provinces tab), shown on
+  the globe by province.
 - **1.5:** cities on the globe (Off, Capitals, Biggest cities) and a biggest-cities
   list in each country's Overview.
 
@@ -629,5 +664,5 @@ Inter and Instrument Serif. Only the Latin subsets are bundled, about 190 KB,
 and they are precached for offline use. Icons are inline SVGs drawn for this app.
 Libraries for sync: `nostr-tools` (Unlicense) and `uqr` (MIT, QR codes). Data: Natural Earth (public domain), UN WPP 2024
 (CC BY 3.0 IGO), World Bank (CC BY 4.0), IMF (attribution), Pew Research Center
-(attribution), Wikidata and Wikimedia page views (CC0), GeoNames (CC BY 4.0), OurAirports (public domain),
+(attribution), Wikidata and Wikimedia page views (CC0, including China's cities), GeoNames (CC BY 4.0), OurAirports (public domain),
 the Passport Index dataset (MIT), and Freedom House (see the redistribution note in `docs/REPORT.md`).
