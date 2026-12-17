@@ -852,6 +852,15 @@ input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--visited)
 }
 .globe-label.big { font-size: 12px; color: #F5F1E8; }
 .globe-label.sel { font-size: 13px; color: #C8A86B; }
+/* Provinces and states (zoomed in): spaced small capitals in muted ivory, no marker; visited ones jade. */
+.globe-label.gp {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font: 600 9.5px/11px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(228, 220, 200, 0.7);
+}
+.globe-label.gp span { margin-right: -0.12em; }
+.globe-label.gp.on { color: #B4EDD3; text-shadow: 0 0 3px rgba(11, 17, 24, 1), 0 0 2px rgba(11, 17, 24, 1), 0 1px 2px rgba(11, 17, 24, 0.95), 0 0 8px rgba(11, 17, 24, 0.8); }
+.globe-label.gp small { font: 500 9.5px/11px var(--font-sans); letter-spacing: 0.08em; text-transform: none; opacity: 0.85; }
 
 /* Overview: biggest cities */
 .city-list { list-style: none; margin: 0 0 6px; padding: 0; }
@@ -1003,6 +1012,7 @@ button.pv-open[aria-expanded='true'] .pv-chev { transform: rotate(90deg); }
 .pv-cities.flat { margin-top: 4px; }
 .pv-cities.flat .pv-city:first-child { border-top: none; }
 .pv-sub { margin: 12px 0 4px 50px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pv-heading { margin: 20px 0 2px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .pv-results .pv-list + .pv-cities { border-top: 1px solid var(--hairline); }
 .pv-note { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .pv-chev { transition: none; } }

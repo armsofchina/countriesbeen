@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import provincesFile from '../../src/data/generated/provinces.json';
 import provinceShapes from '../../src/data/generated/provinces.topo.json';
 import manual from '../../data/manual/china-provinces.json';
+import geoMeta from '../../src/data/generated/geo-meta.json';
 import {
-  cityIdsOf, decodePlaces, foldPlaceName, isPlaceId, placeChanges, placeCountry, placeProgress, provinceVisited,
-  splitPlaceName, type PlacesFile,
+  PLACE_COUNTRIES, TERRITORY_PLACE, cityIdsOf, decodePlaces, foldPlaceName, isMainPlace, isPlaceId, placeChanges, placeCountry,
+  placeProgress, provinceVisited, splitPlaceName, type PlacesFile,
 } from '../../src/shared/places';
 
 const file = provincesFile as unknown as PlacesFile;
 const china = decodePlaces(file, 'chn')!;
+const usa = decodePlaces(file, 'usa')!;
+const state = (name: string) => usa.provinces.find((p) => p.name === name)!;
 const prov = (name: string) => china.provinces.find((p) => p.name === name)!;
 const cityIn = (province: string, name: string) => prov(province).cities.find((c) => c.short === name)!;
 const visitedSet = (ids: string[]) => { const s = new Set(ids); return (id: string) => s.has(id); };
@@ -20,7 +23,8 @@ describe('place ids', () => {
     expect(isPlaceId('CN-XJ-Q139408867')).toBe(true);
     for (const bad of ['chn', 'CN', 'cn-gd', 'CN-GD-', 'CN-GDX', '<CN-GD>', 42, null]) expect(isPlaceId(bad)).toBe(false);
     expect(placeCountry('CN-SC-510100')).toBe('chn');
-    expect(placeCountry('US-CA')).toBeNull();
+    expect(placeCountry('US-CA')).toBe('usa');
+    expect(placeCountry('DE-BY')).toBeNull();
     expect(placeCountry('jpn')).toBeNull();
   });
 });
@@ -90,10 +94,45 @@ describe('China’s provinces and cities (bundled data)', () => {
     expect(prov('Shandong').cities.map((c) => c.short)).not.toContain('Laiwu'); // merged into Jinan in 2019
   });
 
-  it('has a globe shape for every province except the SARs (drawn as territories)', () => {
+  it('has a globe shape for every province and state except those drawn as territories', () => {
     const topo = provinceShapes as unknown as { objects: { provinces: { geometries: { properties: { id: string } }[] } } };
     const shapes = topo.objects.provinces.geometries.map((g) => g.properties.id).sort();
-    expect(shapes).toEqual(china.provinces.filter((p) => p.kind !== 'sar').map((p) => p.id).sort());
+    const drawn = [...china.provinces, ...usa.provinces].filter((p) => p.kind !== 'sar' && p.kind !== 'territory').map((p) => p.id);
+    expect(shapes).toEqual(drawn.sort());
+    expect(shapes).toHaveLength(31 + 51);
+  });
+
+  it('gives every place a label point inside its country and a land area, so big ones get names first', () => {
+    const bounds: Record<string, [number, number, number, number]> = { chn: [73, 18, 135, 54], usa: [-180, -15, 180, 72] };
+    for (const data of [china, usa]) for (const p of data.provinces) {
+      const [w, s, e, n] = bounds[data.country];
+      expect(p.label[0], p.name).toBeGreaterThanOrEqual(w);
+      expect(p.label[0], p.name).toBeLessThanOrEqual(e);
+      expect(p.label[1], p.name).toBeGreaterThanOrEqual(s);
+      expect(p.label[1], p.name).toBeLessThanOrEqual(n);
+      expect(p.area, p.name).toBeGreaterThan(10);
+    }
+    const biggest = (d: typeof china, n: number) => [...d.provinces].sort((a, b) => b.area - a.area).slice(0, n).map((p) => p.name);
+    expect(biggest(china, 5)).toEqual(['Xinjiang', 'Inner Mongolia', 'Tibet', 'Qinghai', 'Sichuan']);
+    expect(biggest(usa, 3)).toEqual(['Alaska', 'Texas', 'California']);
+    expect(prov('Ningxia').area).toBeGreaterThan(prov('Shanghai').area);
+    // Sichuan's label sits in Sichuan, near Chengdu (30.7°N, 104.1°E).
+    expect(Math.abs(prov('Sichuan').label[1] - 30.6)).toBeLessThan(2);
+  });
+
+  it('knows which city stands for a single-city place, so the globe shows one name', () => {
+    expect(china.provinces.filter((p) => p.sameAs).map((p) => p.sameAs).sort()).toEqual(['Beijing', 'Chongqing', 'Hong Kong', 'Macau', 'Shanghai', 'Tianjin']);
+    expect(usa.provinces.filter((p) => p.sameAs).map((p) => [p.id, p.sameAs])).toEqual([['US-DC', 'Washington']]);
+    expect(prov('Sichuan').capitalName).toBe('Chengdu');
+  });
+
+  it('maps the territories drawn on the globe to their places', () => {
+    const territories = geoMeta.territories as Record<string, { sovereign: string | null }>;
+    for (const [gid, id] of Object.entries(TERRITORY_PLACE)) {
+      const country = placeCountry(id)!;
+      expect(territories[gid]?.sovereign, gid).toBe(country);
+      expect(decodePlaces(file, country)!.provinceById.get(id)?.kind, id).toMatch(/^(sar|territory)$/);
+    }
   });
 
   it('credits its sources', () => {
@@ -130,7 +169,32 @@ describe('ticking places', () => {
   it('counts progress, with a city making its province visited', () => {
     const v = visitedSet([chengdu.id, 'CN-BJ', 'CN-HK']);
     expect(provinceVisited(sichuan, v)).toBe(true);
-    expect(placeProgress(china, v)).toEqual({ provinces: 3, provinceTotal: 33, cities: 3, cityTotal: 372 });
+    expect(placeProgress(china, v)).toEqual({ provinces: 3, provinceTotal: 33, others: 0, otherTotal: 0, cities: 3, cityTotal: 372 });
+  });
+});
+
+describe('US states (bundled data)', () => {
+  it('has the 50 states, then D.C. and the five inhabited territories, without cities', () => {
+    expect(usa.provinces).toHaveLength(56);
+    const kinds = usa.provinces.reduce<Record<string, number>>((n, p) => ({ ...n, [p.kind]: (n[p.kind] ?? 0) + 1 }), {});
+    expect(kinds).toEqual({ state: 50, district: 1, territory: 5 });
+    expect(usa.provinces.filter((p) => !isMainPlace(p)).map((p) => p.name)).toEqual([
+      'American Samoa', 'Guam', 'Northern Mariana Islands', 'Puerto Rico', 'U.S. Virgin Islands', 'Washington, D.C.',
+    ]);
+    expect(usa.cityTotal).toBe(0);
+    expect(usa.provinces.every((p) => p.cities.length === 0 && isPlaceId(p.id) && p.id.startsWith('US-'))).toBe(true);
+    expect(state('California').capitalName).toBe('Sacramento');
+    expect(state('New York').capitalName).toBe('Albany');
+    expect(state('Puerto Rico').capitalName).toBe('San Juan');
+    expect(usa.provinces.filter((p) => p.kind === 'state').every((p) => p.capitalName)).toBe(true);
+    expect(PLACE_COUNTRIES.usa.tab).toBe('States');
+  });
+
+  it('ticking a state ticks the United States; progress counts states and the rest apart', () => {
+    expect(placeChanges(usa, 'US-CA', true, visitedSet([]))).toEqual([{ id: 'US-CA', visited: true }, { id: 'usa', visited: true }]);
+    expect(placeChanges(usa, 'US-CA', false, visitedSet(['usa', 'US-CA']))).toEqual([{ id: 'US-CA', visited: false }]);
+    const v = visitedSet(['usa', 'US-CA', 'US-TX', 'US-PR']);
+    expect(placeProgress(usa, v)).toEqual({ provinces: 2, provinceTotal: 50, others: 1, otherTotal: 6, cities: 0, cityTotal: 0 });
   });
 });
 
@@ -140,6 +204,7 @@ describe('place names', () => {
     expect(foldPlaceName('Ürümqi')).toBe('urumqi');
     expect(foldPlaceName('Garzê')).toBe('garze');
     expect(foldPlaceName('Hong Kong')).toBe('hongkong');
+    expect(foldPlaceName('Washington, D.C.')).toBe('washingtondc');
   });
 
   it('splits autonomous prefectures and counties into name and kind', () => {

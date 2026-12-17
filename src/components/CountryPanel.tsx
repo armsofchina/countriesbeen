@@ -25,7 +25,7 @@ import { IconChevron, IconClose, IconPin, flagEmoji } from './Icons';
 export type Tab = 'overview' | 'provinces' | 'sights' | 'heritage' | 'flights';
 export const TAB_VALUES: Tab[] = ['overview', 'provinces', 'sights', 'heritage', 'flights'];
 /** Older links used separate tabs for attractions and history. */
-export const LEGACY_TABS: Record<string, Tab> = { attractions: 'sights', history: 'heritage' };
+export const LEGACY_TABS: Record<string, Tab> = { attractions: 'sights', history: 'heritage', states: 'provinces' };
 
 type TopTab = 'overview' | 'provinces' | 'explore' | 'flights';
 const ALL_TABS: { id: TopTab; label: string }[] = [
@@ -34,8 +34,9 @@ const ALL_TABS: { id: TopTab; label: string }[] = [
   { id: 'explore', label: 'Explore' },
   { id: 'flights', label: 'Flights' },
 ];
-/** Provinces only for countries with provinces to tick off (China). */
-const tabsFor = (id: string) => ALL_TABS.filter((t) => t.id !== 'provinces' || id in PLACE_COUNTRIES);
+/** Provinces (States for the US) only for countries with places to tick off. */
+const tabsFor = (id: string) => ALL_TABS.filter((t) => t.id !== 'provinces' || id in PLACE_COUNTRIES)
+  .map((t) => (t.id === 'provinces' ? { ...t, label: PLACE_COUNTRIES[id].tab } : t));
 const topOf = (t: Tab, id: string): TopTab => (t === 'sights' || t === 'heritage' ? 'explore' : t === 'provinces' && !(id in PLACE_COUNTRIES) ? 'overview' : t);
 
 interface Props {

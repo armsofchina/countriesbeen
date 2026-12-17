@@ -616,10 +616,108 @@ test.describe('China’s provinces and cities', () => {
     await expect(panel.getByRole('list', { name: 'Matching cities' })).toContainText('Guangxi');
   });
 
+  test('the United States has a States tab: 50 states, then D.C. and the territories; a state ticks the country', async ({ page }) => {
+    await page.goto('/?country=usa&tab=states');
+    const panel = page.locator('.panel');
+    await expect(panel.getByRole('tab')).toHaveText(['Overview', 'States', 'Explore', 'Flights']);
+    await expect(panel.getByRole('tab', { name: 'States' })).toHaveAttribute('aria-selected', 'true');
+    const progress = panel.locator('.pv-progress');
+    await expect(progress).toContainText('0 of 50 states');
+    await expect(progress).toContainText('0 of 6 D.C. and territories');
+    const states = panel.getByRole('list', { name: 'States' });
+    await expect(states.getByRole('checkbox')).toHaveCount(50);
+    await expect(states.getByRole('listitem').filter({ hasText: 'California' })).toContainText('capital Sacramento');
+    const others = panel.getByRole('list', { name: 'D.C. and territories' });
+    await expect(others.getByRole('checkbox')).toHaveCount(6);
+    await expect(others.getByRole('checkbox').first()).toHaveAccessibleName('Visited Washington, D.C.');
+    // No city lists in the States tab.
+    await expect(panel.getByRole('button', { name: /^California/ })).toHaveCount(0);
+
+    await panel.getByRole('checkbox', { name: 'Visited California' }).click();
+    await expect(page.getByText('California visited · 1 of 50 states · United States marked as visited')).toBeVisible();
+    await expect(panel.locator('.panel-status').first()).toHaveText('Visited');
+    await others.getByRole('checkbox', { name: 'Visited Puerto Rico' }).click();
+    await expect(progress).toContainText('1 of 50 states');
+    await expect(progress).toContainText('1 of 6 D.C. and territories');
+    const search = panel.getByRole('searchbox', { name: 'Find a state' });
+    await search.fill('new');
+    await expect(panel.getByRole('list', { name: 'Matching states' }).getByRole('checkbox')).toHaveCount(4);
+    await search.fill('');
+    // The globe shades California (Puerto Rico is drawn as a territory).
+    await expect(page.locator('.globe-wrap').first()).toHaveAttribute('data-provinces', '1', { timeout: 15_000 });
+    await waitForSaved(page, 3); // United States, California, Puerto Rico
+    await page.reload();
+    await expect(progress).toContainText('1 of 50 states');
+    await expect(panel.getByRole('checkbox', { name: 'Visited Puerto Rico' })).toHaveAttribute('aria-checked', 'true');
+  });
+
   test('countries without provinces have no Provinces tab, even from a link', async ({ page }) => {
     await page.goto('/countries?country=jpn&tab=provinces');
     await expect(page.getByRole('tab')).toHaveText(['Overview', 'Explore', 'Flights']);
     await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
+test.describe('province and state names on the globe', () => {
+  const view = (page: Page, lat: number, lng: number, altitude: number) =>
+    page.evaluate((v) => (window as unknown as { __countryTracker: { setPointOfView: (pov: object) => void } }).__countryTracker.setPointOfView(v), { lat, lng, altitude });
+
+  test('zoomed in on China, its name gives way to province names and faint borders; small ones and Chinese names come closer', async ({ page }) => {
+    await openGlobe(page);
+    await page.getByRole('button', { name: 'Country names' }).click();
+    const wrap = page.locator('.globe-wrap').first();
+    const names = page.locator('.globe-label.gp');
+    const china = page.locator('.globe-label:not(.gp)', { hasText: /^China$/ });
+    await view(page, 34, 100, 2.6);
+    await expect(china).toHaveCount(1);
+    await expect(names).toHaveCount(0);
+    await expect(wrap).not.toHaveAttribute('data-zoomed', /chn/);
+
+    await view(page, 34, 100, 1.5);
+    await expect(wrap).toHaveAttribute('data-zoomed', 'chn');
+    // Borders are drawn though nothing is ticked yet.
+    await expect(wrap).toHaveAttribute('data-provinces', '0');
+    await expect(names.filter({ hasText: /^Qinghai$/ })).toHaveCount(1);
+    await expect(names.filter({ hasText: /^Tibet$/ })).toHaveCount(1);
+    await expect(china).toHaveCount(0);
+    await expect(names.first()).toHaveCSS('text-transform', 'uppercase');
+    await expect(page.locator('[data-place="CN-SH"]')).toHaveCount(0);
+    await expect(names.locator('small')).toHaveCount(0);
+    // Names never overlap.
+    const boxes = await page.locator('.globe-label').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]; const b = boxes[j];
+      expect(a.x < b.x + b.w - 1 && a.x + a.w - 1 > b.x && a.y < b.y + b.h - 1 && a.y + a.h - 1 > b.y, `labels ${i} and ${j} overlap`).toBe(false);
+    }
+
+    // Closer: Shanghai gets its name, with the Chinese name underneath.
+    await view(page, 31.1, 121.4, 0.4);
+    await expect(page.locator('[data-place="CN-SH"]')).toHaveText('Shanghai上海');
+    await expect(page.locator('[data-place="CN-SH"] small')).toHaveText('上海');
+    // Zoomed back out: just "China" again.
+    await view(page, 34, 100, 2.6);
+    await expect(china).toHaveCount(1);
+    await expect(names).toHaveCount(0);
+  });
+
+  test('no doubled names: Beijing’s star replaces its province name; visited provinces and states are named in green', async ({ page }) => {
+    await page.goto('/?country=usa&tab=states');
+    await page.locator('.panel').getByRole('checkbox', { name: 'Visited Texas' }).click();
+    await waitForSaved(page, 2);
+    await openGlobe(page);
+    await page.getByRole('button', { name: 'Country names' }).click();
+    await view(page, 39.95, 116.39, 0.4);
+    const beijing = page.locator('[data-place="CN-BJ"]');
+    await expect(beijing).toHaveCount(1);
+    await page.getByRole('button', { name: /^Cities on the globe/ }).click();
+    await page.getByRole('dialog', { name: 'Cities on the globe' }).getByRole('radio', { name: /^Capitals/ }).click();
+    await expect(page.locator('.globe-city.cap[data-city="Beijing"]')).toHaveCount(1, { timeout: 15_000 });
+    await expect(beijing).toHaveCount(0);
+
+    await view(page, 34, -99, 1.2);
+    await expect(page.locator('.globe-wrap').first()).toHaveAttribute('data-zoomed', 'usa');
+    await expect(page.locator('[data-place="US-TX"]')).toHaveClass(/\bon\b/);
+    await expect(page.locator('[data-place="US-OK"]')).not.toHaveClass(/\bon\b/);
   });
 });
 

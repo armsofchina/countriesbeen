@@ -79,8 +79,15 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   its id uses its Wikidata id. A future reform (a merger like Laiwu into Jinan in
   2019) makes the build fail until the manual counts are updated; a city removed
   that way keeps its saved record, which no longer shows in the list.
-- **Provinces are not in share links** or the CSV export; they are in backups and
-  sync.
+- **Provinces and states are not in share links** or the CSV export; they are in
+  backups and sync.
+- **Province and state names on the globe** use Natural Earth's label point for each
+  place and its land area at 1:50m (a little under official figures where the
+  coastline is generalised; it only orders the names). The zoom at which names
+  replace the country's, and the 16 px size a small place needs before it gets a
+  name, were tuned by eye on a Pixel 7 and a 1366×860 desktop.
+- **US states** come with their capitals from a hand-maintained list
+  (`data/manual/us-states.json`); there are no city lists for the United States.
 - **Google Flights link:** the search is encoded in Google's undocumented `tfs`
   parameter (route, dates, trip type, travellers, cabin, stops, alliance), checked
   against the live site in December 2026. Google could change the format; the link
@@ -89,7 +96,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 192 passing.** `npm test`
+**Unit (Vitest): 197 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -157,12 +164,20 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   a globe shape for every province, no Laiwu. Tick rules (a city ticks its province
   and China; unticking a province clears its cities), progress counts, search
   folding, place ids in sync documents and backups, and one-step undo.
+- US states: 50 states, D.C. and five territories (listed apart), no cities, a
+  capital for every state, a globe shape for every state and D.C.; ticking a state
+  ticks the United States; progress counts states and the rest apart.
+- Globe names: every province and state has a label point inside its country and a
+  land area (the five biggest Chinese provinces are Xinjiang, Inner Mongolia, Tibet,
+  Qinghai and Sichuan; Alaska, Texas and California lead the US), the six
+  single-city places and D.C. name the city that stands for them, and each
+  territory drawn on the globe maps to a place of its sovereign country.
 - Deployment: SPA rewrite excludes `/api` and assets; cache headers; env example
   has no `VITE_` secrets; the API entry point returns JSON (never HTML) and does
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 57 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 60 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -278,6 +293,18 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
     and one Undo brings both back. Search finds Xi'an from *xian* and Guilin from
     桂林. Offline, the tab opens with every province.
 43. Japan has no Provinces tab, even from a link that asks for it.
+44. **The United States' States tab** (from a `tab=states` link): 50 states, each
+    with its capital, then *D.C. and territories* (D.C. first). Ticking California
+    ticks the United States (*"California visited · 1 of 50 states · United States
+    marked as visited"*); Puerto Rico counts in *1 of 6 D.C. and territories*;
+    *new* finds the four New states; the globe shades California; a reload keeps it.
+45. **Province names on the globe:** zoomed out, just *China*; zoomed in, *China*
+    gives way to province names (Qinghai, Tibet) in spaced capitals, with borders
+    drawn before anything is ticked, no Shanghai yet and no overlaps. Close to
+    Shanghai its name appears with 上海 below; zoomed out again, just *China*.
+46. **No doubled names:** with cities off, Beijing gets a province name; with the
+    Capitals layer on, Beijing's star replaces it. Zoomed in on the US, ticked Texas
+    is named in green and Oklahoma isn't.
 
 ## 5. Device-testing limitations
 

@@ -21,6 +21,8 @@ export const TRACK = {
   partVisited: '#577F7C',
   partVisitedSelected: '#8E9FA1',
   provinceStroke: 'rgba(11, 17, 24, 0.5)',
+  /** Province and state borders shown while zoomed in, before any of them is ticked. */
+  provinceFaint: 'rgba(11, 17, 24, 0.3)',
   selectedProvince: 'rgba(200, 168, 107, 0.75)',
 } as const;
 

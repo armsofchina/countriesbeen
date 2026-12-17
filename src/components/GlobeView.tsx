@@ -12,7 +12,7 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { feature as topoFeature } from 'topojson-client';
 import { GEO_META, DEST_BY_ID, loadCities, loadPlaces, loadProvinceShapes } from '../data/reference';
 import { TRACK, fillFor, partFillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
-import { placeCountry, provinceVisited, type CountryPlaces } from '../shared/places';
+import { PLACE_COUNTRIES, TERRITORY_PLACE, placeCountry, provinceVisited, type CountryPlaces, type Province } from '../shared/places';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
@@ -21,10 +21,22 @@ import { CitiesToggle } from './CitiesToggle';
 import { TOP_CITIES, cityRanksForAltitude, globeCities, type CapitalKind, type City, type CityMode } from '../shared/cities';
 
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
-/** A province drawn over its country; clicks and hovers act on the country (gid). */
+/** A province or state drawn over its country; clicks and hovers act on the country (gid). */
 type ProvinceFeature = Feature<Polygon | MultiPolygon, { gid: string; province?: string }>;
-/** Hong Kong and Macau are drawn as territories; they are also China's SARs in the Provinces tab. */
-const TERRITORY_PROVINCE: Record<string, string> = { 't:HKG': 'CN-HK', 't:MAC': 'CN-MO' };
+interface PlaceLayers { byCountry: Map<string, CountryPlaces>; features: Map<string, ProvinceFeature[]> }
+
+/** Zoomed in closer than radius × this (China ≈ 1.9), a country's province or state names replace its own. */
+const ZOOM_PER_RADIUS = 0.075;
+/** Province data loads once the camera comes this close (or a place is ticked). */
+const PLACES_LOAD_ALTITUDE = 2.4;
+/** A province gets its name once it spans this many pixels on screen… */
+const MIN_PLACE_PX = 16;
+/** …or at the closest zoom, whatever its size. */
+const CLOSEST_ALTITUDE = 0.3;
+/** Chinese names under the English ones from this close. */
+const ZH_ALTITUDE = 0.7;
+/** Letter spacing of province names (0.12em at 9.5px). */
+const PLACE_TRACKING = 1.14;
 
 export interface FocusRequest {
   id: string;
@@ -76,6 +88,8 @@ interface LabelDatum {
   id: string; lat: number; lng: number; name: string; big: boolean; sel: boolean;
   /** Set for a city: 0 = city, 1 = capital, 2 = other official seat. */
   city?: CapitalKind;
+  /** Set for a province or state: its Chinese name (closest zoom) and whether it's visited. */
+  place?: { zh: string | null; on: boolean };
 }
 /** Most city labels placed at once (the overlap check usually stops well before). */
 const MAX_CITY_LABELS = 160;
@@ -192,6 +206,8 @@ export default function GlobeView(props: Props) {
     // Test/diagnostic hook: lets automated tests confirm the camera is stationary.
     if (exposeTestHook) (window as unknown as { __countryTracker?: object }).__countryTracker = {
       pointOfView: () => g.pointOfView(),
+      /** Moves the camera at once (tests and screenshots). */
+      setPointOfView: (pov: { lat: number; lng: number; altitude: number }) => g.pointOfView(pov, 0),
       screenCoords: (lat: number, lng: number) => g.getScreenCoords(lat, lng),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -234,45 +250,68 @@ export default function GlobeView(props: Props) {
   };
   const reset = () => globeRef.current?.pointOfView(homePov(sizeRef.current.w, sizeRef.current.h, reservedHeight), reducedMotion ? 0 : 600);
 
-  // --- Provinces: drawn over China once any province or city there is ticked ---
-  const hasPlaces = useMemo(() => Object.values(travel).some((r) => r.visited && placeCountry(r.id) === 'chn'), [travel]);
-  const [provinces, setProvinces] = useState<{ features: ProvinceFeature[]; places: CountryPlaces } | null>(null);
+  // --- Provinces and states: drawn over their country once any place there is ticked, and
+  // while zoomed in on it (faint borders under the province names) ---
+  const tracked = useMemo(() => {
+    const set = new Set<string>();
+    for (const rec of Object.values(travel)) if (rec.visited) { const c = placeCountry(rec.id); if (c) set.add(c); }
+    return [...set].sort().join(',');
+  }, [travel]);
+  /** Countries zoomed in on (set by the label pass), comma-separated. */
+  const [zoomed, setZoomed] = useState('');
+  const [places, setPlaces] = useState<PlaceLayers | null>(null);
+  const wantPlaces = !!tracked || altitude < PLACES_LOAD_ALTITUDE;
   useEffect(() => {
-    if (!hasPlaces || provinces) return;
+    if (!wantPlaces || places) return;
     let live = true;
-    Promise.all([loadProvinceShapes(), loadPlaces('chn')]).then(([topo, places]) => {
-      if (!live || !places) return;
+    Promise.all([loadProvinceShapes(), Promise.all(Object.keys(PLACE_COUNTRIES).map((c) => loadPlaces(c)))]).then(([topo, list]) => {
+      if (!live) return;
       const fc = topoFeature(topo, topo.objects.provinces) as unknown as { features: Feature<Polygon | MultiPolygon, { id: string }>[] };
-      setProvinces({ features: fc.features.map((f) => ({ ...f, properties: { gid: places.country, province: f.properties.id } })), places });
+      const byCountry = new Map<string, CountryPlaces>();
+      for (const d of list) if (d) byCountry.set(d.country, d);
+      const shapes = new Map<string, ProvinceFeature[]>();
+      for (const f of fc.features) {
+        const c = placeCountry(f.properties.id);
+        if (!c) continue;
+        const own = shapes.get(c) ?? [];
+        own.push({ ...f, properties: { gid: c, province: f.properties.id } });
+        shapes.set(c, own);
+      }
+      setPlaces({ byCountry, features: shapes });
     }).catch(() => undefined);
     return () => { live = false; };
-  }, [hasPlaces, provinces]);
-  const showProvinces = hasPlaces && !!provinces;
-  const polygons = useMemo(() => (showProvinces ? [...features, ...provinces!.features] : features), [features, provinces, showProvinces]);
-  const provinceOn = useCallback((pid: string) => {
-    const p = provinces?.places.provinceById.get(pid);
+  }, [wantPlaces, places]);
+  const trackedSet = useMemo(() => new Set(tracked ? tracked.split(',') : []), [tracked]);
+  const drawnKey = useMemo(() => [...new Set([...trackedSet, ...(zoomed ? zoomed.split(',') : [])])].sort().join(','), [trackedSet, zoomed]);
+  const drawnShapes = useMemo(() => (places && drawnKey ? drawnKey.split(',').flatMap((c) => places.features.get(c) ?? []) : []), [places, drawnKey]);
+  const polygons = useMemo(() => (drawnShapes.length ? [...features, ...drawnShapes] : features), [features, drawnShapes]);
+  const placeOn = useCallback((pid: string) => {
+    const c = placeCountry(pid);
+    const p = c ? places?.byCountry.get(c)?.provinceById.get(pid) : undefined;
     return p ? provinceVisited(p, (x) => !!travel[x]?.visited) : !!travel[pid]?.visited;
-  }, [provinces, travel]);
+  }, [places, travel]);
+  /** Ticked places shade the rest of their country; borders shown only for zooming keep its colour. */
+  const tinted = useCallback((gid: string) => trackedSet.has(gid) && !!places?.features.has(gid), [trackedSet, places]);
 
   // --- Accessors (memoised so unrelated renders do not rebuild layers) ---
   const capColor = useCallback((f: object) => {
     const { gid, province } = (f as ProvinceFeature).properties;
     const sel = gid === selectedId;
-    if (province) return provinceOn(province) ? (sel ? selectedFillFor('visited') : TRACK.visited) : partFillFor(statusOf(travel[gid]), sel);
+    if (province && placeOn(province)) return sel ? selectedFillFor('visited') : TRACK.visited;
     // Under its provinces the country takes the "not this province" shade, so gaps between them blend in.
-    if (showProvinces && gid === provinces!.places.country) return partFillFor(statusOf(travel[gid]), sel);
+    if (tinted(gid)) return partFillFor(statusOf(travel[gid]), sel);
     if (sel) return selectedFillFor(statusOf(travel[gid]));
-    if (TERRITORY_PROVINCE[gid] && travel[TERRITORY_PROVINCE[gid]]?.visited) return TRACK.visited;
+    if (TERRITORY_PLACE[gid] && placeOn(TERRITORY_PLACE[gid])) return TRACK.visited;
     if (gid.startsWith('t:')) return gid === 't:ATA' ? TRACK.antarctica : TRACK.territory;
     return fillFor(statusOf(travel[gid]));
-  }, [travel, selectedId, provinceOn, showProvinces, provinces]);
+  }, [travel, selectedId, placeOn, tinted]);
 
   const strokeColor = useCallback((f: object) => {
     const { gid, province } = (f as ProvinceFeature).properties;
-    if (province) return gid === selectedId ? TRACK.selectedProvince : TRACK.provinceStroke;
+    if (province) return gid === selectedId ? TRACK.selectedProvince : trackedSet.has(gid) ? TRACK.provinceStroke : TRACK.provinceFaint;
     if (gid === selectedId) return TRACK.selected;
     return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
-  }, [travel, selectedId]);
+  }, [travel, selectedId, trackedSet]);
 
   // Provinces sit just above their country so they never flicker into it.
   const polyAltitude = useCallback((f: object) => {
@@ -283,18 +322,20 @@ export default function GlobeView(props: Props) {
   const polyLabel = useCallback((f: object) => {
     const { gid, province } = (f as ProvinceFeature).properties;
     if (province) {
-      const p = provinces?.places.provinceById.get(province);
-      return `<div class="globe-tip"><b>${escapeHtml(p?.name ?? province)}</b><br/>${escapeHtml(DEST_BY_ID.get(gid)?.name ?? '')} · ${provinceOn(province) ? 'Visited' : 'Not visited yet'}</div>`;
+      const p = places?.byCountry.get(gid)?.provinceById.get(province);
+      return `<div class="globe-tip"><b>${escapeHtml(p?.name ?? province)}</b><br/>${escapeHtml(DEST_BY_ID.get(gid)?.name ?? '')} · ${placeOn(province) ? 'Visited' : 'Not visited yet'}</div>`;
     }
     if (gid.startsWith('t:')) {
       const t = GEO_META.territories[gid];
-      const sar = TERRITORY_PROVINCE[gid];
-      if (sar && travel[sar]?.visited) return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Visited · counted in China’s provinces</div>`;
+      const place = TERRITORY_PLACE[gid];
+      const where = place ? PLACE_COUNTRIES[placeCountry(place)!].where : '';
+      if (place && placeOn(place)) return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Visited · ticked in ${escapeHtml(where)}</div>`;
+      if (place) return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Not visited yet · listed in ${escapeHtml(where)}</div>`;
       return `<div class="globe-tip"><b>${escapeHtml(t?.name ?? gid)}</b><br/>Not one of the 197 destinations</div>`;
     }
     const d = DEST_BY_ID.get(gid);
     return `<div class="globe-tip"><b>${escapeHtml(d?.name ?? gid)}</b><br/>${STATUS_LABEL[statusOf(travel[gid])]}</div>`;
-  }, [travel, provinces, provinceOn]);
+  }, [travel, places, placeOn]);
 
   const markers = useMemo<MarkerDatum[]>(() => {
     const out: MarkerDatum[] = [];
@@ -367,24 +408,67 @@ export default function GlobeView(props: Props) {
 
   // Country names and cities: after the camera settles, keep only labels that
   // face the camera, fit on screen and do not overlap (the selected country
-  // wins, then bigger countries, then cities by importance).
+  // wins, then bigger countries, then cities by importance). Zoomed in on a
+  // country with provinces or states, their names take the place of its own.
   const [labels, setLabels] = useState<LabelDatum[]>([]);
   const labelTimer = useRef<number | null>(null);
-  const labelState = useRef({ showLabels, selectedId, cityMode, cities });
-  labelState.current = { showLabels, selectedId, cityMode, cities };
+  const labelState = useRef({ showLabels, selectedId, cityMode, cities, places, travel });
+  labelState.current = { showLabels, selectedId, cityMode, cities, places, travel };
   const computeLabels = useCallback(() => {
     const g = globeRef.current;
-    const { showLabels: on, selectedId: sel, cityMode: mode, cities: cityData } = labelState.current;
+    const { showLabels: on, selectedId: sel, cityMode: mode, cities: cityData, places: placeData, travel: tr } = labelState.current;
     const citiesOn = mode !== 'off' && !!cityData;
-    if ((!on && !citiesOn) || !g || !readyRef.current) {
+    if (!g || !readyRef.current) {
       setLabels((cur) => (cur.length ? [] : cur));
       return;
     }
     const { w, h } = sizeRef.current;
     const cam = g.camera().position;
     const alt = g.pointOfView().altitude;
+    /** How squarely a point faces the camera (1 = straight on, below 0 = behind the globe). */
+    const facing = (lat: number, lng: number) => {
+      const p = g.getCoords(lat, lng, 0.012);
+      const len = Math.hypot(p.x, p.y, p.z) || 1;
+      const vx = cam.x - p.x;
+      const vy = cam.y - p.y;
+      const vz = cam.z - p.z;
+      return (p.x * vx + p.y * vy + p.z * vz) / (len * (Math.hypot(vx, vy, vz) || 1));
+    };
+
+    // Which countries with provinces or states are zoomed in on: close enough, with any of
+    // their places on screen and well inside the visible side of the globe (not at its rim).
+    const zoomedIn: string[] = [];
+    if (placeData) {
+      for (const [country, data] of placeData.byCountry) {
+        const meta = GEO_META.destinations[country];
+        if (!meta || alt >= meta.radius * ZOOM_PER_RADIUS) continue;
+        const seen = data.provinces.some((p) => {
+          if (facing(p.label[1], p.label[0]) < 0.5) return false;
+          const sc = g.getScreenCoords(p.label[1], p.label[0], 0.012);
+          return sc.x >= 0 && sc.y >= 0 && sc.x <= w && sc.y <= h;
+        });
+        if (seen) zoomedIn.push(country);
+      }
+    }
+    const zoomKey = zoomedIn.join(',');
+    setZoomed((cur) => (cur === zoomKey ? cur : zoomKey));
+    if (!on && !citiesOn) {
+      setLabels((cur) => (cur.length ? [] : cur));
+      return;
+    }
+
+    // Country names (the selected one first, then by area), then cities, then the
+    // provinces or states of countries zoomed in on: the selected country's first, then
+    // by land area. Places a city stands for (Beijing, Washington D.C.) come last.
+    const zoomSet = new Set(zoomedIn);
     const candidates = on ? BY_AREA.slice(0, labelCount(alt)) : [];
     if (on && sel && GEO_META.destinations[sel]) candidates.unshift(sel);
+    const areas: Province[] = [];
+    const later: Province[] = [];
+    if (on) {
+      for (const c of zoomedIn) for (const p of placeData!.byCountry.get(c)!.provinces) (p.sameAs ? later : areas).push(p);
+      areas.sort((a, b) => Number(b.country === sel) - Number(a.country === sel) || b.area - a.area);
+    }
     // Keep names clear of on-screen UI (search, summary, controls, legend, sheet, nav).
     const avoid: { x: number; y: number; w: number; h: number }[] = [];
     const wrapRect = wrapRef.current?.getBoundingClientRect();
@@ -401,20 +485,36 @@ export default function GlobeView(props: Props) {
     }
     const hits = (box: { x: number; y: number; w: number; h: number }, list: { x: number; y: number; w: number; h: number }[], gx = 6, gy = 3) =>
       list.some((b) => box.x < b.x + b.w + gx && box.x + box.w + gx > b.x && box.y < b.y + b.h + gy && box.y + box.h + gy > b.y);
+    const outside = (box: { x: number; y: number; w: number; h: number }) => box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6;
     const boxes: { x: number; y: number; w: number; h: number }[] = [];
     const out: LabelDatum[] = [];
     const seen = new Set<string>();
+    const zhOn = alt < ZH_ALTITUDE;
+    const visited = (x: string) => !!tr[x]?.visited;
+    // A province or state: spaced capitals, no marker; small ones once they're big enough on screen.
+    const placeName = (p: Province) => {
+      const [lng, lat] = p.label;
+      if (facing(lat, lng) < 0.25) return;
+      const sc = g.getScreenCoords(lat, lng, 0.012);
+      if (alt > CLOSEST_ALTITUDE) {
+        const north = g.getScreenCoords(lat + 0.5, lng, 0.012);
+        const pxPerDeg = Math.hypot(north.x - sc.x, north.y - sc.y) * 2;
+        if ((Math.sqrt(p.area) / 111.2) * pxPerDeg < MIN_PLACE_PX) return;
+      }
+      const upper = p.name.toUpperCase();
+      const zh = zhOn && PLACE_COUNTRIES[p.country]?.zhLabels && p.zh ? p.zh : null;
+      const bw = Math.max(measureLabel(upper, 9.5) + upper.length * PLACE_TRACKING, zh ? measureLabel(zh, 9.5, 500) : 0) + 6;
+      const bh = zh ? 24 : 13;
+      const box = { x: sc.x - bw / 2, y: sc.y - bh / 2, w: bw, h: bh };
+      if (outside(box) || hits(box, avoid, 0, 0) || hits(box, boxes)) return;
+      boxes.push(box);
+      out.push({ id: `place:${p.id}`, lat, lng, name: p.name, big: false, sel: p.country === sel, place: { zh, on: provinceVisited(p, visited) } });
+    };
     for (const id of candidates) {
-      if (seen.has(id)) continue;
+      if (seen.has(id) || zoomSet.has(id)) continue;
       seen.add(id);
       const m = GEO_META.destinations[id];
-      const p = g.getCoords(m.focus[1], m.focus[0], 0.012);
-      const len = Math.hypot(p.x, p.y, p.z) || 1;
-      const vx = cam.x - p.x;
-      const vy = cam.y - p.y;
-      const vz = cam.z - p.z;
-      const facing = (p.x * vx + p.y * vy + p.z * vz) / (len * (Math.hypot(vx, vy, vz) || 1));
-      if (facing < 0.25) continue; // behind or too close to the limb
+      if (facing(m.focus[1], m.focus[0]) < 0.25) continue; // behind or too close to the limb
       const sc = g.getScreenCoords(m.focus[1], m.focus[0], 0.012);
       const name = DEST_BY_ID.get(id)?.name ?? id;
       const big = (AREA_RANK.get(id) ?? 999) < 30;
@@ -422,12 +522,13 @@ export default function GlobeView(props: Props) {
       const bw = measureLabel(name, isSel ? 13 : big ? 12 : 11) + 8;
       const bh = isSel ? 18 : 16;
       const box = { x: sc.x - bw / 2, y: sc.y - bh / 2, w: bw, h: bh };
-      if (box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6) continue;
+      if (outside(box)) continue;
       if (hits(box, avoid, 0, 0)) continue;
       if (!isSel && hits(box, boxes)) continue;
       boxes.push(box);
       out.push({ id, lat: m.focus[1], lng: m.focus[0], name, big, sel: isSel });
     }
+    const shown = new Set<string>();
     if (citiesOn) {
       // The selected country's cities first, then everyone's by importance.
       const ranked = globeCities(cityData, mode, cityRanksForAltitude(alt));
@@ -439,32 +540,32 @@ export default function GlobeView(props: Props) {
         const key = `${c.country}|${c.name}`;
         if (placed.has(key)) continue;
         placed.add(key);
-        const p = g.getCoords(c.lat, c.lon, 0.012);
-        const len = Math.hypot(p.x, p.y, p.z) || 1;
-        const vx = cam.x - p.x;
-        const vy = cam.y - p.y;
-        const vz = cam.z - p.z;
-        if ((p.x * vx + p.y * vy + p.z * vz) / (len * (Math.hypot(vx, vy, vz) || 1)) < 0.25) continue;
+        if (facing(c.lat, c.lon) < 0.25) continue;
         const sc = g.getScreenCoords(c.lat, c.lon, 0.012);
         const capital = c.cap > 0;
         // Marker (left) and name (right of it), as one box.
         const bw = 12 + measureLabel(c.name, capital ? 11 : 10.5, capital ? 600 : 500);
         const box = { x: sc.x - 6, y: sc.y - 8, w: bw, h: 16 };
-        if (box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6) continue;
+        if (outside(box)) continue;
         if (hits(box, avoid, 0, 0) || hits(box, boxes, 4, 2)) continue;
         boxes.push(box);
         out.push({ id: `city:${key}`, lat: c.lat, lng: c.lon, name: c.name, big: c.rank === 1, sel: c.country === sel, city: c.cap });
+        shown.add(key);
         n++;
       }
     }
+    for (const p of areas) placeName(p);
+    // Beijing, Shanghai, Washington D.C.…: no second name when the city's star or dot is already there.
+    for (const p of later) if (!shown.has(`${p.country}|${p.sameAs}`)) placeName(p);
     setLabels(out);
   }, []);
   const scheduleLabels = useCallback((delay = 160) => {
     if (labelTimer.current) window.clearTimeout(labelTimer.current);
     labelTimer.current = window.setTimeout(computeLabels, delay);
   }, [computeLabels]);
-  labelHook.current = () => { if (labelState.current.showLabels || labelState.current.cityMode !== 'off') scheduleLabels(); };
-  useEffect(() => { scheduleLabels(selectedId ? 350 : 0); }, [showLabels, cityMode, cities, selectedId, size.w, size.h, scheduleLabels]);
+  // Runs with names and cities off too: it also decides which countries are zoomed in on (borders).
+  labelHook.current = () => scheduleLabels();
+  useEffect(() => { scheduleLabels(selectedId ? 350 : 0); }, [showLabels, cityMode, cities, places, travel, selectedId, size.w, size.h, scheduleLabels]);
   useEffect(() => () => { if (labelTimer.current) window.clearTimeout(labelTimer.current); }, []);
   const labelElement = useCallback((d: object) => {
     const l = d as LabelDatum;
@@ -480,13 +581,33 @@ export default function GlobeView(props: Props) {
       el.append(mark, name);
       return el;
     }
+    if (l.place) {
+      // Province or state: spaced capitals, Chinese name below at the closest zoom.
+      el.className = `globe-label gp${l.place.on ? ' on' : ''}`;
+      el.dataset.place = l.id.slice(6);
+      const name = document.createElement('span');
+      name.textContent = l.name;
+      el.append(name);
+      if (l.place.zh) {
+        const zh = document.createElement('small');
+        zh.lang = 'zh-Hans';
+        zh.textContent = l.place.zh;
+        el.append(zh);
+      }
+      return el;
+    }
     el.className = `globe-label${l.big ? ' big' : ''}${l.sel ? ' sel' : ''}`;
     el.textContent = l.name;
     return el;
   }, []);
 
   return (
-    <div className="globe-wrap" ref={wrapRef} data-provinces={showProvinces ? provinces!.features.filter((f) => provinceOn(f.properties.province!)).length : undefined}>
+    <div
+      className="globe-wrap"
+      ref={wrapRef}
+      data-provinces={drawnShapes.length ? drawnShapes.filter((f) => placeOn(f.properties.province!)).length : undefined}
+      data-zoomed={zoomed || undefined}
+    >
       {size.w > 0 && (
         <Globe
           ref={globeRef}

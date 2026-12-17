@@ -28,7 +28,7 @@ search, sorting, the airport directory, copying, CSV export and backup/restore.
 1. [Quick start](#quick-start)
 2. [Deploying to Vercel](#deploying-to-vercel)
 3. [Flight search configuration](#flight-search-configuration)
-4. [China: provinces and cities](#china-provinces-and-cities)
+4. [Provinces and states: China and the United States](#provinces-and-states-china-and-the-united-states)
 5. [How offline works](#how-offline-works)
 6. [Your data, backup and restore](#your-data-backup-and-restore)
 7. [Country list and counting convention](#country-list-and-counting-convention)
@@ -226,9 +226,12 @@ The data is about 18 KB and works offline.
   folds Bangkok's districts into Bangkok, and gives English names where GeoNames
   uses a local form or a transliteration (Cologne, Mecca, Herat).
 
-## China: provinces and cities
+## Provinces and states: China and the United States
 
-China's page has a fourth tab, **Provinces**, to tick off where you've been:
+China's page has a fourth tab, **Provinces**, and the United States' page a
+**States** tab, to tick off where you've been.
+
+### China: provinces and cities
 
 - **33 provinces:** 22 provinces, 5 autonomous regions, 4 municipalities and
   Hong Kong and Macau. Taiwan stays its own destination, as in the country list.
@@ -240,20 +243,50 @@ China's page has a fourth tab, **Provinces**, to tick off where you've been:
   Chinese, and search finds either (*xian* finds Xi'an; 桂林 finds Guilin).
 - Ticking a city ticks its province, and China if it isn't marked yet. Unticking a
   province unticks its cities. Each change is one step for **Undo**.
-- On the globe, once you've ticked a province or city, China is drawn by province:
-  visited provinces in jade, the rest in a muted jade (or the country's own colour
-  if China isn't marked visited).
 - Provinces and cities are saved, backed up, restored and synced like countries
   (records with ids such as `CN-SC` and `CN-SC-510100`). The country count and
   share links still count countries only.
 
-**Data** (`npm run data:provinces`, `scripts/data/build-provinces.ts`): the province
-list is `data/manual/china-provinces.json`, and cities come from Wikidata (CC0)
-through each province's list of subdivisions. The build fails if any province's
-count of prefecture-level divisions differs from the official count in that file.
-Province shapes are Natural Earth 1:50m (public domain), simplified like the
-country shapes and clipped to China's outline. Both files are about 14 KB
-gzipped and work offline.
+### United States: states
+
+- **50 states**, then **D.C. and territories**: Washington, D.C. and the five
+  inhabited territories (Puerto Rico, Guam, the U.S. Virgin Islands, American Samoa
+  and the Northern Mariana Islands), each with its capital. There are no city lists.
+- Ticking a state or territory ticks the United States if it isn't marked yet.
+  Progress counts the states (*12 of 50 states*) and the rest apart (*1 of 6*).
+- Links can say `?country=usa&tab=states`. Ids are ISO 3166-2 (`US-CA`, `US-PR`).
+
+### On the globe
+
+- **Zoomed out**, you see the country's name, as before.
+- **Zoomed in** (closer than about 1.9 globe radii for China, 1.8 for the US),
+  the country's name gives way to its province or state names, with faint
+  borders, even before you've ticked anything. Names are small, spaced-out capitals
+  in muted ivory with no marker; visited ones are green. Bigger places get names
+  first (Xinjiang, Tibet, Inner Mongolia, Qinghai, Sichuan; Alaska, Texas,
+  California). A small one appears once it spans about 16 px on screen (Ningxia,
+  Hainan, Beijing, Shanghai, Rhode Island as you zoom closer), and everything can
+  appear at the closest zoom. The overlap check is the same as for country names,
+  and city labels go first, so names never pile up.
+- **At the closest zoom** (below 0.7), China's provinces also show their Chinese
+  name under the English one (SICHUAN, 四川).
+- **No doubled names:** when the cities layer already shows Beijing's star, the
+  Beijing province name is skipped. The same goes for Shanghai, Tianjin, Chongqing,
+  Hong Kong, Macau, and Washington, D.C. with Washington.
+- Once you've ticked a place, its country is drawn by province or state at every
+  zoom: visited ones in jade, the rest in a muted jade (or the country's own
+  colour if it isn't marked visited). Hong Kong, Macau and the US territories are
+  drawn as territories, coloured once ticked. Tapping one says which tab lists it.
+
+**Data** (`npm run data:provinces`, `scripts/data/build-provinces.ts`): China's
+province list is `data/manual/china-provinces.json`, and cities come from Wikidata
+(CC0) through each province's list of subdivisions. The build fails if any
+province's count of prefecture-level divisions differs from the official count in
+that file. The US list and capitals are `data/manual/us-states.json`. Label points
+and land areas come from Natural Earth 1:50m (Admin 1, or Admin 0 for Hong Kong,
+Macau and the US territories), and so do the shapes, simplified like the country
+shapes and clipped to each country's outline. Both files are about 25 KB gzipped
+and work offline.
 
 ## How offline works
 
@@ -560,7 +593,7 @@ cached in `data/raw/`, which is git-ignored.
 | `npm run data:attractions` | `src/data/generated/attractions.json` |
 | `npm run data:visas` | `src/data/generated/visas.json` (Passport Index: entry requirement per passport and destination, as compact tokens decoded by `src/shared/visa.ts`) |
 | `npm run data:cities` | `src/data/generated/cities.json` (GeoNames and Wikidata: each destination's capitals and biggest cities, decoded by `src/shared/cities.ts`) |
-| `npm run data:provinces` | `src/data/generated/provinces.json`, `provinces.topo.json` (Wikidata and Natural Earth: China's provinces and cities and the province shapes, decoded by `src/shared/places.ts`) |
+| `npm run data:provinces` | `src/data/generated/provinces.json`, `provinces.topo.json` (Wikidata and Natural Earth: China's provinces and cities, the US states, label points, areas and shapes, decoded by `src/shared/places.ts`) |
 | `npm run data:bundle` | `destinations.json`, `sources.json` (source manifest, licences, computed data-gap report) |
 | `npm run data:all` | all of the above, in order |
 
@@ -576,8 +609,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **192 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport and provinces), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, China's provinces and cities (official counts per province, capitals, ids, shapes) and the tick rules, one-step undo of a city with its province, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **197 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport and provinces), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, China's provinces and cities (official counts per province, capitals, ids, shapes) and the tick rules, the US states (50 states, D.C. and territories, capitals, progress), label points, areas and single-city places, one-step undo of a city with its province, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -588,14 +621,17 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **57 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **60 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
 PPP display, share links, the country-names toggle, the cities layer (capitals,
 biggest cities, the Overview list, the menu on desktop), China's Provinces tab (ticking
 a city ticks its province and China, reload, undo, search, the globe shading, no tab
-elsewhere, offline), the progress chip details, the
+elsewhere, offline), the US States tab, province and state names on the globe (zooming
+in replaces the country's name, borders before any tick, small ones and Chinese names
+closer, no overlaps, no doubled names with the cities layer, visited names in green),
+the progress chip details, the
 offline status dot, the open-source notice, the share image, the first-run intro,
 the three-tab country sheet, the full-screen country page (a real finger swipe
 scrolls it, the bar and tabs stay pinned, the globe and page stay still, Show on
@@ -636,10 +672,12 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.6.0`, set with
-`npm version 1.7.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.6 · built …"*.
+It lives in `package.json` (`1.7.0`, set with
+`npm version 1.8.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.7 · built …"*.
 
+- **1.7:** province and state names on the globe when zoomed in, with faint
+  borders; the United States gets a States tab (50 states, D.C. and territories).
 - **1.6:** China's provinces and cities to tick off (a Provinces tab), shown on
   the globe by province.
 - **1.5:** cities on the globe (Off, Capitals, Biggest cities) and a biggest-cities

@@ -1,20 +1,34 @@
 /**
- * Provinces and cities inside a country (China for now), tracked like countries:
- * each is a travel record with its own id, so saving, backup, restore and sync
- * work unchanged.
+ * Places inside a country, tracked like countries: China's provinces and cities,
+ * and the US states. Each is a travel record with its own id, so saving, backup,
+ * restore and sync work unchanged.
  *
- * Ids: a province is its ISO 3166-2 code (CN-GD); a city is the province code
- * plus its official division code (CN-GD-440300 for Shenzhen). Municipalities
- * and special administrative regions (Beijing, Hong Kong…) are one city each,
- * with the province's own id.
+ * Ids: a province or state is its ISO 3166-2 code (CN-GD, US-CA); a city is the
+ * province code plus its official division code (CN-GD-440300 for Shenzhen).
+ * Municipalities and special administrative regions (Beijing, Hong Kong…) are one
+ * city each, with the province's own id. US states have no cities.
  */
 
-export type ProvinceKind = 'province' | 'region' | 'municipality' | 'sar';
+export type ProvinceKind = 'province' | 'region' | 'municipality' | 'sar' | 'state' | 'district' | 'territory';
 /** c city · p prefecture · a autonomous prefecture · l league · d governed directly by the province (county level). */
 export type CityKind = 'c' | 'p' | 'a' | 'l' | 'd';
 
-/** [id, English, Chinese, kind, capital city id or ''] */
-export type ProvinceRow = [string, string, string, ProvinceKind, string];
+export interface ProvinceRow {
+  id: string;
+  name: string;
+  /** Chinese name (China only). */
+  zh?: string;
+  kind: ProvinceKind;
+  /** Id of its capital city, where the country has a city list (China). */
+  capital?: string;
+  capitalName?: string;
+  /** Where its name goes on the globe: [lon, lat]. */
+  label: [number, number];
+  /** Land area in km²: bigger places get names first. */
+  area: number;
+  /** The city on the globe that stands for this place (Beijing, Washington), so only one of the names shows. */
+  sameAs?: string;
+}
 /** [id, English, Chinese, kind] */
 export type CityRow = [string, string, string, CityKind];
 
@@ -30,9 +44,13 @@ export interface Province {
   name: string;
   zh: string;
   kind: ProvinceKind;
-  /** Its cities, the capital first, then by name. Empty for single-city provinces. */
+  /** Its cities, the capital first, then by name. Empty for single-city provinces and US states. */
   cities: PlaceCity[];
   capital: string | null;
+  capitalName: string | null;
+  label: [number, number];
+  area: number;
+  sameAs: string | null;
 }
 
 export interface PlaceCity {
@@ -63,9 +81,41 @@ export interface CountryPlaces {
   cityTotal: number;
 }
 
-/** Countries with provinces to tick off, by destination id, and their ISO 3166-1 code. */
-export const PLACE_COUNTRIES: Record<string, string> = { chn: 'CN' };
-const COUNTRY_BY_ISO2: Record<string, string> = Object.fromEntries(Object.entries(PLACE_COUNTRIES).map(([id, iso]) => [iso, id]));
+export interface PlaceCountry {
+  iso2: string;
+  /** Tab label. */
+  tab: string;
+  /** What its main divisions are called, one and many. */
+  unit: string;
+  units: string;
+  /** Kinds counted as main divisions (all when absent); the others are listed apart. */
+  main?: ProvinceKind[];
+  /** Heading for the places that aren't main divisions. */
+  others?: string;
+  /** Whether its places have cities to tick off. */
+  cities: boolean;
+  /** Where its places are ticked off, for hints elsewhere in the app. */
+  where: string;
+  /** Show Chinese names under the English ones on the globe at the closest zoom. */
+  zhLabels?: boolean;
+}
+
+/** Countries with places to tick off, by destination id. */
+export const PLACE_COUNTRIES: Record<string, PlaceCountry> = {
+  chn: { iso2: 'CN', tab: 'Provinces', unit: 'province', units: 'provinces', cities: true, where: 'China’s Provinces tab', zhLabels: true },
+  usa: {
+    iso2: 'US', tab: 'States', unit: 'state', units: 'states', main: ['state'], others: 'D.C. and territories', cities: false,
+    where: 'the States tab of the United States',
+  },
+};
+const COUNTRY_BY_ISO2: Record<string, string> = Object.fromEntries(Object.entries(PLACE_COUNTRIES).map(([id, c]) => [c.iso2, id]));
+/** Places the globe draws as territories (Hong Kong, Puerto Rico…), by territory id. */
+export const TERRITORY_PLACE: Record<string, string> = {
+  't:HKG': 'CN-HK', 't:MAC': 'CN-MO',
+  't:PRI': 'US-PR', 't:GUM': 'US-GU', 't:VIR': 'US-VI', 't:ASM': 'US-AS', 't:MNP': 'US-MP',
+};
+/** A main division (a state), or one listed apart (D.C., a territory). */
+export const isMainPlace = (p: Pick<Province, 'country' | 'kind'>) => PLACE_COUNTRIES[p.country]?.main?.includes(p.kind) ?? true;
 
 /** A province or city id (CN-GD, CN-GD-440300). Country ids are lowercase, so they never match. */
 export const isPlaceId = (id: unknown): id is string => typeof id === 'string' && /^[A-Z]{2}-[A-Z]{2}(-[0-9A-Z]{1,12})?$/.test(id);
@@ -86,6 +136,9 @@ export const PROVINCE_KIND_LABEL: Record<ProvinceKind, string> = {
   region: 'Autonomous region',
   municipality: 'Municipality',
   sar: 'Special administrative region',
+  state: 'State',
+  district: 'Federal district',
+  territory: 'Territory',
 };
 
 export function decodePlaces(file: PlacesFile, country: string): CountryPlaces | null {
@@ -93,7 +146,7 @@ export function decodePlaces(file: PlacesFile, country: string): CountryPlaces |
   if (!raw) return null;
   const cityById = new Map<string, PlaceCity>();
   const byProvince = new Map<string, PlaceCity[]>();
-  const capitals = new Set(raw.provinces.map((p) => p[4]).filter(Boolean));
+  const capitals = new Set(raw.provinces.map((p) => p.capital).filter(Boolean));
   for (const [id, name, zh, kind] of raw.cities) {
     const [short, type] = splitPlaceName(name);
     const c: PlaceCity = { id, province: provinceOf(id), name, short, type, zh, kind, capital: capitals.has(id) };
@@ -102,9 +155,10 @@ export function decodePlaces(file: PlacesFile, country: string): CountryPlaces |
     list.push(c);
     byProvince.set(c.province, list);
   }
-  const provinces: Province[] = raw.provinces.map(([id, name, zh, kind, capital]) => ({
-    id, country, name, zh, kind, capital: capital || null,
-    cities: (byProvince.get(id) ?? []).sort((a, b) => Number(b.capital) - Number(a.capital) || a.name.localeCompare(b.name)),
+  const provinces: Province[] = raw.provinces.map((r) => ({
+    id: r.id, country, name: r.name, zh: r.zh ?? '', kind: r.kind, capital: r.capital ?? null, capitalName: r.capitalName ?? null,
+    label: r.label, area: r.area, sameAs: r.sameAs ?? null,
+    cities: (byProvince.get(r.id) ?? []).sort((a, b) => Number(b.capital) - Number(a.capital) || a.name.localeCompare(b.name)),
   }));
   provinces.sort((a, b) => a.name.localeCompare(b.name));
   const cityTotal = provinces.reduce((n, p) => n + cityIdsOf(p).length, 0);
@@ -118,15 +172,17 @@ export function provinceVisited(p: Province, visited: Visited): boolean {
   return visited(p.id) || p.cities.some((c) => visited(c.id));
 }
 
-export interface PlaceProgress { provinces: number; provinceTotal: number; cities: number; cityTotal: number }
+/** Main divisions (provinces, states), the places listed apart (D.C., territories) and cities. */
+export interface PlaceProgress { provinces: number; provinceTotal: number; others: number; otherTotal: number; cities: number; cityTotal: number }
 export function placeProgress(data: CountryPlaces, visited: Visited): PlaceProgress {
-  let provinces = 0;
-  let cities = 0;
+  const out: PlaceProgress = { provinces: 0, provinceTotal: 0, others: 0, otherTotal: 0, cities: 0, cityTotal: data.cityTotal };
   for (const p of data.provinces) {
-    if (provinceVisited(p, visited)) provinces++;
-    for (const id of cityIdsOf(p)) if (visited(id)) cities++;
+    const on = provinceVisited(p, visited);
+    if (isMainPlace(p)) { out.provinceTotal++; if (on) out.provinces++; }
+    else { out.otherTotal++; if (on) out.others++; }
+    for (const id of cityIdsOf(p)) if (visited(id)) out.cities++;
   }
-  return { provinces, provinceTotal: data.provinces.length, cities, cityTotal: data.cityTotal };
+  return out;
 }
 
 export interface FlagChange { id: string; visited: boolean }
@@ -156,7 +212,7 @@ export function placeChanges(data: CountryPlaces, id: string, value: boolean, vi
   return out;
 }
 
-/** Lowercase, without accents, apostrophes or spaces, so "Xi'an", "xian" and "Ürümqi" / "urumqi" match. */
+/** Lowercase, without accents, apostrophes, dots or spaces, so "Xi'an" / "xian", "Ürümqi" / "urumqi" and "D.C." / "dc" match. */
 export function foldPlaceName(s: string): string {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s'’‘`-]/g, '');
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s'’‘`.,-]/g, '');
 }

@@ -12,6 +12,7 @@ import { Legend, SummaryBar } from './components/Summary';
 import { LabelToggle } from './components/LabelToggle';
 import { CitiesToggle } from './components/CitiesToggle';
 import type { CityMode } from './shared/cities';
+import { PLACE_COUNTRIES, TERRITORY_PLACE } from './shared/places';
 import { OfflineBadge } from './components/OfflineBadge';
 import { Toasts } from './components/Toasts';
 import { CountriesScreen } from './screens/CountriesScreen';
@@ -124,6 +125,8 @@ export default function App() {
   const findCountry = useCallback(() => document.getElementById('globe-search')?.focus(), []);
 
   const territoryInfo = territory ? GEO_META.territories[territory] : null;
+  /** Hong Kong, Puerto Rico…: territories that are ticked off in their country's Provinces or States tab. */
+  const territoryPlace = territory && territoryInfo?.sovereign && territoryInfo.sovereign in PLACE_COUNTRIES ? TERRITORY_PLACE[territory] : undefined;
   const panelOpen = !!selectedId;
 
   const stage = useMemo(() => {
@@ -189,9 +192,14 @@ export default function App() {
             {territoryInfo && (
               <div className="territory-card" role="dialog" aria-label={territoryInfo.name}>
                 <b>{territoryInfo.name}</b>
-                <p className="small">{territoryInfo.note ?? `Territory associated with ${territoryInfo.sovereign ? DEST_BY_ID.get(territoryInfo.sovereign)?.name : 'another state'}. Not counted separately among the 197 destinations.`}</p>
+                <p className="small">
+                  {territoryInfo.note ?? `Territory associated with ${territoryInfo.sovereign ? DEST_BY_ID.get(territoryInfo.sovereign)?.name : 'another state'}. Not counted separately among the 197 destinations.`}
+                  {territoryPlace && ` You can tick it off in ${PLACE_COUNTRIES[territoryInfo.sovereign!].where}.`}
+                </p>
                 <div className="row">
-                  {territoryInfo.sovereign && <button type="button" className="secondary" onClick={() => select(territoryInfo.sovereign!)}>Open {DEST_BY_ID.get(territoryInfo.sovereign)?.name}</button>}
+                  {territoryInfo.sovereign && (territoryPlace
+                    ? <button type="button" className="secondary" onClick={() => select(territoryInfo.sovereign!, { tab: 'provinces' })}>Open {PLACE_COUNTRIES[territoryInfo.sovereign].tab}</button>
+                    : <button type="button" className="secondary" onClick={() => select(territoryInfo.sovereign!)}>Open {DEST_BY_ID.get(territoryInfo.sovereign)?.name}</button>)}
                   <button type="button" className="link" onClick={() => setTerritory(null)}>Close</button>
                 </div>
               </div>
