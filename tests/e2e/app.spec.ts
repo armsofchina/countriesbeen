@@ -45,6 +45,23 @@ async function swipe(page: Page, from: { x: number; y: number }, to: { x: number
   await cdp.detach();
 }
 
+/**
+ * Waits until at least `count` travel records are saved on the device. Saving is
+ * asynchronous, so a full page load straight after a tap can cut the last save short.
+ */
+async function waitForSaved(page: Page, count: number) {
+  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('country-tracker');
+    open.onerror = () => resolve(-1);
+    open.onsuccess = () => {
+      const db = open.result;
+      const q = db.transaction('travel').objectStore('travel').count();
+      q.onsuccess = () => { db.close(); resolve(q.result); };
+      q.onerror = () => { db.close(); resolve(-1); };
+    };
+  }))).toBeGreaterThanOrEqual(count);
+}
+
 async function searchCountry(page: Page, q: string) {
   await page.getByRole('combobox', { name: 'Search countries' }).fill(q);
   await page.keyboard.press('Enter');
@@ -201,6 +218,7 @@ test.describe('offline', () => {
     await page.getByRole('tab', { name: 'Overview' }).click();
     await page.locator('.panel').getByRole('button', { name: 'Mark as visited' }).click();
     await expect(page.getByText('Bhutan added · 1 of 197')).toBeVisible();
+    await waitForSaved(page, 1);
     await page.reload();
     await page.goto('/countries?country=btn');
     await expect(page.locator('.panel').getByRole('button', { name: 'Visited', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -496,7 +514,7 @@ test.describe('sharing', () => {
   async function markVisited(page: Page, names: string[]) {
     await page.goto('/countries');
     for (const n of names) await page.getByRole('button', { name: `Visited ${n}` }).click();
-    await page.waitForTimeout(300);
+    await waitForSaved(page, names.length);
   }
 
   test('share link carries only the country set, and identical maps give identical links', async ({ browser }) => {
@@ -575,6 +593,7 @@ test.describe('China’s provinces and cities', () => {
     await expect(progress).toContainText('2 of 372 cities');
     // The globe shades the two visited provinces.
     await expect(page.locator('.globe-wrap').first()).toHaveAttribute('data-provinces', '2', { timeout: 15_000 });
+    await waitForSaved(page, 4); // China, Sichuan, Chengdu, Beijing
 
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Provinces' })).toHaveAttribute('aria-selected', 'true');
@@ -916,6 +935,7 @@ test.describe('share placement, country names and share image', () => {
   test('compact summary chip opens details, and globe controls stay small', async ({ page }) => {
     await page.goto('/countries');
     for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();
+    await waitForSaved(page, 3);
     await openGlobe(page);
     const chip = page.locator('.summary');
     await expect(chip).toContainText('3/197');
@@ -976,6 +996,7 @@ test.describe('share placement, country names and share image', () => {
   test('share as image produces a 1080×1350 PNG on the device', async ({ page }) => {
     await page.goto('/countries');
     for (const n of ['Japan', 'Peru', 'Kenya']) await page.getByRole('button', { name: `Visited ${n}` }).click();
+    await waitForSaved(page, 3);
     await page.goto('/settings');
     await page.getByRole('button', { name: 'Share my map' }).click();
     const img = page.getByRole('img', { name: /Image of your travel map: 3 countries visited/ });
