@@ -96,7 +96,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 
 ## 4. Tests completed
 
-**Unit (Vitest): 197 passing.** `npm test`
+**Unit (Vitest): 203 passing.** `npm test`
 
 - Coverage and joins: exactly 197 core destinations; microstates, Taiwan and
   Kosovo selectable; every destination mapped to geometry, focus, statistics and
@@ -177,7 +177,7 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
   not leak keys.
 
 **End-to-end (Playwright, Chromium + SwiftShader WebGL, Pixel 7 profile and a
-1366×860 desktop): 60 passing.** `npm run build && npm run test:e2e`
+1366×860 desktop): 61 passing.** `npm run build && npm run test:e2e`
 
 1. The default view is a real WebGL globe; the camera is unchanged while idle.
 2. A search transition (Burma → Myanmar) runs once, then the camera is stationary.
@@ -305,6 +305,10 @@ app's About screen lists them live, computed from `src/data/generated/sources.js
 46. **No doubled names:** with cities off, Beijing gets a province name; with the
     Capitals layer on, Beijing's star replaces it. Zoomed in on the US, ticked Texas
     is named in green and Oklahoma isn't.
+47. **Names find room:** in a phone view of the western US, California and Washington
+    (usual spot off screen) and Arizona, Missouri, Arkansas and North Dakota (beside a
+    neighbour's name) are all named, on screen and without overlaps. A touch leaves no
+    pop-up on the globe.
 
 ## 5. Device-testing limitations
 

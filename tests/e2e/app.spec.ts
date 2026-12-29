@@ -700,6 +700,26 @@ test.describe('province and state names on the globe', () => {
     await expect(names).toHaveCount(0);
   });
 
+  test('names move within their state when the usual spot is taken or off screen; touch leaves no pop-up behind', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await openGlobe(page);
+    await page.getByRole('button', { name: 'Country names' }).click();
+    await view(page, 34.8, -103.17, 1.175);
+    // Off the left edge: California, Washington. Beside a bigger neighbour: Arizona, Missouri, Arkansas, North Dakota.
+    for (const id of ['US-CA', 'US-WA', 'US-AZ', 'US-MO', 'US-AR', 'US-ND', 'US-MN', 'US-NM', 'US-TX']) {
+      await expect(page.locator(`[data-place="${id}"]`), id).toHaveCount(1, { timeout: 15_000 });
+    }
+    const boxes = await page.locator('.globe-label').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { n: e.textContent, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    for (const b of boxes) expect(b.x >= 0 && b.x + b.w <= 393, `${b.n} is on screen`).toBe(true);
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]; const b = boxes[j];
+      expect(a.x < b.x + b.w - 1 && a.x + a.w - 1 > b.x && a.y < b.y + b.h - 1 && a.y + a.h - 1 > b.y, `${a.n} and ${b.n} overlap`).toBe(false);
+    }
+    await page.mouse.move(200, 400);
+    await page.waitForTimeout(600);
+    await expect(page.locator('.globe-tip')).toHaveCount(0);
+  });
+
   test('no doubled names: Beijing’s star replaces its province name; visited provinces and states are named in green', async ({ page }) => {
     await page.goto('/?country=usa&tab=states');
     await page.locator('.panel').getByRole('checkbox', { name: 'Visited Texas' }).click();

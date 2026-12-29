@@ -267,7 +267,9 @@ China's page has a fourth tab, **Provinces**, and the United States' page a
   California). A small one appears once it spans about 16 px on screen (Ningxia,
   Hainan, Beijing, Shanghai, Rhode Island as you zoom closer), and everything can
   appear at the closest zoom. The overlap check is the same as for country names,
-  and city labels go first, so names never pile up.
+  and city labels go first, so names never pile up. If a name's usual spot is taken or
+  off screen, it moves elsewhere inside its province or state (`src/lib/placeLabels.ts`),
+  on two lines if that fits better.
 - **At the closest zoom** (below 0.7), China's provinces also show their Chinese
   name under the English one (SICHUAN, 四川).
 - **No doubled names:** when the cities layer already shows Beijing's star, the
@@ -609,8 +611,8 @@ queries go to the QLever mirror by default; set `WIKIDATA_SPARQL_URL` to use
 npm test
 ```
 
-That runs **197 unit tests** (Vitest): coverage, data joins, ranking, persistence,
-restore (including the passport and provinces), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, China's provinces and cities (official counts per province, capitals, ids, shapes) and the tick rules, the US states (50 states, D.C. and territories, capitals, progress), label points, areas and single-city places, one-step undo of a city with its province, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
+That runs **203 unit tests** (Vitest): coverage, data joins, ranking, persistence,
+restore (including the passport and provinces), pasted-list parsing, visa tokens and the bundled visa table, the bundled cities (a capital for every destination, ranks, well-known cases, English names) and their helpers, China's provinces and cities (official counts per province, capitals, ids, shapes) and the tick rules, the US states (50 states, D.C. and territories, capitals, progress), label points, areas and single-city places, where names go inside their shapes, one-step undo of a city with its province, sync merging (including the country page colour and the cities setting), tombstones, key parsing, relay rules and NIP-44 round trips, share codes, population wording, legacy tab links, airport mapping, search, provider requests, itinerary normalisation, time
 zones, deployment config and the API entry point.
 
 ```bash
@@ -621,7 +623,7 @@ npm run build
 npm run test:e2e
 ```
 
-That runs **60 end-to-end tests** (Playwright, headless Chromium with SwiftShader
+That runs **61 end-to-end tests** (Playwright, headless Chromium with SwiftShader
 WebGL), covering the stationary globe, drag, zoom, tap, search transitions,
 reduced motion, the WebGL fallback, microstates, offline reopen, export/backup,
 the home-airport flow, flights results, the fallback, saved fares, pasting a list,
@@ -672,10 +674,13 @@ colours, 192/512 px icons, a maskable icon and an Apple touch icon.
 ## Versioning
 
 Each update released to `main` raises the version by 0.1: 1.1, 1.2, 1.3 and so on.
-It lives in `package.json` (`1.7.0`, set with
-`npm version 1.8.0 --no-git-tag-version` for the next one). Settings shows it as
-*"App 1.7 · built …"*.
+It lives in `package.json` (`1.8.0`, set with
+`npm version 1.9.0 --no-git-tag-version` for the next one). Settings shows it as
+*"App 1.8 · built …"*.
 
+- **1.8:** more province and state names fit: a name moves within its shape, or takes
+  two lines, when its usual spot is taken or off screen. Unbroken borders, and no
+  pop-up left behind after a tap on touch screens.
 - **1.7:** province and state names on the globe when zoomed in, with faint
   borders; the United States gets a States tab (50 states, D.C. and territories).
 - **1.6:** China's provinces and cities to tick off (a Provinces tab), shown on

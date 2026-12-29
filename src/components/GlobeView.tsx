@@ -7,13 +7,14 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Globe, { type GlobeMethods } from 'react-globe.gl';
-import { MeshPhongMaterial, Color } from 'three';
+import { MeshPhongMaterial, Color, type PerspectiveCamera } from 'three';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { feature as topoFeature } from 'topojson-client';
 import { GEO_META, DEST_BY_ID, loadCities, loadPlaces, loadProvinceShapes } from '../data/reference';
 import { TRACK, fillFor, partFillFor, selectedFillFor, statusOf, STATUS_LABEL } from '../lib/colors';
 import { PLACE_COUNTRIES, TERRITORY_PLACE, placeCountry, provinceVisited, type CountryPlaces, type Province } from '../shared/places';
 import { HOME_POV, MAX_ALTITUDE, MIN_ALTITUDE, clamp, focusPov, homePov, markerRadius } from '../lib/geo';
+import { anchorsIn, bestSpot, nameLayouts, ringsOf, type Point } from '../lib/placeLabels';
 import type { TravelRecord } from '../lib/db';
 import { IconMinus, IconPlus, IconReset } from './Icons';
 import { LabelToggle } from './LabelToggle';
@@ -23,7 +24,9 @@ import { TOP_CITIES, cityRanksForAltitude, globeCities, type CapitalKind, type C
 export type CountryFeature = Feature<Polygon | MultiPolygon, { gid: string }>;
 /** A province or state drawn over its country; clicks and hovers act on the country (gid). */
 type ProvinceFeature = Feature<Polygon | MultiPolygon, { gid: string; province?: string }>;
-interface PlaceLayers { byCountry: Map<string, CountryPlaces>; features: Map<string, ProvinceFeature[]> }
+interface PlaceLayers { byCountry: Map<string, CountryPlaces>; features: Map<string, ProvinceFeature[]>; spots: Map<string, PlaceSpots> }
+/** For a place's name: spots inside its shape and the shape's outline ([lon, lat]). */
+interface PlaceSpots { anchors: Point[]; rings: Point[][] }
 
 /** Zoomed in closer than radius × this (China ≈ 1.9), a country's province or state names replace its own. */
 const ZOOM_PER_RADIUS = 0.075;
@@ -37,6 +40,8 @@ const CLOSEST_ALTITUDE = 0.3;
 const ZH_ALTITUDE = 0.7;
 /** Letter spacing of province names (0.12em at 9.5px). */
 const PLACE_TRACKING = 1.14;
+/** Hover tips need a pointer that hovers: on touch screens they'd stay behind after a tap. */
+const HAS_HOVER = typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(hover: hover)').matches;
 
 export interface FocusRequest {
   id: string;
@@ -183,6 +188,11 @@ export default function GlobeView(props: Props) {
     controls.maxDistance = 100 * (1 + MAX_ALTITUDE);
     controls.zoomSpeed = 0.9;
     controls.rotateSpeed = clamp(HOME_POV.altitude * 0.35, 0.08, 1);
+    // globe.gl's near plane (0.05) leaves too little depth precision: borders 0.01 above the
+    // land break up into dashes. The camera never comes closer than 9 units to anything.
+    const camera = g.camera() as PerspectiveCamera;
+    camera.near = 1;
+    camera.updateProjectionMatrix();
     const renderer = g.renderer();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -277,7 +287,8 @@ export default function GlobeView(props: Props) {
         own.push({ ...f, properties: { gid: c, province: f.properties.id } });
         shapes.set(c, own);
       }
-      setPlaces({ byCountry, features: shapes });
+      const spots = new Map(fc.features.map((f) => [f.properties.id, { anchors: anchorsIn(f.geometry), rings: ringsOf(f.geometry) as Point[][] }]));
+      setPlaces({ byCountry, features: shapes, spots });
     }).catch(() => undefined);
     return () => { live = false; };
   }, [wantPlaces, places]);
@@ -313,13 +324,16 @@ export default function GlobeView(props: Props) {
     return statusOf(travel[gid]) === 'both' ? TRACK.want : TRACK.stroke;
   }, [travel, selectedId, trackedSet]);
 
-  // Provinces sit just above their country so they never flicker into it.
+  // A country under its provinces sits clearly lower: land is drawn in flat facets (4° wide) that
+  // dip below their edges, so a thinner gap lets the country show through its provinces.
+  const drawnSet = useMemo(() => new Set(drawnShapes.map((f) => f.properties.gid)), [drawnShapes]);
   const polyAltitude = useCallback((f: object) => {
     const { gid, province } = (f as ProvinceFeature).properties;
-    return (gid === selectedId ? 0.03 : 0.008) + (province ? 0.0008 : 0);
-  }, [selectedId]);
+    return (gid === selectedId ? 0.03 : 0.008) - (!province && drawnSet.has(gid) ? 0.0025 : 0);
+  }, [selectedId, drawnSet]);
 
   const polyLabel = useCallback((f: object) => {
+    if (!HAS_HOVER) return '';
     const { gid, province } = (f as ProvinceFeature).properties;
     if (province) {
       const p = places?.byCountry.get(gid)?.provinceById.get(province);
@@ -442,11 +456,13 @@ export default function GlobeView(props: Props) {
       for (const [country, data] of placeData.byCountry) {
         const meta = GEO_META.destinations[country];
         if (!meta || alt >= meta.radius * ZOOM_PER_RADIUS) continue;
-        const seen = data.provinces.some((p) => {
-          if (facing(p.label[1], p.label[0]) < 0.5) return false;
-          const sc = g.getScreenCoords(p.label[1], p.label[0], 0.012);
+        const inView = ([lng, lat]: Point) => {
+          if (facing(lat, lng) < 0.5) return false;
+          const sc = g.getScreenCoords(lat, lng, 0.012);
           return sc.x >= 0 && sc.y >= 0 && sc.x <= w && sc.y <= h;
-        });
+        };
+        // Label points first; up close, all of them can be off screen.
+        const seen = data.provinces.some((p) => inView(p.label)) || data.provinces.some((p) => placeData.spots.get(p.id)?.anchors.some(inView));
         if (seen) zoomedIn.push(country);
       }
     }
@@ -485,30 +501,46 @@ export default function GlobeView(props: Props) {
     }
     const hits = (box: { x: number; y: number; w: number; h: number }, list: { x: number; y: number; w: number; h: number }[], gx = 6, gy = 3) =>
       list.some((b) => box.x < b.x + b.w + gx && box.x + box.w + gx > b.x && box.y < b.y + b.h + gy && box.y + box.h + gy > b.y);
-    const outside = (box: { x: number; y: number; w: number; h: number }) => box.x < 6 || box.y < 6 || box.x + box.w > w - 6 || box.y + box.h > h - 6;
+    const outside = (box: { x: number; y: number; w: number; h: number }, m = 6) => box.x < m || box.y < m || box.x + box.w > w - m || box.y + box.h > h - m;
     const boxes: { x: number; y: number; w: number; h: number }[] = [];
     const out: LabelDatum[] = [];
     const seen = new Set<string>();
     const zhOn = alt < ZH_ALTITUDE;
     const visited = (x: string) => !!tr[x]?.visited;
-    // A province or state: spaced capitals, no marker; small ones once they're big enough on screen.
+    // On phones the bar at the top spans the screen: no names above it (the status bar is there).
+    const brand = document.querySelector('.globe-top .brand-row')?.getBoundingClientRect();
+    const top = brand && wrapRect && brand.width > w * 0.7 ? brand.bottom - wrapRect.top : 0;
+    // A province or state: spaced capitals, no marker; small ones once they're big enough on
+    // screen. If its label point is taken or off screen, the name moves within its shape.
     const placeName = (p: Province) => {
-      const [lng, lat] = p.label;
-      if (facing(lat, lng) < 0.25) return;
-      const sc = g.getScreenCoords(lat, lng, 0.012);
+      const spots = placeData?.spots.get(p.id);
+      const project = ([lng, lat]: Point) => ({ ...g.getScreenCoords(lat, lng, 0.012), lat, lng });
+      const home = facing(p.label[1], p.label[0]) >= 0.25;
+      const anchors = [...(home ? [p.label] : []), ...(spots?.anchors ?? []).filter(([lng, lat]) => facing(lat, lng) >= 0.25)]
+        .map(project).filter((a, i) => (home && i === 0) || (a.x > 0 && a.y > 0 && a.x < w && a.y < h));
+      if (!anchors.length) return;
       if (alt > CLOSEST_ALTITUDE) {
-        const north = g.getScreenCoords(lat + 0.5, lng, 0.012);
-        const pxPerDeg = Math.hypot(north.x - sc.x, north.y - sc.y) * 2;
+        const a = anchors[0];
+        const north = g.getScreenCoords(a.lat + 0.5, a.lng, 0.012);
+        const pxPerDeg = Math.hypot(north.x - a.x, north.y - a.y) * 2;
         if ((Math.sqrt(p.area) / 111.2) * pxPerDeg < MIN_PLACE_PX) return;
       }
-      const upper = p.name.toUpperCase();
       const zh = zhOn && PLACE_COUNTRIES[p.country]?.zhLabels && p.zh ? p.zh : null;
-      const bw = Math.max(measureLabel(upper, 9.5) + upper.length * PLACE_TRACKING, zh ? measureLabel(zh, 9.5, 500) : 0) + 6;
-      const bh = zh ? 24 : 13;
-      const box = { x: sc.x - bw / 2, y: sc.y - bh / 2, w: bw, h: bh };
-      if (outside(box) || hits(box, avoid, 0, 0) || hits(box, boxes)) return;
-      boxes.push(box);
-      out.push({ id: `place:${p.id}`, lat, lng, name: p.name, big: false, sel: p.country === sel, place: { zh, on: provinceVisited(p, visited) } });
+      const names = nameLayouts(p.name);
+      const layouts = names.map((name) => {
+        const lines = name.toUpperCase().split('\n');
+        const widths = lines.map((l) => measureLabel(l, 9.5) + l.length * PLACE_TRACKING);
+        return { w: Math.max(...widths, zh ? measureLabel(zh, 9.5, 500) : 0) + 6, h: 2 + 11 * lines.length + (zh ? 11 : 0) };
+      });
+      const rings = (spots?.rings ?? []).map((r) => r.map((pt): Point => { const c = project(pt); return [c.x, c.y]; }));
+      const spot = bestSpot(anchors, layouts, rings, project(p.label), home,
+        (box) => !outside(box, 3) && box.y >= top && !hits(box, avoid, 0, 0) && !hits(box, boxes, 3, 2));
+      if (!spot) return;
+      boxes.push(spot.box);
+      out.push({
+        id: `place:${p.id}`, lat: spot.anchor.lat, lng: spot.anchor.lng, name: names[spot.layout], big: false, sel: p.country === sel,
+        place: { zh, on: provinceVisited(p, visited) },
+      });
     };
     for (const id of candidates) {
       if (seen.has(id) || zoomSet.has(id)) continue;
@@ -554,7 +586,15 @@ export default function GlobeView(props: Props) {
         n++;
       }
     }
-    for (const p of areas) placeName(p);
+    // Places whose usual spot is in view first, so a name moved in from the edge never displaces them.
+    const usualInView = (p: Province) => {
+      if (facing(p.label[1], p.label[0]) < 0.25) return false;
+      const c = g.getScreenCoords(p.label[1], p.label[0], 0.012);
+      return c.x > 24 && c.x < w - 24 && c.y > top && c.y < h;
+    };
+    const inPlace = new Set(areas.filter(usualInView));
+    for (const p of inPlace) placeName(p);
+    for (const p of areas) if (!inPlace.has(p)) placeName(p);
     // Beijing, Shanghai, Washington D.C.…: no second name when the city's star or dot is already there.
     for (const p of later) if (!shown.has(`${p.country}|${p.sameAs}`)) placeName(p);
     setLabels(out);
@@ -641,7 +681,7 @@ export default function GlobeView(props: Props) {
           pointAltitude={pointAlt}
           pointResolution={14}
           pointsTransitionDuration={0}
-          pointLabel={(d: object) => `<div class="globe-tip"><b>${escapeHtml(DEST_BY_ID.get((d as MarkerDatum).id)?.name ?? '')}</b></div>`}
+          pointLabel={(d: object) => !HAS_HOVER ? '' : `<div class="globe-tip"><b>${escapeHtml(DEST_BY_ID.get((d as MarkerDatum).id)?.name ?? '')}</b></div>`}
           onPointClick={handlePointClick}
           pathsData={paths}
           pathPoints="coords"
@@ -660,6 +700,7 @@ export default function GlobeView(props: Props) {
           htmlElement={labelElement}
           htmlTransitionDuration={0}
           pathLabel={(p: object) => {
+            if (!HAS_HOVER) return '';
             const d = p as { name: string; note: string };
             return `<div class="globe-tip"><b>${escapeHtml(d.name)}</b> (disputed)<br/>${escapeHtml(d.note)}</div>`;
           }}
